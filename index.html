@@ -115,6 +115,12 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .lede{font-size:18px;max-width:34em;margin:18px 0 0}
 .screen{grid-area:pic;position:relative;min-height:380px;background:var(--screen)}
 .screen svg{position:absolute;inset:0;width:100%;height:100%}
+.screen{overflow:hidden;touch-action:pan-x}
+.screen .rslide{transition:transform .5s cubic-bezier(.65,0,.25,1);background:var(--screen)}
+.rdots{position:absolute;right:10px;top:50%;z-index:2;display:flex;flex-direction:column;gap:8px;transform:translateY(-50%)}
+.rdots button{width:9px;height:9px;padding:0;border:0;background:rgba(255,255,255,.35);cursor:pointer;transition:height .2s,background .2s}
+.rdots button[aria-current=true]{height:22px;background:#ffd23f}
+@media (prefers-reduced-motion:reduce){.screen .rslide{transition:none}}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "pic"}.screen{min-height:250px}}
 </style>
@@ -1620,13 +1626,42 @@ const beest = () => {
 };
 
 const SCENES = [[tensile, 'Pixel tensile coupons of different materials being pulled apart'], [beamTest, 'Pixel beam load test cracking under weights'], [beest, 'Pixel Strandbeest-style walking machine on Jansen linkage legs']];
-const pickScene = SCENES[Math.floor(Math.random() * SCENES.length)];
-scene.setAttribute('aria-label', pickScene[1]);
-scene.innerHTML = (pickScene[0] === beest ? '' : stars) + '<g id="mech"></g>';
-const mechEl = scene.querySelector('#mech');
-const drawMech = () => { mechEl.innerHTML = pickScene[0](); };
-drawMech();
-if (!still) setInterval(() => { if (document.hidden || home.hidden) return; drawMech(); }, 40);
+// hero reel: swipe / scroll through the animations like reels
+const screenEl = scene.parentElement;
+scene.remove();
+let reelI = Math.floor(Math.random() * SCENES.length), reelLock = 0;
+const reel = SCENES.map((sc, i) => {
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  sv.setAttribute('viewBox', '0 0 100 64'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); sv.setAttribute('shape-rendering', 'crispEdges');
+  sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', sc[1]); sv.classList.add('rslide');
+  sv.innerHTML = (sc[0] === beest ? '' : stars) + '<g class="mech"></g>';
+  screenEl.appendChild(sv);
+  const g = sv.querySelector('.mech'); g.innerHTML = sc[0]();
+  return {sv, g, f: sc[0]};
+});
+const rdots = document.createElement('div'); rdots.className = 'rdots';
+rdots.innerHTML = SCENES.map((_, i) => `<button aria-label="Animation ${i + 1}" data-r="${i}"></button>`).join('');
+screenEl.appendChild(rdots);
+const reelSet = (i, quiet) => {
+  reelI = (i + SCENES.length) % SCENES.length;
+  reel.forEach((r, k) => { let d = k - reelI; r.sv.style.transform = `translateY(${d * 100}%)`; r.sv.setAttribute('aria-hidden', String(d !== 0)); });
+  rdots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === reelI)));
+  if (!quiet) SND.play('blip');
+};
+reelSet(reelI, true);
+const reelGo = dir => { const now = Date.now(); if (now < reelLock) return; reelLock = now + 550; reelSet(reelI + dir); };
+screenEl.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaY) < 4) return;
+  const dir = e.deltaY > 0 ? 1 : -1;
+  // let the page keep scrolling past the ends
+  if ((dir > 0 && reelI === SCENES.length - 1) || (dir < 0 && reelI === 0)) return;
+  e.preventDefault(); reelGo(dir);
+}, {passive: false});
+let ty0 = null;
+screenEl.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, {passive: true});
+screenEl.addEventListener('touchend', e => { if (ty0 == null) return; const dy = ty0 - e.changedTouches[0].clientY; ty0 = null; if (Math.abs(dy) > 40) reelGo(dy > 0 ? 1 : -1); });
+rdots.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) reelSet(+b.dataset.r); });
+if (!still) setInterval(() => { if (document.hidden || home.hidden) return; const r = reel[reelI]; r.g.innerHTML = r.f(); }, 40);
 
 let fireball = '';
 {

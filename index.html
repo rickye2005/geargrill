@@ -1623,11 +1623,699 @@ const beest = () => {
   return o;
 };
 
-const SCENES = [[tensile, 'Pixel tensile coupons of different materials being pulled apart'], [beamTest, 'Pixel beam load test cracking under weights'], [beest, 'Pixel Strandbeest-style walking machine on Jansen linkage legs']];
+/* ===== reel scenes 4-13: more engineering concepts with personality ===== */
+const AC = {k: '#14122b', w: '#ffffff', s0: '#e8ecff', s1: '#c5cee6', s2: '#9aa3c7', s3: '#7f8bb0', s4: '#5b6390', s5: '#3d3a6b', s6: '#252347', s7: '#1f1c45',
+  y: '#ffd23f', yl: '#fff1a8', yd: '#d9a300', r: '#ff6b5b', rl: '#ffc2b8', rd: '#c7433a', p: '#ff4d8d', b: '#4d7cff', bl: '#9fc0ff', bd: '#2f55c7',
+  c: '#38d6ff', cl: '#b8f0ff', g: '#4ee08a', gd: '#1f9a55', o: '#ff9a3c'};
+const aTxt = (x, y, s, sz, fill, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:${sz}px 'Press Start 2P',monospace;fill:${fill};stroke:#14122b;stroke-width:.7;paint-order:stroke">${s}</text>`;
+const aOp = (v) => ` opacity="${Math.max(0, Math.min(1, v)).toFixed(2)}"`;
+const aClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const aEase = u => { u = aClamp(u, 0, 1); return u * u * (3 - 2 * u); };
+// faces: two eyes (sp = gap between them) and a mouth, all in the same pixel language as the beam and coupons
+const aEyes = (cx, y, sp, mood, lx = 0, ly = 0) => {
+  const K = AC.k, W = AC.w; let o = ''; y = Math.round(y);
+  [Math.round(cx - sp / 2 - 1), Math.round(cx + sp / 2 - 1)].forEach((ex, i) => {
+    const R = i === 1;
+    if (mood === 'shut') o += px(ex, y + 1, 2, 1, K);
+    else if (mood === 'happy') o += px(ex, y + 1, 1, 1, K) + px(ex + 1, y, 1, 1, K) + px(ex + 2, y + 1, 1, 1, K);
+    else if (mood === 'strain') o += R ? px(ex + 1, y, 1, 1, K) + px(ex, y + 1, 1, 1, K) + px(ex + 1, y + 2, 1, 1, K) : px(ex, y, 1, 1, K) + px(ex + 1, y + 1, 1, 1, K) + px(ex, y + 2, 1, 1, K);
+    else if (mood === 'dizzy') o += px(ex, y, 1, 1, K) + px(ex + 2, y, 1, 1, K) + px(ex + 1, y + 1, 1, 1, K) + px(ex, y + 2, 1, 1, K) + px(ex + 2, y + 2, 1, 1, K);
+    else if (mood === 'wide') o += px(ex, y, 3, 3, W) + px(ex + 1 + Math.sign(lx), y + 1 + Math.sign(ly), 1, 1, K);
+    else if (mood === 'tired') o += px(ex, y, 2, 1, K) + px(ex, y + 1, 2, 1, W) + px(ex + (lx < 0 ? 0 : 1), y + 1, 1, 1, K);
+    else if (mood === 'angry') o += (R ? px(ex, y - 1, 1, 1, K) : px(ex + 1, y - 1, 1, 1, K)) + px(ex, y, 2, 2, W) + px(ex + (R ? 0 : 1), y + 1, 1, 1, K);
+    else o += px(ex, y, 2, 2, W) + px(ex + (lx < 0 ? 0 : 1), y + (ly < 0 ? 0 : 1), 1, 1, K);
+  });
+  return o;
+};
+const aMouth = (cx, y, kind) => {
+  const K = AC.k; cx = Math.round(cx); y = Math.round(y);
+  if (kind === 'smile') return px(cx - 2, y, 1, 1, K) + px(cx - 1, y + 1, 2, 1, K) + px(cx + 1, y, 1, 1, K);
+  if (kind === 'grin') return px(cx - 2, y, 4, 2, K) + px(cx - 1, y, 2, 1, AC.w);
+  if (kind === 'flat') return px(cx - 1, y, 3, 1, K);
+  if (kind === 'o') return px(cx - 1, y, 2, 2, K);
+  if (kind === 'O') return px(cx - 1, y, 3, 3, K) + px(cx, y + 1, 1, 1, AC.r);
+  if (kind === 'wavy') return px(cx - 2, y + 1, 1, 1, K) + px(cx - 1, y, 1, 1, K) + px(cx, y + 1, 1, 1, K) + px(cx + 1, y, 1, 1, K);
+  if (kind === 'grit') return px(cx - 2, y, 5, 3, K) + px(cx - 1, y + 1, 3, 1, AC.w);
+  if (kind === 'frown') return px(cx - 2, y + 1, 1, 1, K) + px(cx - 1, y, 2, 1, K) + px(cx + 1, y + 1, 1, 1, K);
+  return '';
+};
+const aSweat = (x, y, t, n = 1) => { let o = ''; for (let i = 0; i < n; i++) { const k = (t * 1.7 + i * .45) % 1; o += px(x + i * 3, y + k * 5, 1, 2, AC.c, aOp(1 - k)); } return o; };
+const aBlink = (t, per = 3.7) => (t % per) < .12;
+const aSpring = (x, y0, y1, n, amp, col) => {
+  // vertical zigzag coil spring between y0 and y1
+  const L = y1 - y0, lead = Math.min(2, L * .12), st = (L - 2 * lead) / n;
+  let o = px(x, y0, 1, lead + .5, col), px0 = x, py0 = y0 + lead;
+  for (let i = 0; i < n; i++) { const nx = x + (i % 2 ? -amp : amp), ny = y0 + lead + st * (i + .5); o += pline(px0, py0, nx, ny, i % 2 ? col : AC.s3, 1); px0 = nx; py0 = ny; }
+  o += pline(px0, py0, x, y1 - lead, col, 1) + px(x, y1 - lead, 1, lead + .5, col);
+  return o;
+};
+
+/* 4. Euler buckling: a slender column in a press holds, holds, holds... then bows out */
+const BK = {t: 0};
+const buckle = () => {
+  const dt = .04; BK.t += dt;
+  const T = BK.t % 9.6, K = AC.k, cx = 42, bot = 53, L0 = 33, rest = 12, touch = bot - L0 - 3;
+  let P = 0, d = 0, plat = rest, mood = 'ok', mouth = 'flat', lx = 0, ly = 0, shake = 0, sweat = 0, banner = 0;
+  const jitter = Math.sin(BK.t * 47) * .5;
+  if (T < .9) { const k = aEase(T / .9); plat = rest + (touch - rest) * k; ly = -1; mood = 'ok'; mouth = T > .7 ? 'o' : 'smile'; }
+  else if (T < 4.7) {
+    P = (T - .9) / 3.8; plat = touch + P * 1.2;
+    d = .22 / (1 - Math.min(.95, P)) + (P > .75 ? jitter * (P - .75) * 4 : 0);
+    mood = P < .4 ? 'ok' : P < .75 ? 'tired' : 'strain'; mouth = P < .4 ? 'flat' : P < .75 ? 'wavy' : 'grit'; sweat = P > .55 ? 1 : 0; lx = P < .4 ? -1 : 0;
+    if (P > .85) shake = Math.round(Math.sin(BK.t * 60) * .6);
+  } else if (T < 7) {
+    const s = T - 4.7; P = 1;
+    d = 9 * (1 - Math.exp(-s * 16)) + 2.4 * Math.exp(-s * 5) * Math.sin(s * 28);
+    plat = touch + 1.2 + d * d * Math.PI * Math.PI / (4 * L0);
+    mood = s < 1.4 ? 'dizzy' : 'wide'; mouth = s < 1.4 ? 'O' : 'wavy'; banner = s < 1.8 ? 1 : 0; sweat = 1;
+    if (s < .35) shake = Math.round(Math.sin(s * 90) * 2 * (1 - s / .35));
+  } else if (T < 8.3) {
+    const k = (T - 7) / 1.3, lift = aEase(k * 1.6), dB = 9 + 0;
+    plat = (touch + 1.2 + dB * dB * Math.PI * Math.PI / (4 * L0)) * (1 - lift) + rest * lift;
+    const free = Math.max(0, k - .25);
+    d = k < .25 ? dB : dB * Math.exp(-free * 9) * Math.cos(free * 34);
+    mood = 'wide'; mouth = 'o'; ly = -1;
+  } else { plat = rest; mood = aBlink(BK.t) ? 'shut' : 'happy'; mouth = 'smile'; }
+  let o = '';
+  // lab wall: panel seams, a warning stripe and a little hydraulic pump with blinking lights
+  for (let x = 4; x < 100; x += 11) o += px(x, 0, 1, 56, AC.s7);
+  for (let x = 0; x < 100; x += 6) o += px(x, 48, 3, 2, '#3a2f20') + px(x + 3, 48, 3, 2, '#2a2440');
+  o += px(0, 56, 100, 8, AC.s6) + px(0, 56, 100, 1, AC.s5);
+  o += px(3, 40, 10, 16, K) + px(4, 41, 8, 14, AC.s4) + px(4, 41, 8, 1, AC.s3) + px(5, 44, 2, 2, P > 0 && P < 1 && Math.floor(BK.t * 6) % 2 ? AC.g : AC.s6) + px(9, 44, 2, 2, T > 4.7 && T < 7 ? AC.p : AC.s6) + px(5, 48, 6, 4, AC.s5);
+  o += pline(8, 40, 8, 30, AC.s5, 2) + pline(8, 30, 14, 10, AC.s5, 2) + pline(14, 10, 34, 10, AC.s5, 2);
+  // press frame
+  o += px(17, 6, 4, 50, AC.s4) + px(17, 6, 1, 50, AC.s3) + px(63, 6, 4, 50, AC.s4) + px(63, 6, 1, 50, AC.s3);
+  o += px(14, 2, 56, 5, AC.s3) + px(14, 2, 56, 1, AC.s1) + px(14, 6, 56, 1, AC.s5) + px(16, 3, 2, 2, AC.s5) + px(66, 3, 2, 2, AC.s5);
+  // hydraulic cylinder, rod and platen
+  o += px(35, 7, 14, 5, K) + px(36, 7, 12, 4, AC.s2) + px(36, 7, 12, 1, AC.s0) + px(37, 9, 10, 1, AC.s3);
+  if (plat > 12) o += px(41, 12, 2, plat - 12, AC.s0) + px(42, 12, 1, plat - 12, AC.s2);
+  o += px(31, plat, 22, 3, K) + px(32, plat, 20, 2, AC.s1) + px(32, plat, 20, 1, AC.s0);
+  if (P > .05 && T < 7) for (let k = 0; k < 3; k++) { const yy = 13 + ((BK.t * 14 + k * 3) % 8); if (yy < plat - 1) o += px(37, yy, 1, 2, AC.r, aOp(P)) + px(46, yy, 1, 2, AC.r, aOp(P)); }
+  // base plate
+  o += px(28, bot, 28, 3, AC.s3) + px(28, bot, 28, 1, AC.s1) + px(31, bot + 1, 2, 1, AC.s5) + px(51, bot + 1, 2, 1, AC.s5);
+  // column with stress colours on the edges once it bows
+  const top = Math.max(bot - L0, Math.round(plat + 3)), Lc = bot - top;
+  o += px(cx - 4 + Math.round(d * .02), bot, 9, 1, '#000000', ' opacity=".25"');
+  for (let y = top; y < bot; y++) {
+    const s = (y - top) / Lc, sn = Math.sin(Math.PI * s), xo = d * sn, x = Math.round(cx - 4 + xo);
+    const bend = Math.abs(d) > 2.5 ? sn : 0, tens = AC.p, comp = '#7fb0ff';
+    const lc = bend > .45 ? (d > 0 ? comp : tens) : AC.yl, rc = bend > .45 ? (d > 0 ? tens : comp) : AC.yd;
+    const edge = y === top || y === bot - 1;
+    o += edge ? px(x, y, 8, 1, K) : px(x, y, 1, 1, K) + px(x + 1, y, 1, 1, lc) + px(x + 2, y, 4, 1, AC.y) + px(x + 6, y, 1, 1, rc) + px(x + 7, y, 1, 1, K);
+  }
+  const fs = .4, fy = top + fs * Lc, fxo = d * Math.sin(Math.PI * fs), fcx = cx + fxo;
+  o += aEyes(fcx, fy, 3, aBlink(BK.t) && mood === 'ok' ? 'shut' : mood, lx, ly) + aMouth(fcx - .5, fy + 4, mouth);
+  if (sweat) o += aSweat(Math.round(fcx + 4), Math.round(fy - 3), BK.t);
+  if (T > 4.7 && T < 6.2) for (let k = 0; k < 3; k++) { const a = BK.t * 5 + k * 2.1; o += px(fcx + Math.cos(a) * 6, fy - 6 + Math.sin(a) * 2, 1, 1, k ? AC.y : AC.w); }
+  // load gauge with the critical load marked
+  const gx = 76, gy0 = 12, gh = 36, fill = Math.round(aClamp(P, 0, 1) * 30);
+  o += px(gx, gy0, 7, gh, K) + px(gx + 1, gy0 + 1, 5, gh - 2, AC.s6);
+  for (let k = 0; k < fill; k++) o += px(gx + 1, gy0 + gh - 2 - k, 5, 1, k < 14 ? AC.g : k < 24 ? AC.y : AC.p);
+  o += px(gx - 2, gy0 + gh - 32, 11, 1, AC.p) + aTxt(gx + 3.5, gy0 - 2, 'Pcr', 3, AC.p) + aTxt(gx + 3.5, gy0 + gh + 5, 'P', 3, AC.s2);
+  if (banner) o += aTxt(42, 62.5, 'BUCKLED!', 4, AC.p);
+  else if (T > 8.3) o += aTxt(42, 62.5, 'PHEW', 3.5, AC.g);
+  return `<g transform="translate(${shake} 0)">${o}</g>`;
+};
+
+/* 5. spring-mass-damper + oscilloscope: same mass, three damping fluids */
+const SM = {t: 0, hist: [], f: 0};
+const smd = () => {
+  const dt = .04; SM.t += dt; SM.f++;
+  const P = 5.6, cyc = Math.floor(SM.t / P) % 3, T = SM.t % P, K = AC.k;
+  const z = [.07, 1, 3.2][cyc], w = 2 * Math.PI * 1.05, A = 8, pull = .9;
+  const pos = ss => {
+    if (z < 1) { const q = Math.sqrt(1 - z * z), wd = w * q; return A * Math.exp(-z * w * ss) * (Math.cos(wd * ss) + z / q * Math.sin(wd * ss)); }
+    if (z === 1) return A * (1 + w * ss) * Math.exp(-w * ss);
+    const q = Math.sqrt(z * z - 1), r1 = -w * (z - q), r2 = -w * (z + q); return A * (r2 * Math.exp(r1 * ss) - r1 * Math.exp(r2 * ss)) / (r2 - r1);
+  };
+  let x, v = 0, s = -1;
+  if (T < pull) { const k = aEase(T / .7); x = A * k; } else { s = T - pull; x = pos(s); v = (pos(s + .02) - x) / .02; }
+  if (SM.f % 2 === 0) { SM.hist.push(x); if (SM.hist.length > 46) SM.hist.shift(); }
+  const fluid = [['#9fdcff', '#d8f4ff'], ['#ffd23f', '#fff1a8'], ['#6b3a1f', '#9a5a2a']][cyc];
+  const label = ['UNDERDAMPED', 'CRITICAL', 'OVERDAMPED'][cyc], zs = ['0.07', '1.0', '3.2'][cyc];
+  let o = '';
+  // ceiling + floor
+  o += px(10, 2, 36, 3, AC.s3) + px(10, 2, 36, 1, AC.s1);
+  for (let x2 = 10; x2 < 46; x2 += 3) o += px(x2, 0, 1, 2, AC.s5);
+  o += px(0, 56, 50, 8, AC.s6) + px(0, 56, 50, 1, AC.s5);
+  const mt = Math.round(30 + x);
+  // spring + damper (fluid colour = how much damping)
+  o += aSpring(22, 5, mt, 9, 3, AC.s1);
+  o += px(30, 5, 7, 22, K) + px(31, 5, 5, 21, fluid[0]) + px(31, 5, 1, 21, fluid[1]);
+  if (cyc === 0 && Math.abs(v) > 20) o += px(32, 12 + (SM.f % 8), 1, 1, AC.w);
+  const py = mt - 13;
+  if (py > 4 && py < 25) o += px(31, py, 5, 2, AC.s0);
+  o += px(33, Math.max(5, py + 2), 1, mt - Math.max(5, py + 2), AC.s0);
+  // pull-down cable to a winch, released with a twang
+  o += px(22, 54, 10, 3, AC.s4) + px(22, 54, 10, 1, AC.s3) + `<circle cx="27" cy="55" r="1.3" fill="${AC.s2}"/>`;
+  if (T < pull) o += px(27, mt + 12, 1, 54 - mt - 12, AC.s2);
+  else if (s < .5) { const k = s / .5; for (let yy = mt + 12; yy < 54; yy += 2) o += px(27 + Math.round(Math.sin(yy * .8 + s * 30) * 2 * (1 - k)), yy, 1, 1, AC.s2, aOp(1 - k)); }
+  // the mass
+  o += px(16, mt, 22, 12, K) + px(17, mt + 1, 20, 10, AC.b) + px(17, mt + 1, 20, 1, AC.bl) + px(17, mt + 10, 20, 1, AC.bd) + px(34, mt + 2, 2, 1, AC.bl);
+  let mood = 'ok', mouth = 'smile', lx = 0, ly = 0;
+  const env = s < 0 ? A : (z < 1 ? A * Math.exp(-z * w * s) : Math.abs(x));
+  if (s < 0) { mood = 'strain'; mouth = 'grit'; }
+  else if (Math.abs(v) > 38) { mood = 'wide'; mouth = 'O'; ly = v > 0 ? 1 : -1; }
+  else if (z < 1) { mood = env > 2.5 ? 'dizzy' : 'tired'; mouth = env > 2.5 ? 'wavy' : 'frown'; }
+  else if (z === 1) { mood = 'happy'; mouth = 'smile'; }
+  else { mood = s > .5 ? 'tired' : 'ok'; mouth = 'flat'; lx = -1; }
+  if (mood === 'ok' && aBlink(SM.t)) mood = 'shut';
+  o += aEyes(27, mt + 3, 4, mood, lx, ly) + aMouth(27, mt + 7, mouth);
+  if (s < 0) o += aSweat(37, mt - 3, SM.t);
+  if (s >= 0 && s < .4) o += aTxt(1, mt + 7, 'BOING', 2.4, AC.y, 'start');
+  if (z === 1 && s > .9 && s < 2.4) { const k = (s - .9) * 3; o += px(40, mt - 2, 1, 3, AC.y, aOp(1 - k / 4)) + px(39, mt - 1, 3, 1, AC.y, aOp(1 - k / 4)); }
+  if (z > 1 && s > .6) for (let k = 0; k < 2; k++) { const u = (SM.t * .6 + k * .5) % 1; o += aTxt(40 + u * 5, mt - 2 - u * 8, 'z', 3 - k * .6, AC.s2, 'start').replace('<text', `<text opacity="${(1 - u).toFixed(2)}"`); }
+  // oscilloscope
+  o += px(48, 5, 50, 44, K) + px(49, 6, 48, 42, AC.s4) + px(49, 6, 48, 1, AC.s3) + px(50, 8, 46, 36, '#0a2418');
+  for (let gx = 50; gx < 96; gx += 6) for (let gy = 8; gy < 44; gy += 6) o += px(gx, gy, 1, 1, '#1d4a31');
+  o += px(50, 26, 46, 1, '#163d28');
+  const H = SM.hist, n = H.length; let pyv = null;
+  H.forEach((hv, i) => {
+    const xi = 50 + (46 - n) + i, yi = Math.round(aClamp(26 + hv / A * 13, 9, 43));
+    if (pyv !== null) o += px(xi, Math.min(pyv, yi), 1, Math.abs(yi - pyv) + 1, AC.g); else o += px(xi, yi, 1, 1, AC.g);
+    pyv = yi;
+  });
+  if (pyv !== null) o += px(95, pyv - 1, 3, 3, AC.g, ' opacity=".35"') + px(95, pyv, 1, 1, '#d8ffe6');
+  o += px(52, 46, 2, 1, AC.g) + px(56, 46, 2, 1, Math.floor(SM.t * 3) % 2 ? AC.p : AC.s5) + px(90, 46, 4, 1, AC.s2);
+  o += aTxt(73, 4.2, `ζ=${zs}`, 3.2, fluid[0]) + aTxt(73, 55, label, 3, fluid[0]) + aTxt(73, 61, 'x(t)', 2.6, AC.s2);
+  return o;
+};
+
+/* 6. pressure vessel: pump, pump, pump... the gauge creeps red, the relief valve saves the day */
+const PV = {t: 0, steam: [], last: 0};
+const vessel = () => {
+  const dt = .04; PV.t += dt;
+  const T = PV.t % 9, K = AC.k;
+  let pn, stroke = 0, venting = 0;
+  if (T < 5.4) { const st = T / .9, i = Math.floor(st), u = st - i; stroke = u < .5 ? u * 2 : 1 - (u - .5) * 2; pn = .2 + .127 * i + (u < .5 ? .127 * aEase(u * 2) : .127); }
+  else if (T < 6.6) { venting = 1; const k = (T - 5.4) / 1.2; pn = .96 - .7 * (1 - Math.exp(-k * 3.2)); }
+  else { pn = .26 - .06 * aEase((T - 6.6) / 2.4); }
+  pn = aClamp(pn, 0, 1);
+  const r = 9 + 1.3 * pn * pn, cy = 40, xl = 28, xr = 66, wob = venting ? Math.sin(PV.t * 40) * .4 : 0;
+  let o = '';
+  // back wall: pipes and a valve wheel for depth
+  o += px(0, 14, 100, 3, AC.s7) + px(0, 22, 100, 2, AC.s7) + px(20, 12, 3, 7, AC.s6) + px(78, 12, 3, 7, AC.s6) + px(50, 20, 3, 6, AC.s6);
+  o += `<circle cx="88" cy="15" r="3" fill="none" stroke="${AC.s6}" stroke-width="1"/>`;
+  o += px(0, 54, 100, 10, AC.s6) + px(0, 54, 100, 1, AC.s5);
+  // saddles
+  o += px(32, 47, 7, 7, AC.s4) + px(32, 47, 7, 1, AC.s3) + px(56, 47, 7, 7, AC.s4) + px(56, 47, 7, 1, AC.s3);
+  // tank body, row by row (light on top, shade underneath)
+  const R = Math.round(r);
+  for (let dy = -R; dy <= R; dy++) {
+    const ww = Math.sqrt(Math.max(0, r * r - dy * dy)), x0 = Math.round(xl - ww), x1 = Math.round(xr + ww), y = cy + dy;
+    const col = dy < -r * .55 ? AC.rl : dy < r * .35 ? AC.r : AC.rd;
+    o += px(x0, y, 1, 1, K) + px(x0 + 1, y, x1 - x0 - 1, 1, Math.abs(dy) === R ? K : col) + px(x1, y, 1, 1, K);
+  }
+  // hoop weld bands glow with hoop stress
+  const hot = aClamp((pn - .45) / .5, 0, 1), band = hot > 0 ? (hot > .7 ? AC.p : hot > .35 ? AC.o : AC.y) : AC.rd;
+  [38, 47, 56].forEach(bx => { for (let dy = -R + 1; dy < R; dy++) o += px(bx, cy + dy, 1, 1, band, hot > 0 ? aOp(.5 + .5 * Math.abs(Math.sin(PV.t * 6 + bx))) : ''); });
+  o += px(xl - 2, cy - R + 2, 6, 1, AC.w, ' opacity=".5"');
+  // face
+  let mood = 'ok', mouth = 'smile', lx = -1, ly = -1;
+  if (venting) { mood = 'shut'; mouth = 'O'; }
+  else if (T >= 6.6) { mood = aBlink(PV.t) ? 'shut' : 'happy'; mouth = 'smile'; }
+  else if (pn > .78) { mood = 'wide'; mouth = 'wavy'; lx = 0; ly = -1; }
+  else if (pn > .5) { mood = 'ok'; mouth = 'flat'; }
+  o += aEyes(47 + wob, cy - 3, 6, mood, lx, ly) + aMouth(47 + wob, cy + 2, mouth);
+  if (!venting && pn > .78) o += aSweat(58, cy - 9, PV.t, 2);
+  if (venting) o += px(41, cy + 1, 2, 1, AC.p, ' opacity=".6"') + px(52, cy + 1, 2, 1, AC.p, ' opacity=".6"');
+  // gauge on top
+  const gx = 41, gy = cy - R - 7;
+  o += px(gx - 1, gy + 4, 3, cy - R - gy - 3, AC.s2);
+  o += `<circle cx="${gx + .5}" cy="${gy + .5}" r="5.6" fill="${K}"/><circle cx="${gx + .5}" cy="${gy + .5}" r="4.6" fill="${AC.s0}"/>`;
+  const arc = (a0, a1, col) => { const r0 = 3.7, s0 = a0 * Math.PI / 180, s1 = a1 * Math.PI / 180; return `<path d="M${gx + .5 + Math.cos(s0) * r0} ${gy + .5 + Math.sin(s0) * r0} A${r0} ${r0} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${gx + .5 + Math.cos(s1) * r0} ${gy + .5 + Math.sin(s1) * r0}" fill="none" stroke="${col}" stroke-width="1.1"/>`; };
+  o += arc(135, 270, AC.g) + arc(270, 351, AC.y) + arc(351, 405, AC.p);
+  const na = (135 + 270 * pn) * Math.PI / 180 + (pn > .85 && !venting ? Math.sin(PV.t * 50) * .06 : 0);
+  o += pline(gx + .5, gy + .5, gx + .5 + Math.cos(na) * 3.6, gy + .5 + Math.sin(na) * 3.6, AC.p, 1) + px(gx, gy, 1, 1, K);
+  // relief valve (spring-loaded poppet)
+  const vx = 58, vtop = cy - R, lift = venting ? Math.round(3 * Math.min(1, (T - 5.4) * 6) * (T < 6.3 ? 1 : (6.6 - T) / .3)) : (pn > .85 ? Math.round(Math.abs(Math.sin(PV.t * 30))) : 0);
+  o += px(vx - 2, vtop - 4, 5, 4, AC.y) + px(vx - 2, vtop - 4, 5, 1, AC.yl) + px(vx - 3, vtop - 6 - lift, 7, 2, AC.s1) + px(vx - 3, vtop - 6 - lift, 7, 1, AC.s0);
+  o += aSpring(vx, vtop - 12, vtop - 6 - lift, 4, 1.5, AC.s2) + px(vx - 3, vtop - 13, 7, 1, AC.s3) + px(vx - 3, vtop - 13, 1, 7, AC.s3) + px(vx + 3, vtop - 13, 1, 7, AC.s3);
+  if (venting && T < 6.4 && Math.floor(PV.t / dt) % 1 === 0) for (let k = 0; k < 2; k++) PV.steam.push({x: vx + (k ? 3 : -4), y: vtop - 6, vx: (k ? 1 : -1) * (14 + Math.random() * 10), vy: -18 - Math.random() * 12, age: 0});
+  PV.steam = PV.steam.filter(p => p.age < 1).slice(-60);
+  PV.steam.forEach(p => { p.age += dt * 1.3; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .93; p.vy *= .96; const sz = 1 + Math.floor(p.age * 4); o += px(p.x, p.y, sz, sz, AC.w, aOp(.85 * (1 - p.age))); });
+  if (venting && T < 6.4) o += aTxt(vx + 2, 8, 'PSSHH!', 3.6, AC.cl);
+  // hand pump + hose
+  const hy = Math.round(27 + stroke * 7);
+  o += px(4, 52, 13, 2, AC.s4) + px(7, 31, 7, 21, K) + px(8, 31, 5, 20, AC.b) + px(8, 31, 1, 20, AC.bl) + px(9, 36, 3, 1, AC.y);
+  o += px(10, hy, 1, Math.max(0, 31 - hy + 1), AC.s0) + px(5, hy - 2, 11, 2, AC.y) + px(5, hy - 2, 11, 1, AC.yl);
+  o += `<path d="M10.5 52 C10.5 60 22 60 ${xl - r + 2} ${cy + 5}" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M10.5 52 C10.5 60 22 60 ${xl - r + 2} ${cy + 5}" fill="none" stroke="${AC.s4}" stroke-width="1.2"/>`;
+  if (!venting && T < 5.4 && stroke > .5) o += px(13 + (PV.t * 40) % 10, 57, 1, 1, AC.c);
+  o += aTxt(84, 50, Math.round(pn * 200) + '', 4, pn > .78 ? AC.p : pn > .5 ? AC.y : AC.g) + aTxt(84, 55.5, 'PSI', 2.6, AC.s2);
+  return o;
+};
+
+/* 7. fatigue: a crank bends a bar back and forth while the S-N plot counts cycles to failure */
+const FT = {t: 0, frag: null};
+const fatigue = () => {
+  const dt = .04; FT.t += dt;
+  const T = FT.t % 10.4, K = AC.k, cx = 42, root = 41, tipY = 13;
+  const rise = T < 1 ? aEase(T) : 1;
+  const run = T >= 1 && T < 7.2, broke = T >= 7.2 && T < 9.2, sink = T >= 9.2;
+  const ph = FT.t * (2 * Math.PI) * (run ? (1.2 + 2.2 * (T - 1) / 6.2) : 1.4);
+  const logN = run ? 6.2 * (T - 1) / 6.2 : broke ? 6.2 : 0;
+  const cr = aClamp((logN - 4.4) / 1.8, 0, 1) ** 1.6;
+  const u = run ? 6 * Math.sin(ph) : 0;
+  const lift = Math.round((1 - rise) * 30 + (sink ? aEase((T - 9.2) / 1.2) * 30 : 0));
+  let o = '';
+  // workshop backdrop
+  o += px(0, 0, 100, 34, '#1d1a42') + px(0, 33, 100, 1, AC.s6);
+  for (let k = 0; k < 4; k++) o += px(64 + k * 8, 26, 6, 7, AC.s7) + px(65 + k * 8, 27, 4, 1, AC.s6);
+  o += px(0, 56, 100, 8, AC.s6) + px(0, 56, 100, 1, AC.s5);
+  // the bar (drawn first so the vise jaws cover its root)
+  const tipX = cx + u;
+  if (!broke) {
+    for (let y = tipY; y < root + 4; y++) {
+      const s = aClamp((root - y) / (root - tipY), 0, 1), xo = u * s * s * (3 - s) / 2, x = Math.round(cx - 3 + xo), yy = y + lift;
+      if (yy >= 56) continue;
+      const heat = aClamp(logN / 6.2, 0, 1) * Math.exp(-(((root - y) / 3) ** 2));
+      const mid = heat > .15 ? (heat > .55 ? AC.p : AC.o) : AC.s1;
+      o += (y === tipY ? px(x, yy, 7, 1, K) : px(x, yy, 1, 1, K) + px(x + 1, yy, 1, 1, AC.s0) + px(x + 2, yy, 3, 1, mid) + px(x + 5, yy, 1, 1, AC.s3) + px(x + 6, yy, 1, 1, K));
+    }
+    // crack creeping in from the edge at the root
+    if (cr > 0) { const len = Math.round(cr * 5), side = Math.sin(ph) > 0 ? 1 : -1; for (let k = 0; k < len; k++) o += px(side > 0 ? cx + 3 - k : cx - 3 + k, root - 1 + lift + (k % 2), 1, 1, K); }
+    // face rides the upper bar
+    const fs = .62, fy = Math.round(root - fs * (root - tipY)) + lift, fxo = u * fs * fs * (3 - fs) / 2;
+    let mood = 'ok', mouth = 'smile';
+    if (logN > 5.6) { mood = 'wide'; mouth = 'O'; } else if (logN > 4.3) { mood = 'tired'; mouth = 'wavy'; } else if (logN > 2.5) { mood = 'ok'; mouth = 'flat'; }
+    if (!run) { mood = 'ok'; mouth = 'smile'; }
+    if (mood === 'ok' && aBlink(FT.t)) mood = 'shut';
+    if (fy < 36) o += aEyes(cx + fxo, fy, 2, mood, Math.sign(u), 0) + aMouth(cx + fxo - .5, fy + 4, mouth);
+    if (logN > 4.3 && run) o += aSweat(Math.round(cx + fxo + 5), fy - 3, FT.t);
+    // tip clamp
+    if (!sink) o += px(Math.round(tipX - 5), tipY + lift - 1, 11, 4, K) + px(Math.round(tipX - 4), tipY + lift, 9, 2, AC.s2) + px(Math.round(tipX - 4), tipY + lift, 9, 1, AC.s1);
+  } else {
+    // snapped: stump stays in the vise, the top flies off spinning
+    const s2 = T - 7.2;
+    for (let y = root - 3; y < root + 4; y++) o += px(cx - 3, y, 1, 1, K) + px(cx - 2, y, 1, 1, AC.s0) + px(cx - 1, y, 3, 1, AC.s1) + px(cx + 2, y, 1, 1, AC.s3) + px(cx + 3, y, 1, 1, K);
+    o += px(cx - 3, root - 4, 1, 1, K) + px(cx - 1, root - 4, 2, 1, K) + px(cx + 2, root - 5, 1, 1, K);
+    const fx = cx + 30 * s2 + 6, fy = 26 - 38 * s2 + 60 * s2 * s2, rot = s2 * 520;
+    if (fy < 70) {
+      let piece = '';
+      for (let y = -12; y < 12; y++) piece += px(-3, y, 1, 1, K) + px(-2, y, 1, 1, AC.s0) + px(-1, y, 3, 1, AC.s1) + px(2, y, 1, 1, AC.s3) + px(3, y, 1, 1, K);
+      piece += aEyes(0, -5, 2, 'dizzy') + aMouth(-.5, 0, 'O');
+      o += `<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${rot.toFixed(0)})">${piece}</g>`;
+    }
+    if (s2 < .3) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, rr = 2 + s2 * 30; o += px(cx + Math.cos(a) * rr, root - 3 + Math.sin(a) * rr, 1, 1, k % 2 ? AC.y : AC.w); }
+    if (s2 < 1.6) o += aTxt(cx, 9, 'SNAP!', 4.5, AC.p);
+  }
+  // vise
+  o += px(26, 50, 32, 6, AC.s4) + px(26, 50, 32, 1, AC.s3) + px(30, 38, 8, 12, K) + px(31, 39, 6, 11, AC.s3) + px(31, 39, 6, 1, AC.s1) + px(46, 38, 8, 12, K) + px(47, 39, 6, 11, AC.s3) + px(47, 39, 6, 1, AC.s1);
+  for (let y = 41; y < 49; y += 2) o += px(36, y, 1, 1, AC.s5) + px(47, y, 1, 1, AC.s5);
+  o += px(56, 43, 10, 2, AC.s2) + px(64, 40, 2, 8, AC.y);
+  // crank wheel + con-rod driving the tip clamp
+  const wx = 78, wy = 14, wa = run ? ph : broke ? FT.t * 9 : 0, pxp = wx + Math.cos(wa) * 4, pyp = wy + Math.sin(wa) * 4;
+  o += `<circle cx="${wx}" cy="${wy}" r="7" fill="${K}"/><circle cx="${wx}" cy="${wy}" r="6" fill="${AC.s3}"/><circle cx="${wx}" cy="${wy}" r="2" fill="${AC.s5}"/>`;
+  for (let k = 0; k < 4; k++) { const a = wa + k * Math.PI / 2; o += pline(wx, wy, wx + Math.cos(a) * 5, wy + Math.sin(a) * 5, AC.s4, 1); }
+  const clampX = broke ? 52 + Math.cos(wa) * 6 : tipX + 5, clampY = broke ? 14 + Math.sin(wa * 2) * 3 : tipY + 1 + lift;
+  if (!sink) o += pline(pxp, pyp, clampX, clampY, AC.s1, 2) + px(pxp - 1, pyp - 1, 2, 2, AC.y);
+  o += px(wx - 2, wy + 6, 4, 50 - wy - 6, AC.s5) + px(wx - 5, 50, 10, 6, AC.s4);
+  // S-N curve with a dot walking along the cycle count
+  const X = n => 5 + n / 6.4 * 22, Y = s => 24 - s * 16;
+  o += px(4, 3, 1, 22, AC.s2) + px(4, 24, 25, 1, AC.s2) + aTxt(4, 2.5, 'S', 2.6, AC.s2, 'start') + aTxt(30, 28.5, 'logN', 2.4, AC.s2, 'end');
+  for (let k = 0; k <= 22; k++) { const nv = k / 22 * 6.4, sv = .9 - .55 * aClamp(nv / 6, 0, 1); o += px(X(nv), Y(sv), 1, 1, AC.p); }
+  const dotX = X(logN), dotY = Y(.68);
+  o += px(5, Y(.68), 23, 1, AC.c, ' opacity=".25"') + px(dotX - 1, dotY - 1, 3, 3, run && Math.floor(FT.t * 6) % 2 ? AC.w : AC.c);
+  if (run) o += aTxt(30, 9, 'N=1e' + Math.floor(logN), 2.6, AC.y, 'start');
+  return o;
+};
+
+/* 8. venturi: water speeds up through the throat and the pressure tubes drop */
+const VT = {t: 0, ps: null, hero: 6};
+const venturi = () => {
+  const dt = .04; VT.t += dt;
+  const T = VT.t % 10, K = AC.k, cy = 40;
+  const q = T < 1.2 ? 0 : T < 2.8 ? aEase((T - 1.2) / 1.6) : T < 8 ? 1 : T < 9.5 ? 1 - aEase((T - 8) / 1.5) : 0;
+  const h = x => { if (x < 30 || x > 70) return 12; if (x < 44) return 12 - 7 * aEase((x - 30) / 14); if (x <= 56) return 5; return 5 + 7 * aEase((x - 56) / 14); };
+  if (!VT.ps) { VT.ps = []; let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) VT.ps.push({x: r() * 100, f: r() * 1.8 - .9}); }
+  let o = '';
+  // manometer stand in the back
+  o += px(0, 0, 100, 2, AC.s6) + px(8, 2, 84, 1, AC.s7);
+  // pipe interior water
+  for (let x = 0; x < 100; x++) { const hh = h(x), yT = Math.round(cy - hh), yB = Math.round(cy + hh); o += px(x, yT, 1, yB - yT, '#1c3577'); }
+  // streak particles
+  VT.ps.forEach(p => {
+    const v = 22 * 12 / h(p.x) * q; p.x += v * dt; if (p.x > 101) { p.x -= 103; }
+    const yy = cy + p.f * h(p.x) * .8, len = 1 + Math.floor(v / 14);
+    o += px(p.x - len + 1, yy, len, 1, v > 40 ? AC.cl : '#7fb8ff', aOp(.55 + .45 * (v / 50)));
+  });
+  // walls
+  for (let x = 0; x < 100; x++) { const hh = h(x), yT = Math.round(cy - hh) - 3, yB = Math.round(cy + hh); o += px(x, yT, 1, 1, K) + px(x, yT + 1, 1, 1, AC.s1) + px(x, yT + 2, 1, 1, AC.s3) + px(x, yB, 1, 1, AC.s3) + px(x, yB + 1, 1, 1, AC.s4) + px(x, yB + 2, 1, 1, K); }
+  [4, 26, 74, 96].forEach(fx => { const hh = h(fx); o += px(fx - 1, cy - hh - 5, 3, hh * 2 + 10, K) + px(fx, cy - hh - 4, 1, hh * 2 + 8, AC.s2); });
+  // manometer tubes: P drops where v is high (Bernoulli)
+  const tubes = [[16, 0], [50, 15], [84, 3]];
+  tubes.forEach(([tx, dp], i) => {
+    const topP = Math.round(cy - h(tx) - 3), lvl = Math.round(7 + q * q * dp + Math.sin(VT.t * 3 + i) * .6 * q);
+    o += px(tx - 2, 3, 1, topP - 3, AC.s2) + px(tx + 2, 3, 1, topP - 3, AC.s2) + px(tx - 2, 3, 5, 1, AC.s2, ' opacity=".6"');
+    o += px(tx - 1, lvl, 3, topP - lvl, '#3d6be0') + px(tx - 1, lvl, 3, 1, AC.cl) + px(tx - 1, topP - 1, 3, 1, '#3d6be0');
+    for (let k = 6; k < topP; k += 4) o += px(tx + 3, k, 1, 1, AC.s5);
+    o += aTxt(tx, 63, 'P' + (i + 1), 2.6, i === 1 && q > .5 ? AC.p : AC.s2);
+  });
+  // Dewey the droplet rides the flow
+  const v0 = 22 * 12 / h(VT.hero) * q;
+  VT.hero += v0 * dt * .82; if (VT.hero > 108) VT.hero = -8;
+  const hx = VT.hero, hv = 22 * 12 / h(hx) * q, stretch = aClamp((hv - 22) / 40, 0, 1);
+  const bw = Math.round(6 + stretch * 5), bh = Math.round(7 - stretch * 2), bob = q < .1 ? Math.round(Math.sin(VT.t * 3)) : 0;
+  const bx = Math.round(hx - bw / 2), by = Math.round(cy - bh / 2) + bob;
+  o += px(bx + 1, by, bw - 2, 1, K) + px(bx, by + 1, bw, bh - 2, K) + px(bx + 1, by + bh - 1, bw - 2, 1, K) + px(bx + 1, by + 1, bw - 2, bh - 2, '#6fb0ff') + px(bx + 1, by + 1, 2, 1, AC.w, ' opacity=".8"');
+  if (stretch < .15) o += px(Math.round(hx - .5), by - 2, 1, 2, K) + px(Math.round(hx - .5), by - 1, 1, 1, '#6fb0ff');
+  let mood = q < .1 ? (aBlink(VT.t, 2.6) ? 'shut' : 'tired') : stretch > .5 ? 'happy' : 'ok', mouth = q < .1 ? 'flat' : stretch > .5 ? 'grin' : 'smile';
+  o += aEyes(hx + .5, by + 1, Math.max(1, bw - 5), mood, 1, 0) + aMouth(hx + .5, by + bh - 3, mouth);
+  if (stretch > .4) for (let k = 0; k < 3; k++) o += px(bx - 3 - k * 2 - ((VT.t * 30) % 2), by + 1 + k * 2, 2, 1, AC.w, ' opacity=".7"');
+  if (stretch > .55 && hx > 44 && hx < 58) o += aTxt(hx, cy - 11, 'WHEE!', 3, AC.y);
+  if (q < .05 && T < 1.2) o += aTxt(50, 57.5, 'NO FLOW', 2.8, AC.s3);
+  else if (q > .9) o += aTxt(50, 57.5, 'FAST = LOW P', 2.8, Math.floor(VT.t * 2) % 2 ? AC.p : AC.y);
+  return o;
+};
+
+/* 9. friction ramp: the crate clings on... until tan(theta) beats mu_s */
+const FR = {t: 0, s: 50, v: 0, slip: false, th: 0, slipDeg: 0};
+const ramp = () => {
+  const dt = .04; FR.t += dt;
+  const T = FR.t % 10.4, K = AC.k, hx = 14, hy = 54, Lr = 68, mus = .62, muk = .38, g = 75, sTop = 52, sBot = 9;
+  if (T < dt * 1.5) { FR.s = sTop; FR.v = 0; FR.slip = false; }
+  let th;
+  if (T < .5) th = 0; else if (T < 5.6) th = (T - .5) / 5.1 * 35; else if (T < 6.8) th = 35; else if (T < 8.4) th = 35 * (1 - aEase((T - 6.8) / 1.6)); else th = 0;
+  const tr = th * Math.PI / 180;
+  if (!FR.slip && Math.tan(tr) > mus && T < 6.8) { FR.slip = true; FR.slipDeg = th; }
+  let hop = 0, bump = 0;
+  if (FR.slip && T < 8.4) {
+    const a = g * (Math.sin(tr) - muk * Math.cos(tr));
+    FR.v = Math.min(0, FR.v - a * dt);
+    FR.s += FR.v * dt;
+    if (FR.s <= sBot) { FR.s = sBot; FR.v = 0; }
+    if (FR.s < sBot + 3) bump = Math.round((sBot + 3 - FR.s));
+  }
+  if (T >= 8.4) { const k = aClamp((T - 8.4) / 1.9, 0, 1); FR.s = sBot + (sTop - sBot) * k; FR.v = 0; hop = Math.abs(Math.sin(k * Math.PI * 3)) * 6; if (k >= 1) FR.slip = false; }
+  const dx = Math.cos(tr), dy = -Math.sin(tr), nx = Math.sin(tr) * -1, ny = -Math.cos(tr);
+  let o = '';
+  // backdrop: lab bench + measuring tape on the wall
+  o += px(0, 56, 100, 8, AC.s6) + px(0, 56, 100, 1, AC.s5);
+  for (let x = 0; x < 100; x += 4) o += px(x, 5, 1, x % 20 ? 2 : 4, AC.s5);
+  o += px(0, 4, 100, 1, AC.s5);
+  // jack lifting the far end
+  const jS = 58, jx = hx + jS * dx, jy = hy + jS * dy;
+  o += px(jx - 4, 50, 8, 6, AC.s4) + px(jx - 4, 50, 8, 1, AC.s3) + px(jx - 2, 46, 4, 4, AC.s2);
+  if (jy < 46) o += px(jx - 1, jy + 1, 2, 46 - jy, AC.s0) + px(jx, jy + 1, 1, 46 - jy, AC.s2);
+  // ramp board
+  for (let k = 0; k <= Lr; k++) { const x = hx + k * dx, y = hy + k * dy; o += px(x, y, 1, 1, AC.s0) + px(x, y + 1, 1, 2, AC.s2) + px(x, y + 3, 1, 1, K); }
+  o += `<circle cx="${hx}" cy="${hy + 2}" r="2.5" fill="${AC.y}" stroke="${K}" stroke-width=".8"/>`;
+  // angle arc + readout
+  for (let a = 0; a <= th; a += 2) { const ar = a * Math.PI / 180; o += px(hx + Math.cos(ar) * 15, hy - Math.sin(ar) * 15, 1, 1, AC.s2); }
+  o += aTxt(hx + 19, hy - 2, Math.round(th) + '°', 3, AC.y, 'start');
+  // bumper spring at the bottom of the ramp
+  const deg = (-th).toFixed(2);
+  let bmp = px(1, -5, 2, 5, AC.s3);
+  for (let k = 0; k < 3; k++) bmp += px(3 + k * (2 - bump * .4), -4 + (k % 2) * 2, 1, 2, AC.y);
+  o += `<g transform="translate(${(hx + 2 * dx).toFixed(2)} ${(hy + 2 * dy).toFixed(2)}) rotate(${deg})">${bmp}</g>`;
+  // the crate (+ force arrows in the ramp frame)
+  const s = FR.s, bx = hx + s * dx, by = hy + s * dy;
+  const clinging = !FR.slip && th > 18, panic = FR.slip && FR.v < -10;
+  let crate = px(-6, -10, 12, 10, K) + px(-5, -9, 10, 8, '#c98b4b') + px(-5, -9, 10, 1, '#e3ad6f') + px(-5, -5, 10, 1, '#9a6430') + px(-5, -2, 10, 1, '#9a6430');
+  let mood = 'ok', mouth = 'smile';
+  if (clinging) { mood = th > 28 ? 'strain' : 'tired'; mouth = th > 28 ? 'grit' : 'wavy'; }
+  if (panic) { mood = 'wide'; mouth = 'O'; }
+  if (FR.slip && !panic && T < 8.4) { mood = 'dizzy'; mouth = 'wavy'; }
+  if (T >= 8.4) { mood = 'happy'; mouth = 'smile'; }
+  if (mood === 'ok' && aBlink(FR.t)) mood = 'shut';
+  crate += aEyes(0, -8, 3, mood, panic ? -1 : 1, 0) + aMouth(0, -4, mouth);
+  if (clinging) crate += px(-7, -1, 2, 1, K) + px(5, -1, 2, 1, K) + (Math.floor(FR.t * 8) % 2 ? px(-8, -2, 1, 1, AC.w) : '');
+  // friction (up-slope) and normal arrows, drawn in the ramp's frame
+  if (th > 2 && T < 8.4) {
+    const fl = FR.slip ? Math.round(9 * muk * Math.cos(tr) / .5) : Math.round(9 * Math.sin(tr) / .5);
+    crate += px(-6 - fl, -3, fl, 1, AC.o) + px(-7 - fl, -4, 1, 3, AC.o) + px(-8 - fl, -3, 1, 1, AC.o);
+    crate += px(0, -16, 1, 6, AC.g) + px(-1, -16, 3, 1, AC.g) + px(0, -17, 1, 1, AC.g);
+  }
+  o += `<g transform="translate(${bx.toFixed(2)} ${(by - hop).toFixed(2)}) rotate(${deg})">${crate}</g>`;
+  if (clinging) o += aSweat(Math.round(bx + 7), Math.round(by - 14), FR.t);
+  // labels
+  if (FR.slip && T < 8.4) o += aTxt(4, 14, `SLIPS AT ${Math.round(FR.slipDeg)}°`, 3, AC.p, 'start') + aTxt(4, 20, 'tanθ > μs', 3, AC.y, 'start');
+  else if (T < 8.4 && th > 5) o += aTxt(4, 14, 'HOLDING...', 3, AC.g, 'start');
+  o += px(78, 52, 5, 1, AC.o) + px(77, 51, 1, 3, AC.o) + aTxt(85, 54, 'f', 2.6, AC.o, 'start') + px(91, 50, 1, 5, AC.g) + px(90, 50, 3, 1, AC.g) + aTxt(94, 54, 'N', 2.6, AC.g, 'start');
+  return o;
+};
+
+/* 10. CPU cooling: load spikes, the fan screams, steady state, then shades on */
+const CP = {t: 0, Tc: 35, w: 0, a: 0, air: null};
+const cpu = () => {
+  const dt = .04; CP.t += dt;
+  const T = CP.t % 12, K = AC.k;
+  const load = T < 1.4 ? .1 : T < 2.4 ? .1 + .9 * aEase(T - 1.4) : T < 5.5 ? 1 : T < 7.4 ? 1.55 : T < 8.6 ? 1 : .08;
+  const target = 30 + 50 * aClamp((CP.Tc - 38) / 40, 0, 1);
+  CP.w += (target - CP.w) * dt * 1.6;
+  const cool = .25 + CP.w * .006;
+  CP.Tc += (load * 22 - cool * (CP.Tc - 24)) * dt * .8;
+  CP.Tc = aClamp(CP.Tc, 24, 96);
+  CP.a += CP.w * dt * .6;
+  const Tc = CP.Tc, hot = aClamp((Tc - 45) / 40, 0, 1);
+  let o = '';
+  // case interior backdrop
+  o += px(0, 0, 100, 64, AC.s7) + px(2, 2, 96, 1, AC.s6);
+  for (let k = 0; k < 6; k++) o += px(88, 10 + k * 5, 8, 2, AC.s6);
+  // PCB with traces and caps
+  o += px(0, 50, 100, 14, '#0f4a30') + px(0, 50, 100, 1, '#1f8a55');
+  for (let k = 0; k < 9; k++) o += px(4 + k * 11, 54 + (k % 3) * 2, 8, 1, '#1f8a55') + px(12 + k * 11, 54 + (k % 3) * 2, 1, 3, '#1f8a55');
+  [[66, 44], [72, 46], [20, 45]].forEach(([x, y]) => { o += px(x, y, 4, 50 - y, K) + px(x + 1, y, 2, 50 - y, AC.b) + px(x + 1, y, 2, 1, AC.bl); });
+  // chip with a face
+  o += px(30, 40, 28, 10, K) + px(31, 41, 26, 8, '#2b2960') + px(31, 41, 26, 1, '#3f3c86');
+  for (let k = 0; k < 9; k++) o += px(32 + k * 3, 50, 1, 2, AC.y);
+  let mood = 'ok', mouth = 'smile', lx = 0, shades = false;
+  if (T >= 8.6 && Tc < 55) shades = true;
+  else if (load > 1.2) { mood = Tc > 70 ? 'strain' : 'wide'; mouth = Tc > 70 ? 'grit' : 'O'; }
+  else if (Tc > 62) { mood = 'wide'; mouth = 'wavy'; }
+  else if (load > .5) { mood = 'ok'; mouth = 'flat'; lx = Math.floor(CP.t * 3) % 2 ? 1 : -1; }
+  else { mood = aBlink(CP.t) ? 'shut' : 'tired'; mouth = 'flat'; }
+  if (shades) o += px(37, 43, 14, 1, K) + px(37, 44, 6, 2, K) + px(45, 44, 6, 2, K) + px(38, 44, 1, 1, AC.c) + px(46, 44, 1, 1, AC.c) + aMouth(44, 47, 'smile');
+  else o += aEyes(44, 43, 4, mood, lx, 0) + aMouth(44, 46.5, mouth);
+  if (!shades && Tc > 62) o += aSweat(56, 37, CP.t, 2);
+  if (load > .5 && load < 1.2 && !shades) o += aTxt(51, 48.6, Math.floor(CP.t * 10) % 2 ? '1' : '0', 2, AC.g, 'start');
+  // heatsink: base + fins, fin tips glow with temperature
+  o += px(28, 35, 32, 5, K) + px(29, 36, 30, 3, AC.s1) + px(29, 36, 30, 1, AC.s0);
+  const tip = hot > .66 ? AC.p : hot > .33 ? AC.o : hot > .05 ? AC.y : AC.s1;
+  for (let k = 0; k < 10; k++) { const fx = 29 + k * 3; o += px(fx, 15, 2, 20, AC.s3) + px(fx, 15, 1, 20, AC.s1) + px(fx, 15, 2, 3, tip, hot > .05 ? aOp(.4 + .6 * hot) : ''); }
+  // fan: housing, spinning blades (motion blur when fast)
+  const fcx = 15, fcy = 25;
+  o += px(6, 14, 18, 22, K) + px(7, 15, 16, 20, AC.s5) + `<circle cx="${fcx}" cy="${fcy}" r="7.5" fill="${AC.s7}"/>`;
+  if (CP.w > 55) o += `<circle cx="${fcx}" cy="${fcy}" r="6" fill="none" stroke="${AC.s2}" stroke-width="3" opacity=".45"/>`;
+  for (let k = 0; k < 5; k++) { const a = CP.a + k * TAU / 5; o += pline(fcx, fcy, fcx + Math.cos(a) * 6.5, fcy + Math.sin(a) * 6.5, AC.s2, 2); }
+  o += `<circle cx="${fcx}" cy="${fcy}" r="2" fill="${AC.y}"/>`;
+  // air: cool in from the fan, hot out the far side
+  if (!CP.air) { CP.air = []; for (let i = 0; i < 26; i++) CP.air.push({x: 24 + (i * 3.1) % 60, y: 17 + (i * 7) % 17}); }
+  CP.air.forEach(p => {
+    p.x += (10 + CP.w * .7) * dt; if (p.x > 86) { p.x = 24; p.y = 17 + Math.random() * 17; }
+    const k = aClamp((p.x - 30) / 30, 0, 1), col = k < .3 ? AC.c : hot * k > .5 ? AC.p : hot * k > .2 ? AC.o : AC.cl;
+    o += px(p.x, p.y, 2, 1, col, aOp(.35 + .4 * (CP.w / 80)));
+  });
+  // heat shimmer over the fins
+  if (hot > .3) for (let k = 0; k < 5; k++) { const u = (CP.t * .9 + k * .21) % 1; o += px(32 + k * 6 + Math.sin(u * 9 + k) * 2, 14 - u * 12, 1, 2, AC.o, aOp((1 - u) * hot)); }
+  // thermometer
+  o += px(91, 6, 5, 40, K) + px(92, 7, 3, 38, AC.s0) + `<circle cx="93.5" cy="48" r="3.4" fill="${K}"/><circle cx="93.5" cy="48" r="2.4" fill="${AC.r}"/>`;
+  const mh = Math.round(aClamp((Tc - 20) / 80, 0, 1) * 36);
+  o += px(92, 45 - mh, 3, mh + 1, AC.r);
+  o += aTxt(84, 6, Math.round(Tc) + '°', 3, Tc > 70 ? AC.p : Tc > 50 ? AC.y : AC.g, 'end');
+  if (load > 1.2) o += aTxt(44, 10, 'TURBO!', 3.6, Math.floor(CP.t * 6) % 2 ? AC.p : AC.y);
+  else if (shades) o += aTxt(44, 10, 'CHILL', 3.6, AC.c);
+  else if (T > 3.6 && T < 5.5) o += aTxt(44, 10, 'STEADY', 3, AC.g);
+  return o;
+};
+
+/* 11. bimetallic thermostat: brass grows more than steel, the strip curls, the heater clicks off */
+const BM = {t: 0, T: 22, H: 22, on: 1, hist: [], f: 0, click: 0};
+const bimetal = () => {
+  const dt = .04; BM.t += dt; BM.f++;
+  const K = AC.k, x0 = 14, y0 = 22, L = 50;
+  BM.H += ((BM.on ? 90 : 22) - BM.H) * dt * 1.4;
+  BM.T += (BM.H - BM.T) * dt * .55;
+  const kap = Math.max(0, (BM.T - 30)) * .0006;
+  // strip centreline
+  const pt = s => kap < 1e-4 ? [x0 + s, y0] : [x0 + Math.sin(kap * s) / kap, y0 - (1 - Math.cos(kap * s)) / kap];
+  const [tx, ty] = pt(L);
+  const wasOn = BM.on, liftNow = y0 - ty;
+  if (BM.on && liftNow > 6) BM.on = 0; else if (!BM.on && liftNow < .8) BM.on = 1;
+  if (BM.on !== wasOn) BM.click = .5;
+  BM.click = Math.max(0, BM.click - dt);
+  if (BM.f % 3 === 0) { BM.hist.push(BM.T); if (BM.hist.length > 24) BM.hist.shift(); }
+  let o = '';
+  o += px(0, 56, 100, 8, AC.s6) + px(0, 56, 100, 1, AC.s5);
+  // wall bracket
+  o += px(6, 12, 9, 22, K) + px(7, 13, 7, 20, AC.s4) + px(7, 13, 7, 1, AC.s3) + px(9, 16, 2, 2, AC.s6) + px(9, 27, 2, 2, AC.s6);
+  // contact post under the tip
+  o += px(62, 25, 5, 2, AC.y) + px(63, 27, 3, 29, AC.s4) + px(63, 27, 1, 29, AC.s3);
+  // heater coil (glows when on)
+  const glow = BM.on ? (Math.floor(BM.t * 8) % 2 ? AC.o : AC.r) : AC.s4;
+  for (let x = 22; x < 58; x++) o += px(x, 41 + Math.round(Math.sin(x * 1.3) * 2), 1, 1, glow);
+  o += px(20, 37, 2, 19, AC.s4) + px(58, 37, 2, 19, AC.s4);
+  if (BM.on) for (let k = 0; k < 6; k++) { const u = (BM.t * 1.2 + k / 6) % 1; o += px(24 + k * 6 + Math.sin(u * 8 + k) * 1.5, 38 - u * 12, 1, 2, AC.o, aOp(1 - u)); }
+  // circuit: battery + wires with current dots when closed
+  o += px(80, 46, 10, 7, K) + px(81, 47, 8, 5, AC.g) + px(81, 47, 8, 1, '#a8ffc9') + px(90, 48, 1, 3, AC.s2) + aTxt(85, 51.4, '+', 3, K);
+  const wire = [[64, 56], [64, 58], [85, 58], [85, 53]], wire2 = [[85, 46], [85, 40], [92, 40], [92, 8], [10, 8], [10, 12]], wire3 = [[21, 56], [21, 60], [59, 60], [59, 56]];
+  const path = pts => pts.slice(1).map((p, i) => pline(pts[i][0], pts[i][1], p[0], p[1], AC.s5, 1)).join('');
+  o += path(wire) + path(wire2) + path(wire3);
+  if (BM.on) for (let k = 0; k < 8; k++) { const u = (BM.t * .5 + k / 8) % 1, X = 92, Y = 40 - u * 32; o += px(X, Y, 1, 1, AC.y); }
+  // the strip: brass (bottom) + steel (top), drawn as thick polyline
+  let prev = pt(0);
+  for (let s = 1; s <= L; s++) {
+    const p = pt(s), ang = kap * s, nx2 = -Math.sin(ang), ny2 = -Math.cos(ang);
+    o += px(p[0] + nx2 * 1.2, p[1] + ny2 * 1.2, 1, 1, AC.s1) + px(p[0], p[1], 1, 1, AC.s2) + px(p[0] - nx2, p[1] - ny2, 1, 1, AC.y) + px(p[0] - nx2 * 2, p[1] - ny2 * 2, 1, 1, AC.yd);
+    prev = p;
+  }
+  // little eyes riding on the strip's tip (it's a bimetal worm now)
+  const ang = kap * L, ex = tx - 4 * Math.cos(ang), ey = ty + 4 * Math.sin(ang) - 4;
+  const hotness = aClamp((BM.T - 32) / 22, 0, 1);
+  let mood = hotness > .65 ? 'strain' : BM.on ? 'ok' : 'happy';
+  if (mood === 'ok' && aBlink(BM.t, 2.9)) mood = 'shut';
+  o += px(ex - 3, ey - 1, 7, 5, K) + px(ex - 2, ey, 5, 3, hotness > .5 ? AC.rl : AC.s0) + aEyes(ex + .5, ey, 1, mood, 1, -1);
+  if (hotness > .5) o += aSweat(Math.round(ex + 5), Math.round(ey - 3), BM.t);
+  if (BM.T < 34 && !BM.on) o += px(ex - 5 + (BM.f % 2), ey + 1, 1, 1, AC.c);
+  if (BM.click > 0) o += aTxt(tx + 6, ty - 6, 'CLICK', 2.8, AC.w, 'start');
+  o += aTxt(x0 + 2, y0 - 6, 'STEEL', 2.4, AC.s1, 'start') + aTxt(x0 + 2, y0 + 7, 'BRASS', 2.4, AC.y, 'start');
+  // mini temperature plot (sawtooth = thermostat cycling)
+  o += px(68, 3, 1, 16, AC.s2) + px(68, 18, 26, 1, AC.s2) + px(69, 9, 24, 1, AC.p, ' opacity=".35"');
+  let py0 = null;
+  BM.hist.forEach((v, i) => { const xx = 69 + i, yy = Math.round(aClamp(18 - (v - 22) / 40 * 14, 4, 17)); o += py0 === null ? px(xx, yy, 1, 1, AC.c) : px(xx, Math.min(py0, yy), 1, Math.abs(yy - py0) + 1, AC.c); py0 = yy; });
+  o += aTxt(68, 2.6, 'T', 2.4, AC.s2, 'start') + aTxt(96, 26, BM.on ? 'HEAT ON' : 'HEAT OFF', 2.6, BM.on ? AC.o : AC.s2, 'end');
+  return o;
+};
+
+/* 12. block and tackle: brute force fails, four ropes make it easy */
+const PL = {t: 0, poof: []};
+const pulley = () => {
+  const dt = .04; PL.t += dt;
+  const T = PL.t % 11.5, K = AC.k, floor = 52;
+  const rig4 = T >= 3.6 && T < 10.9;
+  let lift = 0;
+  if (T >= 4.2 && T < 8.2) lift = aEase((T - 4.2) / 4) * 20; else if (T >= 8.2 && T < 9.2) lift = 20; else if (T >= 9.2 && T < 10.9) lift = 20 * (1 - aEase((T - 9.2) / 1.7));
+  const ropeOut = rig4 ? lift * 4 : 0;
+  const strain = T < 3.2, idea = T >= 3 && T < 4.2;
+  let o = '';
+  // warehouse backdrop: shelving + beam
+  for (let k = 0; k < 3; k++) o += px(78, 18 + k * 12, 20, 2, AC.s6) + px(80, 10 + k * 12, 6, 8, AC.s7) + px(88, 12 + k * 12, 7, 6, AC.s7);
+  o += px(0, floor + 4, 100, 8, AC.s6) + px(0, floor + 4, 100, 1, AC.s5);
+  o += px(30, 0, 56, 4, AC.s3) + px(30, 3, 56, 1, AC.s5) + px(30, 0, 56, 1, AC.s1);
+  // anvil
+  const ay = Math.round(floor - 8 - lift + (strain ? Math.round(Math.sin(PL.t * 50) * .4) : 0));
+  const ax = 52;
+  o += px(ax - 1, floor + 3, 20, 1, '#000000', aOp(.35 - lift / 70));
+  o += px(ax, ay + 6, 18, 6, K) + px(ax + 3, ay + 3, 12, 4, K) + px(ax - 3, ay, 24, 4, K);
+  o += px(ax - 2, ay + 1, 22, 2, AC.s4) + px(ax - 2, ay + 1, 22, 1, AC.s3) + px(ax + 4, ay + 3, 10, 4, AC.s5) + px(ax + 1, ay + 7, 16, 4, AC.s5) + px(ax + 1, ay + 7, 16, 1, AC.s4);
+  o += aTxt(ax + 9, ay + 10.6, 'W', 2.8, AC.s1);
+  const hookY = ay - 3;
+  o += px(ax + 8, hookY, 2, 3, AC.s2) + px(ax + 6, hookY - 1, 6, 1, AC.s2);
+  // rigging
+  const bl = (x, y, r, spin) => `<circle cx="${x}" cy="${y}" r="${r + 1}" fill="${K}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${AC.s2}"/>` + pline(x, y, x + Math.cos(spin) * r, y + Math.sin(spin) * r, AC.s5, 1) + pline(x, y, x - Math.cos(spin) * r, y - Math.sin(spin) * r, AC.s5, 1);
+  const handX = 31, handY = 43;
+  if (!rig4) {
+    o += px(60, 4, 2, 3, AC.s2) + bl(61, 9, 3, 0) + px(64, 9, 1, hookY - 8, AC.y) + pline(58, 9, handX + 2, handY, AC.y, 1);
+  } else {
+    const by = hookY - 6, spin = ropeOut * .35;
+    o += px(55, 4, 12, 2, AC.s3) + bl(57, 9, 3, spin) + bl(65, 9, 3, -spin);
+    o += px(55, by - 1, 12, 3, AC.s3) + bl(57, by + 4, 3, -spin) + bl(65, by + 4, 3, spin) + px(60, by + 5, 2, hookY - by - 4, AC.s2);
+    [54, 60, 62, 68].forEach(x => { o += px(x, 9, 1, by + 4 - 9, AC.y); });
+    o += pline(54, 9, handX + 2, handY, AC.y, 1);
+    o += aTxt(76, 14, '4 ROPES', 2.6, AC.y, 'start') + aTxt(76, 19, 'F = W/4', 2.6, AC.g, 'start');
+  }
+  // rope pile at the worker's feet grows as rope is hauled in
+  const pile = Math.min(9, ropeOut / 9);
+  for (let k = 0; k < pile; k++) o += px(10 + (k % 3) * 3 - Math.floor(k / 3), floor + 3 - Math.floor(k / 3) * 1.4, 4, 1, AC.y);
+  // the worker robot
+  const lean = strain ? -3 : rig4 && T < 9.2 && lift < 20 ? -1 : 0, slide = strain ? Math.round(Math.sin(PL.t * 20)) : 0;
+  const wx = 24 + lean + slide, wy = floor - 14;
+  const step = rig4 && lift > 0 && lift < 20 ? Math.floor(PL.t * 6) % 2 : 0;
+  o += px(wx - 3, wy + 10, 2, 4 - step, K) + px(wx + 2, wy + 10, 2, 4 - (1 - step), K);
+  o += px(wx - 5, wy, 11, 10, K) + px(wx - 4, wy + 1, 9, 8, AC.y) + px(wx - 4, wy + 1, 9, 1, AC.yl) + px(wx - 4, wy - 1, 9, 2, AC.o) + px(wx - 2, wy - 2, 5, 1, AC.o);
+  o += pline(wx + 4, wy + 5, handX + 2, handY, K, 1.4);
+  let mood = 'ok', mouth = 'smile';
+  if (strain) { mood = 'strain'; mouth = 'grit'; } else if (idea) { mood = 'wide'; mouth = 'o'; } else if (rig4 && lift > 0 && lift < 20) { mood = 'happy'; mouth = 'smile'; }
+  if (mood === 'ok' && aBlink(PL.t)) mood = 'shut';
+  o += aEyes(wx + .5, wy + 3, 3, mood, 1, 0) + aMouth(wx + .5, wy + 6.5, mouth);
+  if (strain) o += aSweat(wx - 7, wy, PL.t, 2) + aTxt(wx, wy - 6, '!!', 3.4, AC.p);
+  if (strain) o += aTxt(76, 14, '1 ROPE', 2.6, AC.p, 'start') + aTxt(76, 19, 'F = W', 2.6, AC.p, 'start');
+  if (idea) { const bx = wx, by2 = wy - 10; o += px(bx - 2, by2 - 3, 5, 4, AC.y) + px(bx - 1, by2 + 1, 3, 2, AC.s2) + px(bx - 1, by2 - 2, 1, 1, AC.w); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .55; o += px(bx + Math.cos(a) * 6, by2 - 1 + Math.sin(a) * 6, 1, 1, AC.y); } }
+  if (rig4 && lift > 0 && lift < 20) { const u = (PL.t * .8) % 1; o += aTxt(wx + 7 + u * 4, wy - 2 - u * 8, '♪', 3.2, AC.c, 'start').replace('<text', `<text opacity="${(1 - u).toFixed(2)}"`); }
+  // rig-swap poof
+  if ((T >= 3.4 && T < 3.9) || (T >= 10.8 && T < 11.3)) { const k = T < 4 ? (T - 3.4) / .5 : (T - 10.8) / .5; for (let j = 0; j < 9; j++) { const a = j / 9 * TAU, rr = 3 + k * 10; o += px(61 + Math.cos(a) * rr, 18 + Math.sin(a) * rr * .7, 2, 2, AC.w, aOp(1 - k)); } }
+  return o;
+};
+
+/* 13. diving board: a cantilever bounces, launches a diver, rings at its natural frequency */
+const DV = {t: 0, drops: [], scored: 0};
+const dive = () => {
+  const dt = .04; DV.t += dt;
+  const T = DV.t % 12, K = AC.k, x0 = 14, L = 34, by0 = 30, water = 47;
+  let tipD = 0, dx = null, dy = 0, rot = 0, onBoard = false, under = false, mood = 'ok', mouth = 'smile';
+  const shape = (x, tip) => { const s = aClamp((x - x0) / L, 0, 1); return tip * s * s * (3 - s) / 2; };
+  if (T < 1.8) { const k = T / 1.8; dx = x0 + 3 + (L - 6) * k; tipD = 2.2 * (k ** 2); onBoard = true; dy = (Math.floor(T * 8) % 2); mood = 'ok'; }
+  else if (T < 3.4) {
+    const s = T - 1.8, ph = (s % .8) / .8; dx = x0 + L - 3; onBoard = true;
+    const air = Math.sin(ph * Math.PI); dy = -air * (6 + s * 3); tipD = 2.2 + (1 - air) * (3 + s * 2.4); mood = 'happy'; mouth = 'grin';
+  } else if (T < 4.65) {
+    const s = T - 3.4, vx = 26, vy = -42, g = 95; dx = x0 + L - 3 + vx * s; dy = vy * s + .5 * g * s * s; rot = s * 400; mood = 'wide'; mouth = 'O';
+    tipD = 6 * Math.exp(-s * 2.2) * Math.cos(s * 2 * Math.PI * 3.2);
+  } else {
+    const s = T - 3.4; tipD = 6 * Math.exp(-s * 2.2) * Math.cos(s * 2 * Math.PI * 3.2);
+    under = T < 5.5;
+  }
+  // splash particles on entry
+  const entryX = x0 + L - 3 + 26 * 1.25;
+  if (T >= 4.65 && T < 4.71) { DV.drops = []; for (let k = 0; k < 16; k++) DV.drops.push({x: entryX, y: water, vx: (Math.random() - .5) * 30, vy: -20 - Math.random() * 30}); DV.scored = 1; }
+  if (T < .1) DV.scored = 0;
+  let o = '';
+  // sky backdrop + bleachers for depth
+  for (let k = 0; k < 3; k++) o += px(56 + k * 4, 18 - k * 4, 44 - k * 4, 4, AC.s7);
+  for (let k = 0; k < 9; k++) o += px(60 + k * 4 + (k % 2), 15 - (k % 3) * 4, 2, 2, ['#ff6b5b', '#4ee08a', '#ffd23f', '#4d7cff'][k % 4], ' opacity=".5"');
+  // pool deck + water
+  o += px(0, water + 7, 42, 10, AC.s5) + px(0, water + 7, 42, 1, AC.s3);
+  o += px(40, water, 60, 17, '#1f4aa8') + px(40, water + 6, 60, 11, '#183a86');
+  for (let x = 40; x < 100; x++) o += px(x, water + Math.round(Math.sin(x * .5 + DV.t * 3) * .6), 1, 1, '#7fb8ff');
+  o += px(40, water, 2, 17, AC.s1);
+  // ripples
+  if (T >= 4.65 && T < 7) { const k = T - 4.65; for (let a = -1; a <= 1; a += 2) o += px(entryX + a * k * 8 - 2, water, 4, 1, AC.w, aOp(1 - k / 2.5)); }
+  // tower + ladder
+  o += px(4, by0, 10, water + 7 - by0, AC.s4) + px(4, by0, 10, 1, AC.s3);
+  for (let y = by0 + 3; y < water + 7; y += 3) o += px(5, y, 8, 1, AC.s5);
+  // board (cantilever): root glows when the bending moment is big
+  const rootHot = aClamp(Math.abs(tipD) / 6, 0, 1);
+  for (let x = x0; x <= x0 + L; x++) {
+    const y = Math.round(by0 + shape(x, tipD)), near = 1 - (x - x0) / L;
+    const c = rootHot > .3 && near > .75 ? (rootHot > .7 ? AC.p : AC.o) : AC.s0;
+    o += px(x, y - 1, 1, 1, c) + px(x, y, 1, 1, AC.c) + px(x, y + 1, 1, 1, K);
+  }
+  o += px(x0 - 1, by0 - 2, 3, 4, AC.y);
+  if (T > 4.5 && T < 7) o += aTxt(x0 + L / 2, by0 + 9, 'fn ~ 3 Hz', 2.4, AC.s2);
+  // diver
+  const diver = (mood2, mouth2) => px(-1, -7, 3, 3, AC.rl) + px(-1, -8, 3, 1, AC.p) + px(-2, -7, 1, 2, AC.p) + px(-1, -4, 3, 3, AC.b) + px(-1, -1, 1, 2, AC.rl) + px(1, -1, 1, 2, AC.rl) + px(-2, -4, 1, 2, AC.rl) + px(2, -4, 1, 2, AC.rl)
+    + (mood2 === 'wide' ? px(0, -6, 1, 1, K) + px(1, -6, 1, 1, K) : mood2 === 'happy' ? px(0, -6, 1, 1, K) : px(1, -6, 1, 1, K));
+  if (dx !== null) {
+    const yb = onBoard ? by0 + shape(dx, tipD) - 1 + dy : by0 - 1 + dy;
+    o += `<g transform="translate(${dx.toFixed(1)} ${yb.toFixed(1)}) rotate(${rot.toFixed(0)} 0 -4)">${diver(mood, mouth)}</g>`;
+  }
+  if (under) { const k = T - 4.65; for (let j = 0; j < 3; j++) o += px(entryX + j * 2 - 2, water + 6 - ((k * 12 + j * 3) % 8), 1, 1, AC.cl); }
+  // surfaced: swims back to the wall, climbs out, walks to the ladder
+  if (T >= 5.5 && T < 8.2) { const k = (T - 5.5) / 2.7, sx = entryX - (entryX - 44) * k; o += px(sx - 1, water - 2, 3, 3, AC.rl) + px(sx - 1, water - 3, 3, 1, AC.p) + px(sx - 1 + (Math.floor(DV.t * 6) % 2 ? -2 : 2), water - 1, 2, 1, AC.rl) + px(sx, water - 2, 1, 1, K); }
+  if (T >= 8.2 && T < 9.6) { const k = (T - 8.2) / 1.4, wx = 40 - 26 * k; o += `<g transform="translate(${wx.toFixed(1)} ${water + 7})">${diver('happy', 'smile')}</g>`; }
+  if (T >= 9.6 && T < 12) { const k = (T - 9.6) / 2.4, cy2 = water + 7 - (water + 7 - by0) * k; o += `<g transform="translate(9 ${cy2.toFixed(1)})">${diver('ok', 'smile')}</g>`; }
+  // splash
+  DV.drops = DV.drops.filter(p => p.y < water + 2);
+  DV.drops.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; o += px(p.x, p.y, 1, 1, AC.cl); });
+  // judges
+  if (T >= 5 && T < 9) {
+    const sc = ['9.5', '10', '9.8'];
+    sc.forEach((v, i) => { const pop = aClamp((T - 5 - i * .25) * 5, 0, 1), cx2 = 66 + i * 11, cy2 = 30 - pop * 2; if (pop > 0) o += px(cx2 - 4, cy2 - 4, 9, 7, K) + px(cx2 - 3, cy2 - 3, 7, 5, AC.w) + px(cx2, cy2 + 3, 1, 4, AC.s3) + aTxt(cx2 + .5, cy2 + 1, v, 2.4, AC.k).replace('stroke:#14122b;stroke-width:.7', 'stroke:none'); });
+  }
+  return o;
+};
+
+const SCENES = [[tensile, 'Pixel tensile coupons of different materials being pulled apart'], [beamTest, 'Pixel beam load test cracking under weights'], [beest, 'Pixel Strandbeest-style walking machine on Jansen linkage legs'],
+  [buckle, 'Pixel column in a hydraulic press buckling under its critical load'], [smd, 'Pixel spring mass damper with an oscilloscope trace for three damping levels'],
+  [vessel, 'Pixel pressure tank being pumped up until its relief valve pops'], [fatigue, 'Pixel bar bent back and forth by a crank until it snaps from fatigue'],
+  [venturi, 'Pixel water droplet speeding through a venturi with pressure tubes'], [ramp, 'Pixel crate clinging to a tilting ramp until friction gives out'],
+  [cpu, 'Pixel CPU chip heating up while its fan and heat sink cool it'], [bimetal, 'Pixel bimetallic strip thermostat curling and clicking the heater on and off'],
+  [pulley, 'Pixel robot lifting an anvil, first with one rope then with a four-rope pulley'], [dive, 'Pixel diver bouncing on a cantilever diving board into a pool']];
 // hero reel: swipe / scroll through the animations like reels
 const screenEl = scene.parentElement;
 scene.remove();
-let reelI = Math.floor(Math.random() * SCENES.length), reelLock = 0;
+const reelQ = +(new URLSearchParams(location.search).get('reel') || NaN);
+let reelI = Number.isInteger(reelQ) && reelQ >= 0 && reelQ < SCENES.length ? reelQ : Math.floor(Math.random() * 3), reelLock = 0;
 const reel = SCENES.map((sc, i) => {
   const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   sv.setAttribute('viewBox', '0 0 100 64'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); sv.setAttribute('shape-rendering', 'crispEdges');

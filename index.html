@@ -655,6 +655,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .mpch{display:flex;flex-wrap:wrap;gap:8px}
 .mpch .chip{min-height:36px;padding:6px 12px;border:0;background:#16264a;color:#c9d6f2;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e}
 .mpch .chip.on{background:#4ee08a;color:#06210f;box-shadow:0 0 0 2px #4ee08a}
+.mpch .chip.num{font:700 15px/1 "IBM Plex Mono",monospace;letter-spacing:0}
+.mpch .chip.num .inf{font:700 22px/15px "IBM Plex Sans",sans-serif}
 .mpch .chip:disabled{cursor:default}
 .mpnote{margin:10px 0 18px;color:#8fa3cc;font:400 15px/1.3 "IBM Plex Sans",sans-serif}
 .mpinvl{display:grid;gap:8px}
@@ -3991,8 +3993,8 @@ const mpEnd = i => {
   });
   mpSend({t: 'rev', i, res, scores, msg: mpQuip(res, scores, tf)});
 };
-const MPDISS = ['@N might wanna switch into business…', '@N is getting grilled.', 'Somebody check on @N.', '@N answered like it was a vibes check.', '@N, the textbook called. It misses you.', '@N is speedrunning last place.', 'Rough one, @N. The Learn tab is right there.', '@N just divided by zero.', '@N\'s answer had a factor of safety of 0.4.', '@N is deep in the plastic region.', '@N\'s brain hit its endurance limit.', 'That answer from @N failed QC.'];
-const MPPRAISE = ['@N is cooking.', '@N said "too easy".', '@N is getting HIRED.', '@N is built different.', '@N has a high yield strength.', '@N isn\'t even breaking a sweat.', '@N is running at peak efficiency.', 'Tesla recruiters are watching @N.', '@N is stress-free under load.'];
+const MPDISS = ['@N might wanna switch into business…', '@N is getting grilled.', 'Somebody check on @N.', '@N, the textbook called. It misses you.', '@N is speedrunning last place.', '@N\'s answer had a factor of safety of 0.4.', '@N the type guy to ask if ρ is pressure.', '@N\'s brain hit its endurance limit.'];
+const MPPRAISE = ['@N is lowk cracked.', '@N is getting HIRED.', '@N has a high yield strength.', 'Tesla recruiters are watching @N.'];
 const mpQuip = (res, scores, tf) => {
   const ids = Object.keys(res), rank = ids.slice().sort((a, b) => (scores[b] || 0) - (scores[a] || 0)), half = Math.ceil(rank.length / 2);
   const bad = ids.filter(id => !res[id].ok && (rank.length === 1 || rank.indexOf(id) >= half));
@@ -4001,9 +4003,12 @@ const mpQuip = (res, scores, tf) => {
   const kind = bad.length && good.length ? (Math.random() < .5 ? 'diss' : 'praise') : bad.length ? 'diss' : good.length ? 'praise' : null;
   if (!kind) return null;
   const id = pickR(kind === 'diss' ? bad : good), nm = mpWho(id).name, st = (MP.streak[id] || 0) + 1;
-  let line = pickR(kind === 'diss' ? MPDISS : MPPRAISE);
-  if (kind === 'praise' && st >= 3 && Math.random() < .5) line = '@N is on a ' + st + ' answer streak!';
-  if (kind === 'praise' && res[id].pts === Math.max(...ids.map(k => res[k].pts)) && Math.random() < .25) line = 'Fastest finger: @N!';
+  const recent = MP.recentQ || (MP.recentQ = []), fresh = a => a.filter(l => !recent.includes(l));
+  const pool = kind === 'diss' ? MPDISS : MPPRAISE;
+  let line = pickR(fresh(pool).length ? fresh(pool) : pool), key = line;
+  if (kind === 'praise' && st >= 3 && !recent.includes('streak') && Math.random() < .5) { line = '@N is on a ' + st + ' answer streak!'; key = 'streak'; }
+  if (kind === 'praise' && !recent.includes('fast') && res[id].pts === Math.max(...ids.map(k => res[k].pts)) && Math.random() < .25) { line = 'Fastest finger: @N!'; key = 'fast'; }
+  recent.push(key); if (recent.length > 3) recent.shift();
   return {kind, text: line.replace('@N', '@' + nm)};
 };
 const mpNext = () => {
@@ -4054,9 +4059,9 @@ const mpLobby = () => {
     slots.push(p ? `<li>${mpPic(p.id)}<b>@${esc(p.name)}</b>${p.id === MP.host ? '<em class="crown">HOST</em>' : ''}${p.id === MP.me.id ? '<em>YOU</em>' : ''}</li>` : '<li class="emp"><span class="mpp"></span><b>Waiting…</b></li>');
   }
   const pool = mpPool(MP.set).length, DL = {e: 'Easy', n: 'Medium', h: 'Hard'};
-  const diffs = ['e', 'n', 'h'].map(d => { const on = MP.set.diffs.includes(d); return `<div class="mpdr${on ? '' : ' off'}"><button class="chip dchip ${d}${on ? ' on' : ''}" data-mp="diff" data-v="${d}"${host ? '' : ' disabled'} aria-pressed="${on}"><i class="dot ${d}"></i>${DL[d]}</button><div class="mpch sm">${MPTIMES.map(t => `<button class="chip${MP.set.time[d] === t ? ' on' : ''}" data-mp="time" data-v="${d}:${t}"${host && on ? '' : ' disabled'}>${t ? t + 's' : '∞'}</button>`).join('')}</div></div>`; }).join('');
+  const diffs = ['e', 'n', 'h'].map(d => { const on = MP.set.diffs.includes(d); return `<div class="mpdr${on ? '' : ' off'}"><button class="chip dchip ${d}${on ? ' on' : ''}" data-mp="diff" data-v="${d}"${host ? '' : ' disabled'} aria-pressed="${on}"><i class="dot ${d}"></i>${DL[d]}</button><div class="mpch sm">${MPTIMES.map(t => `<button class="chip num${MP.set.time[d] === t ? ' on' : ''}" data-mp="time" data-v="${d}:${t}"${host && on ? '' : ' disabled'}>${t ? t + 's' : '<span class="inf">∞</span>'}</button>`).join('')}</div></div>`; }).join('');
   const topics = FYT.map(([k, n]) => `<button class="chip${MP.set.tops.includes(k) ? ' on' : ''}" data-mp="top" data-v="${k}"${host ? '' : ' disabled'} aria-pressed="${MP.set.tops.includes(k)}">${esc(n)}</button>`).join('');
-  const counts = [5, 10, 15, 20, 25].map(n => `<button class="chip${MP.set.n === n ? ' on' : ''}" data-mp="n" data-v="${n}"${host ? '' : ' disabled'}>${n}</button>`).join('');
+  const counts = [5, 10, 15, 20, 25].map(n => `<button class="chip num${MP.set.n === n ? ' on' : ''}" data-mp="n" data-v="${n}"${host ? '' : ' disabled'}>${n}</button>`).join('');
   mpEl.innerHTML = mpTop('Lobby · ' + MP.players.length + '/' + MPMAX) + `<div class="mplob">
     <div class="mpcol"><p class="mpl">Players</p><ul class="mpsl">${slots.join('')}</ul>
       ${host ? `<button class="nbtn mpstart" data-mp="start"${pool ? '' : ' disabled'}>Start game</button>` : `<p class="dsub">Waiting for @${esc(mpWho(MP.host).name)} to start…</p>`}</div>
@@ -4112,7 +4117,7 @@ const mpQuestion = () => {
   }
   const clock = MP.dur ? `<span class="mpsec" id="mpsec">${Math.ceil(left)}s</span>` : '<span class="mpsec">∞</span>';
   mpEl.innerHTML = mpTop(`Q ${MP.qi + 1} / ${MP.qs.length}`, R ? sndBtn() : (mpIsHost() ? `<span class="mpr"><button class="ib" data-mp="skip">End round</button>${clock}</span>` : clock)) + timer +
-    `<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]} · up to ${PTS[q.d] * 10} · ${esc(topicLabel(q.t))}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p><div class="opts mpo${q.type === 'graph' ? ' g' : ''}">${opts}</div>${status}</div>${board}`;
+    `<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p><div class="opts mpo${q.type === 'graph' ? ' g' : ''}">${opts}</div>${status}</div>${board}`;
   drawIcons(mpEl);
 };
 const mpBoard = () => {

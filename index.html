@@ -5059,11 +5059,12 @@ setInterval(mpPoll, 2000);
 // About page testimonials. Edit this list: name, roles (past roles), quote, and optional pic (an image URL) or pfp (a profile picture id).
 const TESTI = [
   {name: 'Warren Cao', roles: ['Former Mechanical Design Engineer · Tesla, California'], quote: 'The most accurate representation of real-life design interviews.'},
-  {name: '', roles: [], quote: ''},
+  {name: 'Evelyn Chao', roles: ['Former Mechanical Design Intern · Tesla, California'], quote: 'Most accurate representation of real-life design interviews.'},
   {name: '', roles: [], quote: ''}
-];
+].filter(x => x.name && x.quote);   // empty slots stay hidden until they're filled in
 (() => {
   const tr = document.getElementById('ttrack'), dots = document.getElementById('tdots'), car = document.getElementById('tcar'); if (!tr) return;
+  if (!TESTI.length) { tr.closest('.tsec').hidden = true; return; }
   tr.innerHTML = TESTI.map((x, i) => `<article class="tcard" aria-label="Testimony ${i + 1} of ${TESTI.length}"><div class="tpic">${x.pic ? `<img src="${esc(x.pic)}" alt="">` : pfpSVG(x.pfp || 'gear')}</div><div class="tmeta"><p class="tname${x.name ? '' : ' ph'}">${esc(x.name || 'Name goes here')}</p><div class="troles">${(x.roles.length ? x.roles : ['Previous role · Company', 'Previous role · Company']).map(r => `<span>${esc(r)}</span>`).join('')}</div></div><p class="tquote${x.quote ? '' : ' ph'}">${esc(x.quote || 'Testimony goes here.')}</p></article>`).join('');
   dots.innerHTML = TESTI.map((_, i) => `<button aria-label="Go to testimony ${i + 1}" data-ti="${i}"></button>`).join('');
   const cards = [...tr.children], off = i => cards[i].offsetLeft - cards[0].offsetLeft;

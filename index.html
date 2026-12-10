@@ -354,9 +354,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .pips i{width:16px;height:16px;background:#361b4d;box-shadow:0 0 0 2px #572b7e}
   .pips i.on{background:#ff4d8d;box-shadow:0 0 0 2px #ff4d8d,0 0 10px rgba(255,77,141,.6)}
   .qn{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#e0cdee;white-space:nowrap}
-  .flt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-  .flt button{min-height:36px;padding:6px 10px;border:0;background:#32164a;color:#e0cdee;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
-  .flt button[aria-pressed=true]{background:#38d6ff;color:#19062a;box-shadow:0 0 0 2px #38d6ff,0 0 10px rgba(56,214,255,.5)}
   .combo{display:inline-block;margin-top:16px;padding:7px 10px;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.45);animation:cmb 1.2s ease-in-out infinite}
   @keyframes cmb{50%{box-shadow:0 0 0 2px #ffd23f,0 0 26px rgba(255,210,63,.75)}}
   .qc{margin-top:18px;padding:clamp(16px,2.6vw,26px);background:rgba(8,16,36,.9);box-shadow:-3px 0 0 0 #572b7e,3px 0 0 0 #572b7e,0 -3px 0 0 #572b7e,0 3px 0 0 #572b7e}
@@ -3041,7 +3038,7 @@ const pad = v => String(v).padStart(4, '0');
 const pad2 = v => String(v).padStart(2, '0');
 const lvl = n => 1 + Math.min(2, Math.floor((Math.max(n, 1) - 1) / 6));
 const showHi = () => { homeHi.textContent = 'Hi-score ' + pad(hi); const hs = document.getElementById('home-his'); if (hs) hs.textContent = 'Best streak ' + pad2(hiS); };
-const S = {screen:'menu', mode:'normal', filter:'all', score:0, prev:0, lives:3, lost:-1, n:0, streak:0, seen:[], cur:null, order:[0, 1, 2, 3], ans:null, newHi:false, cleared:false};
+const S = {screen:'menu', mode:'normal', score:0, prev:0, lives:3, lost:-1, n:0, streak:0, seen:[], cur:null, order:[0, 1, 2, 3], ans:null, newHi:false, cleared:false};
 // logged in: records come from the account. logged out: guest records saved in this browser
 const syncHi = () => {
   const u = window.__auth && window.__auth.user();
@@ -3202,19 +3199,15 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = () => {
   if (S.devRun) { const id = S.devRun.list[S.devRun.pos++]; return id == null ? null : BANK[id]; }
   if (S.mode === 'fy') { const id = S.fy.qs[S.n]; return id == null ? null : BANK[id]; }
-  if (S.mode === 'normal') {
-    const un = BANK.filter(q => !S.seen.includes(q.id));
+  if (S.mode === 'normal' || S.mode === 'inf') {
+    let un = BANK.filter(q => !S.seen.includes(q.id) && q.id !== S.cur);
+    if (!un.length && S.mode === 'inf') { S.seen = []; un = BANK.filter(q => q.id !== S.cur); }
     if (!un.length) return null;
     const W = [{e:3, n:1, h:.3}, {e:1, n:2, h:1}, {e:.6, n:1.5, h:2.5}][Math.min(2, Math.floor(S.n / 6))];
     let r = Math.random() * un.reduce((s, q) => s + W[q.d], 0);
     for (const q of un) { r -= W[q.d]; if (r <= 0) return q; }
     return un[un.length - 1];
   }
-  const pool = BANK.filter(q => S.filter === 'all' || q.d === S.filter);
-  let un = pool.filter(q => !S.seen.includes(q.id) && q.id !== S.cur);
-  if (!un.length) { S.seen = []; un = pool.filter(q => q.id !== S.cur); }
-  if (!un.length) un = pool;
-  return un[Math.floor(Math.random() * un.length)];
 };
 const toTop = () => { const t = wrapEl.getBoundingClientRect().top; if (t < 70 || t > window.innerHeight * .5) window.scrollTo({top: Math.max(0, window.scrollY + t - 90)}); };
 const nextQ = first => {
@@ -3336,7 +3329,7 @@ const playHTML = () => {
   const fy = S.mode === 'fy';
   const top = `<div class="tbar"><button class="ib" data-act="quit"><i class="bk"></i>${fy && S.fy.fmt === 'mc' && S.fy.res && S.fy.res.length ? 'Finish' : 'Quit'}</button><span class="mtag">${S.devRun ? `Dev · ${S.devRun.pos} / ${S.devRun.list.length}` : nm ? 'Classic run' : fy ? 'For You' : 'Endless'}</span>${sndBtn()}</div>`;
   const fyc = fy ? S.fy.res.filter(x => x.ok).length : 0, fyl = fy ? (A ? 0 : fyLeft()) : 0;
-  const hud = fy ? `<div class="hud2"><div class="pan"><span class="pl">Time</span><span class="fyt"><span class="fytb"><i id="fyb" style="width:${A ? 0 : (100 * fyl / S.fy.total).toFixed(1)}%"></i></span><b id="fyn">${A ? (A.timeout ? '0s' : 'done') : Math.ceil(fyl) + 's'}</b></span></div><div class="mid"><span class="pips">${S.fy.qs.map((_, i) => `<i class="${i < S.n ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Q ${S.n} / ${S.fy.qs.length}</span></div><div class="pan r"><span class="pl">Correct</span><span class="big cyan">${fyc}</span></div></div>` : `<div class="hud2"><div class="pan"><span class="pl">${nm ? 'Lives' : 'Mode'}</span><span class="hearts">${nm ? hearts() : '<svg class="infs" data-icon="inf" aria-hidden="true"></svg>'}</span></div><div class="mid">${nm ? `<span class="pips">${[1, 2, 3].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Level ${L}</span>` : `<span class="flt">${['all', 'e', 'n', 'h'].map(f => `<button data-act="filter" data-v="${f}" aria-pressed="${S.filter === f}">${f === 'all' ? 'All' : DN[f]}</button>`).join('')}</span>`}<span class="qn">Q ${pad2(S.n)}</span></div><div class="pan r"><span class="pl">${nm ? 'Score' : 'Streak'}</span><span class="big ${nm ? 'pink' : 'cyan'}" id="scv">${nm ? pad(A && A.ok ? S.prev : S.score) : S.streak}</span><span class="hil">${nm ? 'HI ' + pad(hi) : 'BEST ' + pad2(hiS)}</span></div></div>`;
+  const hud = fy ? `<div class="hud2"><div class="pan"><span class="pl">Time</span><span class="fyt"><span class="fytb"><i id="fyb" style="width:${A ? 0 : (100 * fyl / S.fy.total).toFixed(1)}%"></i></span><b id="fyn">${A ? (A.timeout ? '0s' : 'done') : Math.ceil(fyl) + 's'}</b></span></div><div class="mid"><span class="pips">${S.fy.qs.map((_, i) => `<i class="${i < S.n ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Q ${S.n} / ${S.fy.qs.length}</span></div><div class="pan r"><span class="pl">Correct</span><span class="big cyan">${fyc}</span></div></div>` : `<div class="hud2"><div class="pan"><span class="pl">${nm ? 'Lives' : 'Mode'}</span><span class="hearts">${nm ? hearts() : '<svg class="infs" data-icon="inf" aria-hidden="true"></svg>'}</span></div><div class="mid">${nm ? `<span class="pips">${[1, 2, 3].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Level ${L}</span>` : ''}<span class="qn">Q ${pad2(S.n)}</span></div><div class="pan r"><span class="pl">${nm ? 'Score' : 'Streak'}</span><span class="big ${nm ? 'pink' : 'cyan'}" id="scv">${nm ? pad(A && A.ok ? S.prev : S.score) : S.streak}</span><span class="hil">${nm ? 'HI ' + pad(hi) : 'BEST ' + pad2(hiS)}</span></div></div>`;
   const combo = S.streak >= 3 && S.mode !== 'inf' ? `<div class="combo">Combo ×${S.streak}</div>` : '';
   let body;
   if (q.type === 'draw') {
@@ -3447,11 +3440,6 @@ gameEl.addEventListener('click', e => {
   else if (act === 'fyback') { S.screen = 'fypick'; render(); toTop(); }
   else if (act === 'fyfmt') { S.fy.fmt = v; render(); }
   else if (act === 'fygo') { if (!S.fy.sel.length) return; fyGo(); }
-  else if (act === 'filter') {
-    SND.play('blip');
-    S.filter = v;
-    if (!S.ans && v !== 'all' && BANK[S.cur].d !== v) { S.n--; nextQ(true); } else render();
-  }
   else if (act === 'quit' && S.mode === 'normal' && S.n > 0) { SND.play('blip'); endRun(false, true); }
   else if (act === 'quit' && S.devRun) { SND.play('blip'); S.devRun = null; S.screen = 'menu'; goView('dev'); }
   else if (act === 'quit' && S.mode === 'inf' && S.n > 0) { SND.play('blip'); endRun(false); }

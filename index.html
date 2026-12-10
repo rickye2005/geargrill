@@ -4164,7 +4164,7 @@ addEventListener('beforeunload', () => { if (MP) { if (mpIsHost()) mpSend({t: 'b
 const mpSeen = new Set();
 const mpToast = document.createElement('div'); mpToast.className = 'mpinv'; mpToast.hidden = true; document.body.appendChild(mpToast);
 const mpPoll = async () => {
-  if (!AUTH.user() || !AUTH.invites || (MP && MP.phase !== 'closed')) return;
+  if (!AUTH.user() || !AUTH.invites || (MP && !['closed', 'end', 'full', 'busy'].includes(MP.phase))) return;
   let L = []; try { L = await AUTH.invites(); } catch (e) { return; }
   const inv = L.find(x => !mpSeen.has(String(x.id))); if (!inv) return;
   mpSeen.add(String(inv.id));
@@ -4230,6 +4230,7 @@ const route = () => {
   if (v === 'dev' && !isDev()) { v = 'home'; history.replaceState(null, '', '#home'); }
   if (v === 'dev') renderDev();
   if (v === 'multiplayer') mpRender();
+  else if (MP) mpLeave(true);
   const top = trail[trail.length - 1];
   if (v === 'friends') renderFriends();
   if (backing) backing = false;

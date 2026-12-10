@@ -115,11 +115,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .lede{font-size:18px;max-width:34em;margin:18px 0 0}
 .screen{grid-area:pic;position:relative;min-height:380px;background:var(--screen)}
 .screen svg{position:absolute;inset:0;width:100%;height:100%}
-.screen{overflow:hidden;touch-action:pan-x}
+.screen{overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.screen.dragging{cursor:grabbing}
 .screen .rslide{transition:transform .5s cubic-bezier(.65,0,.25,1);background:var(--screen)}
-.rdots{position:absolute;right:10px;top:50%;z-index:2;display:flex;flex-direction:column;gap:8px;transform:translateY(-50%)}
-.rdots button{width:9px;height:9px;padding:0;border:0;background:rgba(255,255,255,.35);cursor:pointer;transition:height .2s,background .2s}
-.rdots button[aria-current=true]{height:22px;background:#ffd23f}
 @media (prefers-reduced-motion:reduce){.screen .rslide{transition:none}}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "pic"}.screen{min-height:250px}}
@@ -1639,28 +1637,39 @@ const reel = SCENES.map((sc, i) => {
   const g = sv.querySelector('.mech'); g.innerHTML = sc[0]();
   return {sv, g, f: sc[0]};
 });
-const rdots = document.createElement('div'); rdots.className = 'rdots';
-rdots.innerHTML = SCENES.map((_, i) => `<button aria-label="Animation ${i + 1}" data-r="${i}"></button>`).join('');
-screenEl.appendChild(rdots);
 const reelSet = (i, quiet) => {
   reelI = (i + SCENES.length) % SCENES.length;
   reel.forEach((r, k) => { let d = k - reelI; r.sv.style.transform = `translateY(${d * 100}%)`; r.sv.setAttribute('aria-hidden', String(d !== 0)); });
-  rdots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === reelI)));
   if (!quiet) SND.play('blip');
 };
 reelSet(reelI, true);
-const reelGo = dir => { const now = Date.now(); if (now < reelLock) return; reelLock = now + 550; reelSet(reelI + dir); };
-screenEl.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaY) < 4) return;
-  const dir = e.deltaY > 0 ? 1 : -1;
-  // let the page keep scrolling past the ends
-  if ((dir > 0 && reelI === SCENES.length - 1) || (dir < 0 && reelI === 0)) return;
-  e.preventDefault(); reelGo(dir);
-}, {passive: false});
-let ty0 = null;
-screenEl.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, {passive: true});
-screenEl.addEventListener('touchend', e => { if (ty0 == null) return; const dy = ty0 - e.changedTouches[0].clientY; ty0 = null; if (Math.abs(dy) > 40) reelGo(dy > 0 ? 1 : -1); });
-rdots.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) reelSet(+b.dataset.r); });
+// hold and drag up/down to flick between animations
+let drag = null;
+const last = SCENES.length - 1;
+screenEl.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  drag = {y: e.clientY, t: performance.now(), h: screenEl.clientHeight, dy: 0};
+  screenEl.setPointerCapture(e.pointerId); screenEl.classList.add('dragging');
+  reel.forEach(r => { r.sv.style.transition = 'none'; });
+});
+screenEl.addEventListener('pointermove', e => {
+  if (!drag) return;
+  let dy = e.clientY - drag.y;
+  if ((reelI === 0 && dy > 0) || (reelI === last && dy < 0)) dy *= .3;
+  drag.dy = dy;
+  reel.forEach((r, k) => { r.sv.style.transform = `translateY(calc(${(k - reelI) * 100}% + ${dy}px))`; });
+});
+const dragEnd = () => {
+  if (!drag) return;
+  const {dy, h, t} = drag, v = dy / Math.max(1, performance.now() - t);
+  drag = null; screenEl.classList.remove('dragging');
+  reel.forEach(r => { r.sv.style.transition = ''; });
+  if ((dy < -h * .2 || v < -.5) && reelI < last) reelSet(reelI + 1);
+  else if ((dy > h * .2 || v > .5) && reelI > 0) reelSet(reelI - 1);
+  else reelSet(reelI, true);
+};
+screenEl.addEventListener('pointerup', dragEnd);
+screenEl.addEventListener('pointercancel', dragEnd);
 if (!still) setInterval(() => { if (document.hidden || home.hidden) return; const r = reel[reelI]; r.g.innerHTML = r.f(); }, 40);
 
 let fireball = '';

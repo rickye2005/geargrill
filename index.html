@@ -152,10 +152,10 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   </style>
   <div class="band night">
     <div class="wrap">
-      <div class="arcwrap"><div class="arc homearc">
+      <div class="arcwrap"><div class="arc homearc"><i class="arcglow g1" aria-hidden="true"></i><i class="arcglow g2" aria-hidden="true"></i>
         <div class="mhead"><h2 class="chroma">Select mode</h2></div>
         <div class="menu">
-          <button class="cart mc mbtn" data-home="normal"><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
+          <button class="cart mc mbtn" data-home="normal" id="classiccard"><span class="cshine" aria-hidden="true"></span><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
           <button class="cart di mbtn" data-home="inf"><span class="win"><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
           <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg></span><span class="ctitle">Interview simulator</span><span class="csub">Talk it out: long answers, scored</span></button>
           <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="ctitle">Multiplayer</span><span class="csub">Destroy your friends</span></button>
@@ -167,19 +167,22 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   <style>
   .tband{background:var(--panel);border-block:3px solid var(--ink)}
   .topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px;padding:3px}
-  .topic{position:relative;display:grid;align-items:center;min-height:62px;text-align:left;padding:10px 16px;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:transform .1s}
-  .topic>span{grid-area:1/1;transition:opacity .12s}
-  .topic:hover{background:var(--coin);color:var(--dark);transform:translateY(-3px)}
+  .topic{--h:62px;position:relative;display:block;height:var(--h);padding:0;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;perspective:700px;overflow:hidden;transition:transform .1s}
+  .topic:hover{transform:translateY(-3px);background:var(--coin)}
+  .topic{transition:transform .1s,background .2s}
   .topic:active{transform:translateY(3px) scale(.97)}
-  .topic .tn{font:700 18px/1.15 "Pixelify Sans",sans-serif}
-  .topic .ts{opacity:0;font:600 14px/1.3 "IBM Plex Sans",sans-serif;color:var(--dark)}
-  .topic:hover .tn,.topic:focus-visible .tn{opacity:0}
-  .topic:hover .ts,.topic:focus-visible .ts{opacity:1}
+  .tcube{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--h) / -2));transition:transform .45s cubic-bezier(.45,.05,.25,1)}
+  .tface{position:absolute;inset:0;display:grid;place-items:center;padding:6px 14px;text-align:center;backface-visibility:hidden}
+  .topic .tn{transform:translateZ(calc(var(--h) / 2));color:var(--ink);font:700 18px/1.15 "Pixelify Sans",sans-serif}
+  .topic .ts{transform:rotateX(-90deg) translateZ(calc(var(--h) / 2));color:var(--dark);font:600 14px/1.3 "IBM Plex Sans",sans-serif}
+  .topic:hover .tn{color:var(--dark)}
+  .topic:hover .tcube,.topic:focus-visible .tcube{transform:translateZ(calc(var(--h) / -2)) rotateX(90deg)}
+  @media (prefers-reduced-motion:reduce){.tcube{transition:none}}
   .tfeat{grid-column:1/-1}
   .tfeat .tn{font-size:21px}.tfeat .ts{font-size:15px}
   @media (max-width:1000px){.topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
-  @media (max-width:440px){.topics{grid-template-columns:minmax(0,1fr);gap:12px}.topic{min-height:54px;padding:10px 14px}}
+  @media (max-width:440px){.topics{grid-template-columns:minmax(0,1fr);gap:12px}.topic{--h:54px}}
   </style>
   <div class="band tband">
     <div class="wrap">
@@ -412,6 +415,21 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .mbtn{width:100%;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
   .arc .cart{--sh:#000000}
   .homearc{min-height:0}
+  #classiccard{position:relative}
+  .cshine{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+  .cshine::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08) 25%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.08) 75%,transparent);transform:translateX(-160%) skewX(-18deg)}
+  #classiccard.shine .cshine::before{animation:cshine 1.1s cubic-bezier(.4,.1,.3,1) .15s 1 both}
+  #classiccard.shine{animation:cpop .5s ease-out .1s 1}
+  @keyframes cshine{to{transform:translateX(330%) skewX(-18deg)}}
+  @keyframes cpop{40%{translate:0 -6px}}
+  @media (prefers-reduced-motion:reduce){#classiccard.shine,#classiccard.shine .cshine::before{animation:none}}
+  .homearc>*:not(.arcglow){position:relative;z-index:1}
+  .arcglow{position:absolute;z-index:0;width:70%;aspect-ratio:1;border-radius:50%;pointer-events:none;filter:blur(10px)}
+  .arcglow.g1{left:-10%;top:-30%;background:radial-gradient(closest-side,rgba(255,130,90,.42),rgba(255,130,90,.14) 55%,transparent);animation:glow1 22s ease-in-out infinite alternate}
+  .arcglow.g2{right:-15%;bottom:-35%;background:radial-gradient(closest-side,rgba(192,110,255,.36),rgba(192,110,255,.12) 55%,transparent);animation:glow2 27s ease-in-out infinite alternate}
+  @keyframes glow1{0%{translate:0 0}25%{translate:55% 20%}50%{translate:40% 70%}75%{translate:-5% 45%}100%{translate:25% 5%}}
+  @keyframes glow2{0%{translate:0 0}30%{translate:-50% -25%}60%{translate:-20% -70%}100%{translate:-60% -10%}}
+  @media (prefers-reduced-motion:reduce){.arcglow{animation:none}}
   .dz{--c:#ffd23f}
   .fy{--c:#4ee08a}
   .vs{--c:#ffd23f}
@@ -816,13 +834,13 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       </div>
       <p>The best way to stop sweating a technical interview is to get grilled a few times first. Better here than in the real thing.</p>
       <p class="sign">Good luck out there. Don't get grilled. 🔥</p>
+      <p class="adisc">GearGrill isn't affiliated with or endorsed by any company mentioned here. Practice questions are written in my own words and cover common interview topics.</p>
     </div>
   </div></div>
   <div class="band tsec"><div class="wrap solo"><div class="about">
       <h2 class="tshead">What people say</h2>
       <div class="tcar" id="tcar"><button class="tnav prev" data-tc="-1" aria-label="Previous testimony"><i></i></button><div class="ttrack" id="ttrack"></div><button class="tnav next" data-tc="1" aria-label="Next testimony"><i></i></button></div>
       <div class="tdots" id="tdots"></div>
-      <p class="adisc">GearGrill isn't affiliated with or endorsed by any company mentioned here. Practice questions are written in my own words and cover common interview topics.</p>
   </div></div></div>
 </section>
 <style>
@@ -1649,7 +1667,7 @@ const side = document.getElementById('side');
 const sheet = document.getElementById('sheet');
 const TSUB = {interview: 'Start here. How the technical runs and how to sound sharp.', statics: 'FBDs, supports, trusses', mom: 'Stress, beams, torsion', materials: 'Stress-strain, metals, fatigue', design: 'Bolts, gears, shafts', dynamics: 'Motion, energy, momentum', vib: 'Springs, damping, resonance', thermo: 'Laws, cycles, efficiency', fluids: 'Pressure, flow, Bernoulli', heat: 'Conduction, convection, fins', mfg: 'Molding, machining, sheet metal', gdt: 'Datums, tolerances, MMC', cad: 'Modeling, meshing, test rigs'};
 const TSHORT = {mom: 'Mechanics'};
-grid.innerHTML = TOPICS.map((t, i) => `<button class="topic px${i === 0 ? ' tfeat' : ''}" data-t="${t[0]}" aria-label="${esc(t[1])}"><span class="tn">${esc(TSHORT[t[0]] || t[1])}</span><span class="ts">${esc(TSUB[t[0]] || '')}</span></button>`).join('');
+grid.innerHTML = TOPICS.map((t, i) => `<button class="topic px${i === 0 ? ' tfeat' : ''}" data-t="${t[0]}" aria-label="${esc(t[1])}"><span class="tcube"><span class="tface tn">${esc(TSHORT[t[0]] || t[1])}</span><span class="tface ts">${esc(TSUB[t[0]] || '')}</span></span></button>`).join('');
 
 const renderHub = () => {
   side.innerHTML = TOPICS.map(t => `<button role="tab" id="tab-${t[0]}" aria-selected="${t[0] === cur}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
@@ -4303,6 +4321,17 @@ const TESTI = [
   car.addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; SND.play('blip'); go(idx() + +b.dataset.tc); });
   dots.addEventListener('click', e => { const b = e.target.closest('[data-ti]'); if (!b) return; SND.play('blip'); go(+b.dataset.ti); });
   sync();
+})();
+
+// Classic card shines once, when the user scrolls and all four mode cards are fully on screen
+(() => {
+  const card = document.getElementById('classiccard'), menu = card && card.closest('.menu'); if (!menu) return;
+  const chk = () => {
+    if (menu.closest('.view').hidden) return;
+    const r = menu.getBoundingClientRect();
+    if (r.height && r.top >= 0 && r.bottom <= innerHeight) { card.classList.add('shine'); removeEventListener('scroll', chk); }
+  };
+  addEventListener('scroll', chk, {passive: true});
 })();
 
 // clouds and birds share one clock, so they don't jump when you switch pages

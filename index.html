@@ -16,7 +16,7 @@
    COLOUR NES sky blue band, white ground, near-black ink, coin yellow accent, coral for the one picked answer
    TYPE Press Start 2P for logo and headings, Pixelify Sans for controls, IBM Plex Sans for reading
    LAYOUT laptop: screen left, title and buttons right; phone: title, screen, buttons */
-:root{color-scheme:dark;--bg:light-dark(#ffffff,#0e0d22);--ink:light-dark(#14122b,#f2f0ff);--muted:light-dark(#4b4870,#b8b5dc);--sky:light-dark(#5c94fc,#25207a);--panel:light-dark(#eef3ff,#191739);--coin:#ffd23f;--screen:#1a1840;--dark:#14122b}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#180d22);--ink:light-dark(#1f122b,#f2f0ff);--muted:light-dark(#5d4870,#b8b5dc);--sky:light-dark(#5c94fc,#50207a);--panel:light-dark(#eef3ff,#291739);--coin:#ffd23f;--screen:#2d1840;--dark:#1f122b}
 :root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;overflow-y:scroll;scrollbar-gutter:stable}
@@ -46,6 +46,10 @@ h3{font:700 22px/1.2 "Pixelify Sans",system-ui,sans-serif;margin:0}
 @media (max-width:560px){.tabs .pchip .pcn{display:none}.tabs .pchip{padding:5px;margin-left:6px}.tabs a{padding:8px 9px}.lchip{padding:8px 10px;font-size:9px}}
 .tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 14px;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:var(--ink);text-decoration:none}
 .tabs a:hover{background:var(--panel)}
+.tabs a,.tabs .pchip,.tabs .lchip,.foot nav a{transition:transform .06s}
+.tabs a:active,.tabs .pchip:active,.tabs .lchip:active,.foot nav a:active{transform:translateY(3px) scale(.96)}
+.press{animation:press .22s steps(3)}
+@keyframes press{0%{transform:translateY(3px) scale(.94)}60%{transform:translateY(-1px) scale(1.02)}100%{transform:none}}
 .tabs a[aria-current=page]{background:var(--coin);color:var(--dark);box-shadow:-3px 0 0 0 var(--dark),3px 0 0 0 var(--dark),0 -3px 0 0 var(--dark),0 3px 0 0 var(--dark)}
 a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offset:5px}
 @media (max-width:720px){.bar{flex-direction:column;align-items:stretch}.tabs{margin-inline:-4px}}
@@ -67,21 +71,37 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 <style>
 .sky{background:var(--sky);color:var(--ink);border-bottom:3px solid var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"pic title";gap:28px 56px}
-.herox{position:relative;overflow:hidden;color:#12204a;border-bottom:0;padding-bottom:calc(clamp(28px,4vw,64px) + 64px);background:linear-gradient(180deg,#4fb8ff 0%,#86d3ff 34%,#c6ecff 56%,#ffe3a6 74%,#ffb173 87%,#ff7f86 100%)}
+.herox{position:relative;overflow:hidden;color:#30124a;border-bottom:0;padding-bottom:calc(clamp(28px,4vw,64px) + 64px);background:linear-gradient(180deg,#4fb8ff 0%,#86d3ff 34%,#c6ecff 56%,#ffe3a6 74%,#ffb173 87%,#ff7f86 100%)}
 .herox>.wrap{position:relative;z-index:2}
 .dayfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.sun{position:absolute;left:74%;bottom:24px;width:clamp(170px,21vw,270px);aspect-ratio:1;transform:translate(-50%,45%);border-radius:50%;background:linear-gradient(#fff4b0 0%,#ffd04a 32%,#ff9a3c 60%,#ff5a7a 100%);box-shadow:0 0 60px rgba(255,170,80,.75);-webkit-mask:linear-gradient(#000 0 50%,transparent 50% 53%,#000 53% 60%,transparent 60% 64%,#000 64% 70%,transparent 70% 75%,#000 75%);mask:linear-gradient(#000 0 50%,transparent 50% 53%,#000 53% 60%,transparent 60% 64%,#000 64% 70%,transparent 70% 75%,#000 75%)}
+.sun{position:absolute;left:73%;bottom:46px;width:clamp(300px,34vw,440px);height:auto;transform:translate(-50%,53%);overflow:visible;filter:drop-shadow(0 0 30px rgba(255,170,70,.75));animation:sunbob 10s steps(2) infinite}
+@keyframes sunbob{50%{translate:0 -3px}}
+.sun .seye{transform-box:fill-box;transform-origin:center;animation:sunblink 14s steps(1) infinite}
+@keyframes sunblink{0%,99.5%{transform:none}99.5%,100%{transform:scaleY(.2)}}
+.birds{position:absolute;left:0;top:96px;width:100%;height:60px;z-index:1;pointer-events:none;overflow:visible}
+.herox,.sky.slim.day{overflow:hidden}
+.bird{position:absolute;left:-40px;top:0;width:48px;height:32px;padding:10px;margin:-10px 0 0 -10px;pointer-events:auto;cursor:pointer;animation:fly 26s linear infinite}
+.bird::before{content:"";display:block;width:100%;height:100%;background:#331b48;clip-path:var(--w1);animation:flap .5s steps(1) infinite}
+.bird.b2{top:16px;width:40px;height:29px;animation-delay:-1.2s;margin-left:-44px}.bird.b2::before{animation-delay:-.25s}
+.bird.b3{top:30px;width:44px;height:30px;animation-delay:-2s;margin-left:-24px}.bird.b3::before{animation-delay:-.1s}
+.bird.hit::before{background:#ff7a3d;animation:flap .12s steps(1) infinite,hop .55s ease-out}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-14px) rotate(-12deg)}100%{transform:none}}
+.herox>.wrap,.sky.slim.day>.wrap{pointer-events:none}.herox>.wrap>*,.sky.slim.day>.wrap>*{pointer-events:auto}
+.bird{--w1:polygon(0 0,14% 0,14% 33%,29% 33%,29% 66%,71% 66%,71% 33%,86% 33%,86% 0,100% 0,100% 33%,86% 33%,86% 66%,71% 66%,71% 100%,29% 100%,29% 66%,14% 66%,14% 33%,0 33%);--w2:polygon(29% 0,71% 0,71% 33%,86% 33%,86% 66%,100% 66%,100% 100%,86% 100%,86% 66%,71% 66%,71% 33%,29% 33%,29% 66%,14% 66%,14% 100%,0 100%,0 66%,14% 66%,14% 33%,29% 33%)}
+@keyframes flap{0%{clip-path:var(--w1)}50%{clip-path:var(--w2)}}
+@keyframes fly{0%{translate:0 0}25%{translate:calc(25vw + 30px) 8px}50%{translate:calc(50vw + 60px) -4px}75%{translate:calc(75vw + 90px) 10px}100%{translate:calc(100vw + 120px) 0}}
+@media (prefers-reduced-motion:reduce){.sun,.sun *,.bird{animation:none!important}.birds{display:none}}
 .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;display:block}
 .cloud{position:absolute;display:block;width:96px;height:32px;background:#ffffff;opacity:.92;clip-path:polygon(0 100%,0 62%,12% 62%,12% 38%,28% 38%,28% 12%,58% 12%,58% 0,78% 0,78% 25%,90% 25%,90% 62%,100% 62%,100% 100%);animation:drift linear infinite}
-.cloud.c1{top:12%;left:-12%;transform:scale(1.4);animation-duration:95s}
-.cloud.c2{top:30%;left:-12%;animation-duration:70s;animation-delay:-38s;opacity:.8}
-.cloud.c3{top:6%;left:-12%;transform:scale(.9);animation-duration:120s;animation-delay:-80s;opacity:.85}
+.cloud.c1{top:64px;left:-12%;transform:scale(1.4);animation-duration:95s}
+.cloud.c2{top:160px;left:-12%;animation-duration:70s;animation-delay:-38s;opacity:.8}
+.cloud.c3{top:30px;left:-12%;transform:scale(.9);animation-duration:120s;animation-delay:-80s;opacity:.85}
 @keyframes drift{from{translate:0 0}to{translate:calc(100vw + 260px) 0}}
 @media (prefers-reduced-motion:reduce){.cloud{animation:none;left:auto}.cloud.c1{left:8%}.cloud.c2{left:62%}.cloud.c3{left:36%}}
 .herox h1{font-size:clamp(24px,3.4vw,44px);line-height:1.6;color:#fff7dc;text-shadow:-3px 0 #160c2a,3px 0 #160c2a,0 -3px #160c2a,0 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a}
-.herox .lede{color:#12204a;font-weight:600;margin-top:22px}
+.herox .lede{color:#30124a;font-weight:600;margin-top:22px}
 .herox .screen{box-shadow:0 0 0 4px #160c2a,10px 10px 0 rgba(22,12,42,.35)}
-@media (max-width:760px){.herox{padding-bottom:calc(clamp(28px,4vw,64px) + 84px)}.hills{height:64px}.sun{left:78%;bottom:14px}.cloud.c2{display:none}}
+@media (max-width:760px){.herox{padding-bottom:calc(clamp(28px,4vw,64px) + 84px)}.hills{height:64px}.sun{left:74%;bottom:30px;width:260px}.cloud.c2{display:none}}
 .night{background:radial-gradient(1.5px 1.5px at 6% 30%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 22% 8%,#ffe9b0 99%,transparent),radial-gradient(1.5px 1.5px at 41% 22%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 63% 6%,#9fdcff 99%,transparent),radial-gradient(1.5px 1.5px at 81% 26%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 95% 12%,#ff9fc4 99%,transparent),linear-gradient(#1a1236 0,#120f2c 160px,var(--bg) 420px)}
 .coin{margin:22px 0 0;font:400 14px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.6);animation:coin 1.2s steps(1) infinite}
 @keyframes coin{50%{opacity:0}}
@@ -99,7 +119,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 </style>
 <section id="view-home" class="view">
   <div class="sky band herox">
-    <div class="dayfx" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="sun"></i><svg class="hills" viewBox="0 0 200 24" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#5a2f6e" d="M0 10h14v-3h12v-3h16v3h10v4h14v-5h18v-3h14v3h12v5h16v-4h18v-3h16v4h12v3h28v18H0z"/><path fill="#1a1236" d="M0 16h20v-3h18v3h22v-4h16v2h20v3h18v-5h24v3h18v-3h22v4h22v12H0z"/></svg></div>
+    <div class="dayfx" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><svg class="sun" viewBox="0 0 32 32" shape-rendering="crispEdges"><g class="sbody"><rect x="15" y="5" width="2" height="1" fill="#ff8a3a"/><rect x="11" y="6" width="10" height="1" fill="#ff8a3a"/><rect x="10" y="7" width="2" height="1" fill="#ff8a3a"/><rect x="12" y="7" width="1" height="1" fill="#fff3a6"/><rect x="13" y="7" width="7" height="1" fill="#ffb43c"/><rect x="20" y="7" width="2" height="1" fill="#ff8a3a"/><rect x="9" y="8" width="1" height="1" fill="#ff8a3a"/><rect x="10" y="8" width="2" height="1" fill="#fff3a6"/><rect x="12" y="8" width="3" height="1" fill="#ffb43c"/><rect x="15" y="8" width="2" height="1" fill="#ffd84a"/><rect x="17" y="8" width="5" height="1" fill="#ffb43c"/><rect x="22" y="8" width="1" height="1" fill="#ff8a3a"/><rect x="8" y="9" width="1" height="1" fill="#ff8a3a"/><rect x="9" y="9" width="2" height="1" fill="#fff3a6"/><rect x="11" y="9" width="1" height="1" fill="#ffb43c"/><rect x="12" y="9" width="8" height="1" fill="#ffd84a"/><rect x="20" y="9" width="3" height="1" fill="#ffb43c"/><rect x="23" y="9" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="10" width="1" height="1" fill="#ff8a3a"/><rect x="8" y="10" width="2" height="1" fill="#fff3a6"/><rect x="10" y="10" width="1" height="1" fill="#ffb43c"/><rect x="11" y="10" width="10" height="1" fill="#ffd84a"/><rect x="21" y="10" width="3" height="1" fill="#ffb43c"/><rect x="24" y="10" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="11" width="2" height="1" fill="#ff8a3a"/><rect x="8" y="11" width="1" height="1" fill="#fff3a6"/><rect x="9" y="11" width="1" height="1" fill="#ffb43c"/><rect x="10" y="11" width="12" height="1" fill="#ffd84a"/><rect x="22" y="11" width="2" height="1" fill="#ffb43c"/><rect x="24" y="11" width="2" height="1" fill="#ff8a3a"/><rect x="6" y="12" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="12" width="1" height="1" fill="#fff3a6"/><rect x="8" y="12" width="1" height="1" fill="#ffb43c"/><rect x="9" y="12" width="14" height="1" fill="#ffd84a"/><rect x="23" y="12" width="2" height="1" fill="#ffb43c"/><rect x="25" y="12" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="13" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="13" width="2" height="1" fill="#ffb43c"/><rect x="9" y="13" width="14" height="1" fill="#ffd84a"/><rect x="23" y="13" width="2" height="1" fill="#ffb43c"/><rect x="25" y="13" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="14" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="14" width="2" height="1" fill="#ffb43c"/><rect x="9" y="14" width="14" height="1" fill="#ffd84a"/><rect x="23" y="14" width="2" height="1" fill="#ffb43c"/><rect x="25" y="14" width="1" height="1" fill="#ff8a3a"/><rect x="5" y="15" width="2" height="1" fill="#ff8a3a"/><rect x="7" y="15" width="1" height="1" fill="#ffb43c"/><rect x="8" y="15" width="16" height="1" fill="#ffd84a"/><rect x="24" y="15" width="1" height="1" fill="#ffb43c"/><rect x="25" y="15" width="2" height="1" fill="#ff8a3a"/><rect x="5" y="16" width="2" height="1" fill="#ff8a3a"/><rect x="7" y="16" width="1" height="1" fill="#ffb43c"/><rect x="8" y="16" width="16" height="1" fill="#ffd84a"/><rect x="24" y="16" width="1" height="1" fill="#ffb43c"/><rect x="25" y="16" width="2" height="1" fill="#ff8a3a"/><rect x="6" y="17" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="17" width="2" height="1" fill="#ffb43c"/><rect x="9" y="17" width="14" height="1" fill="#ffd84a"/><rect x="23" y="17" width="2" height="1" fill="#ffb43c"/><rect x="25" y="17" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="18" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="18" width="2" height="1" fill="#ffb43c"/><rect x="9" y="18" width="14" height="1" fill="#ffd84a"/><rect x="23" y="18" width="2" height="1" fill="#ffb43c"/><rect x="25" y="18" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="19" width="1" height="1" fill="#ff8a3a"/><rect x="7" y="19" width="2" height="1" fill="#ffb43c"/><rect x="9" y="19" width="14" height="1" fill="#ffd84a"/><rect x="23" y="19" width="2" height="1" fill="#ffb43c"/><rect x="25" y="19" width="1" height="1" fill="#ff8a3a"/><rect x="6" y="20" width="2" height="1" fill="#ff8a3a"/><rect x="8" y="20" width="2" height="1" fill="#ffb43c"/><rect x="10" y="20" width="12" height="1" fill="#ffd84a"/><rect x="22" y="20" width="2" height="1" fill="#ffb43c"/><rect x="24" y="20" width="2" height="1" fill="#ff8a3a"/><rect x="7" y="21" width="1" height="1" fill="#ff8a3a"/><rect x="8" y="21" width="3" height="1" fill="#ffb43c"/><rect x="11" y="21" width="10" height="1" fill="#ffd84a"/><rect x="21" y="21" width="3" height="1" fill="#ffb43c"/><rect x="24" y="21" width="1" height="1" fill="#ff8a3a"/><rect x="8" y="22" width="1" height="1" fill="#ff8a3a"/><rect x="9" y="22" width="3" height="1" fill="#ffb43c"/><rect x="12" y="22" width="8" height="1" fill="#ffd84a"/><rect x="20" y="22" width="3" height="1" fill="#ffb43c"/><rect x="23" y="22" width="1" height="1" fill="#ff8a3a"/><rect x="9" y="23" width="1" height="1" fill="#ff8a3a"/><rect x="10" y="23" width="5" height="1" fill="#ffb43c"/><rect x="15" y="23" width="2" height="1" fill="#ffd84a"/><rect x="17" y="23" width="5" height="1" fill="#ffb43c"/><rect x="22" y="23" width="1" height="1" fill="#ff8a3a"/><rect x="10" y="24" width="2" height="1" fill="#ff8a3a"/><rect x="12" y="24" width="8" height="1" fill="#ffb43c"/><rect x="20" y="24" width="2" height="1" fill="#ff8a3a"/><rect x="11" y="25" width="10" height="1" fill="#ff8a3a"/><rect x="15" y="26" width="2" height="1" fill="#ff8a3a"/><g class="seye" fill="#3a1236"><rect x="11" y="8" width="2" height="2"/><rect x="19" y="9" width="2" height="2"/></g><g fill="#ff7a9a"><rect x="8" y="11" width="2" height="1"/><rect x="22" y="11" width="2" height="1"/></g><rect x="15" y="11" width="3" height="1" fill="#3a1236"/></g></svg><svg class="hills" viewBox="0 0 200 24" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#5a2f6e" d="M0 10h14v-3h12v-3h16v3h10v4h14v-5h18v-3h14v3h12v5h16v-4h18v-3h16v4h12v3h28v18H0z"/><path fill="#1a1236" d="M0 16h20v-3h18v3h22v-4h16v2h20v3h18v-5h24v3h18v-3h22v4h22v12H0z"/></svg></div><span class="birds" aria-hidden="true"><i class="bird b1"></i><i class="bird b2"></i><i class="bird b3"></i></span>
     <div class="wrap hero">
       <div class="h-title">
         <h1>Mech interview prep</h1>
@@ -113,12 +133,12 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .sec-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:10px 32px}
   .sec-head p{margin:0;color:var(--muted);max-width:36em}
   .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:30px;padding:4px 14px 14px 4px}
-  .cart{--sh:light-dark(#14122b,#4a4690);display:flex;flex-direction:column;background:var(--c);color:#14122b;text-decoration:none;box-shadow:-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),10px 10px 0 0 var(--sh);transition:transform .08s,box-shadow .08s}
+  .cart{--sh:light-dark(#1f122b,#6d4690);display:flex;flex-direction:column;background:var(--c);color:#1f122b;text-decoration:none;box-shadow:-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),10px 10px 0 0 var(--sh);transition:transform .08s,box-shadow .08s}
   .cart:hover{transform:translate(-3px,-3px);box-shadow:-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),13px 13px 0 0 var(--sh)}
   .cart:active{transform:translate(6px,6px);box-shadow:-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),4px 4px 0 0 var(--sh)}
   .mc{--c:#ff6b5b}
   .di{--c:#4d7cff}
-  .win{position:relative;display:grid;place-items:center;height:170px;margin:16px 16px 0;background:#1a1840;box-shadow:0 0 0 4px #14122b}
+  .win{position:relative;display:grid;place-items:center;height:170px;margin:16px 16px 0;background:#2d1840;box-shadow:0 0 0 4px #1f122b}
   .win::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.2) 3px 4px)}
   .win svg{width:88px;height:88px}
   .tag,.hi{position:absolute;top:12px;z-index:1;font:400 13px/1 "Press Start 2P",monospace;white-space:nowrap}
@@ -135,10 +155,10 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       <div class="arcwrap"><div class="arc homearc">
         <div class="mhead"><h2 class="chroma">Select mode</h2></div>
         <div class="menu">
-          <button class="cart mc mbtn" data-home="normal"><span class="win"><span class="tag">Mode 1</span><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
-          <button class="cart di mbtn" data-home="inf"><span class="win"><span class="tag">Mode 2</span><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
-          <button class="cart fy mbtn" data-home="fy"><span class="win"><span class="tag">Mode 3</span><svg data-icon="target" aria-hidden="true"></svg></span><span class="ctitle">Interview simulator</span><span class="csub">For You: timed MC + scored long answers</span></button>
-          <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="tag">Mode 4</span><span class="hi">Up to 6 players</span><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="ctitle">Multiplayer</span><span class="csub">Destroy your friends</span></button>
+          <button class="cart mc mbtn" data-home="normal"><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
+          <button class="cart di mbtn" data-home="inf"><span class="win"><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
+          <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg></span><span class="ctitle">Interview simulator</span><span class="csub">Talk it out: long answers, scored</span></button>
+          <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="ctitle">Multiplayer</span><span class="csub">Destroy your friends</span></button>
         </div>
       </div></div>
     </div>
@@ -146,15 +166,20 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 
   <style>
   .tband{background:var(--panel);border-block:3px solid var(--ink)}
-  .topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:30px;padding:3px}
-  .topic{display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:transform .1s}
+  .topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px;padding:3px}
+  .topic{position:relative;display:grid;align-items:center;min-height:62px;text-align:left;padding:10px 16px;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:transform .1s}
+  .topic>span{grid-area:1/1;transition:opacity .12s}
   .topic:hover{background:var(--coin);color:var(--dark);transform:translateY(-3px)}
-  .topic .tn{font:700 19px/1.2 "Pixelify Sans",sans-serif}
-  .topic .ts{font-size:15px;line-height:1.45;color:var(--muted)}
-  .topic:hover .ts{color:var(--dark)}
+  .topic:active{transform:translateY(3px) scale(.97)}
+  .topic .tn{font:700 18px/1.15 "Pixelify Sans",sans-serif}
+  .topic .ts{opacity:0;font:600 14px/1.3 "IBM Plex Sans",sans-serif;color:var(--dark)}
+  .topic:hover .tn,.topic:focus-visible .tn{opacity:0}
+  .topic:hover .ts,.topic:focus-visible .ts{opacity:1}
+  .tfeat{grid-column:1/-1}
+  .tfeat .tn{font-size:21px}.tfeat .ts{font-size:15px}
   @media (max-width:1000px){.topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media (max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
-  @media (max-width:440px){.topics{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+  @media (max-width:440px){.topics{grid-template-columns:minmax(0,1fr);gap:12px}.topic{min-height:54px;padding:10px 14px}}
   </style>
   <div class="band tband">
     <div class="wrap">
@@ -167,11 +192,18 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 <style>
 .slim{padding-block:clamp(26px,3.4vw,48px)}
 .slim .lede{margin-top:14px}
-.sky.slim{background:radial-gradient(120% 140% at 15% 0%,#22306a 0%,#141d45 55%,#0d1330 100%);color:#e8f1ff;border-bottom:3px solid #2b4a7e}
+.sky.slim{background:radial-gradient(120% 140% at 15% 0%,#48226a 0%,#2e1445 55%,#200d30 100%);color:#f5eafd;border-bottom:3px solid #572b7e}
 .sky.slim h1{color:#ffffff;text-shadow:-1px 0 #160c2a,1px 0 #160c2a,0 -1px #160c2a,0 2px 0 #ff7a3d,0 4px 0 #a8245e,0 6px 0 #160c2a}
-.sky.slim .lede{color:#c9d6f2}
-.sky.slim .backb{background:#0a1226;color:#e8f1ff;box-shadow:4px 4px 0 #38d6ff;border-color:#38d6ff}
+.sky.slim .lede{color:#e0cdee}
+.sky.slim .backb{background:#190a26;color:#f5eafd;box-shadow:4px 4px 0 #38d6ff;border-color:#38d6ff}
 .sky.slim .backb:hover{box-shadow:5px 5px 0 #38d6ff}
+.sky.slim.day{position:relative;overflow:hidden;border-bottom:0;color:#30124a;padding-bottom:calc(clamp(28px,4vw,64px) + 34px);background:linear-gradient(180deg,#4fb8ff 0%,#86d3ff 45%,#c6ecff 70%,#ffe3a6 88%,#ffb173 100%)}
+.sky.slim.day>.wrap{position:relative;z-index:2}
+.sky.slim.day .hills{height:44px}
+.sky.slim.day .lede{color:#30124a;font-weight:600}
+.sky.slim.day h1{color:#fff7dc;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
+.sky.slim.day .backb{background:#160c2a;color:#ffffff;border-color:#160c2a;box-shadow:4px 4px 0 rgba(22,12,42,.35)}
+.sky.slim.day .backb:hover{box-shadow:5px 5px 0 rgba(22,12,42,.35)}
 .backb{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 14px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);font:400 12px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
 .backb:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
 .backb:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -201,9 +233,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .lgr>div{flex:1;min-width:150px;max-width:250px;background:#f6f7ff;box-shadow:0 0 0 2px var(--ink);padding:8px}
 .lgr svg{display:block;width:100%;box-shadow:none}
 .lfx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
-.lrow{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 18px;background:#0a1430;color:#e8f1ff;box-shadow:0 0 0 3px #2b4a7e}
+.lrow{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 18px;background:#1e0a30;color:#f5eafd;box-shadow:0 0 0 3px #572b7e}
 .feq{font:600 20px/1.4 "IBM Plex Sans",sans-serif;color:#ffffff;white-space:nowrap}
-.fwhen{font-size:15px;line-height:1.45;color:#c9d6f2}
+.fwhen{font-size:15px;line-height:1.45;color:#e0cdee}
 .fwhen span{display:inline-block;margin-right:6px;font:400 9px/1 "Press Start 2P",monospace;color:#ffd23f;text-transform:uppercase}
 @media (max-width:640px){.feq{white-space:normal}}
 .ll{margin:18px 0 0;display:grid;gap:0}
@@ -214,9 +246,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 @media (max-width:560px){.ll>div{grid-template-columns:minmax(0,1fr)}}
 .lex,.lnote{margin-top:16px;padding:14px 18px}
 .lex{background:#221d0c;color:#fff4cf;box-shadow:inset 4px 0 0 #ffd23f,0 0 0 2px #4a3d12}
-.lnote.tip{background:#0b2433;color:#dcf4ff;box-shadow:inset 4px 0 0 #38d6ff,0 0 0 2px #17465c}
+.lnote.tip{background:#200b33;color:#f0e0fc;box-shadow:inset 4px 0 0 #38d6ff,0 0 0 2px #3c175c}
 .lnote.trap{background:#2c1014;color:#ffe2de;box-shadow:inset 4px 0 0 #ff5a6e,0 0 0 2px #5a2027}
-.lt{display:block;margin-bottom:8px;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#14122b}
+.lt{display:block;margin-bottom:8px;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#1f122b}
 .lex .lt{color:#ffd23f}.lnote.tip .lt{color:#38d6ff}.lnote.trap .lt{color:#ff7a8a}
 .lex p,.lnote p{margin:0;font-size:16px;line-height:1.55}
 .lex .a{margin-top:6px;color:#ffe48a}
@@ -246,7 +278,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 @media (max-width:760px){.hub{grid-template-columns:minmax(0,1fr);gap:20px}.side{flex-direction:row;overflow-x:auto}.empty{flex-direction:column;align-items:flex-start}}
 </style>
 <section id="view-cheat-sheets" class="view" hidden>
-  <div class="sky slim"><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>Learn</h1><p class="lede">Key formulas and concepts by topic.</p></div></div>
+  <div class="sky slim day"><div class="dayfx" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><svg class="hills" viewBox="0 0 200 24" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#5a2f6e" d="M0 14h18v-3h14v-2h20v3h16v3h22v-4h18v-2h20v3h18v3h20v-3h34v12H0z"/><path fill="#1a1236" d="M0 19h24v-2h22v2h26v-3h20v2h24v2h22v-3h28v3h34v6H0z"/></svg></div><span class="birds" aria-hidden="true"><i class="bird b1"></i><i class="bird b2"></i><i class="bird b3"></i></span><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>Learn</h1><p class="lede">Key formulas and concepts by topic.</p></div></div>
   <div class="band"><div class="wrap hub">
     <nav class="side" id="side" role="tablist" aria-label="Topics"></nav>
     <div class="sheet px" id="sheet" role="tabpanel"></div>
@@ -258,7 +290,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .playing .sky{display:none}
   .playing .band{padding-top:clamp(14px,2vw,24px)}
   .arcwrap{position:relative;max-width:980px;margin:0 auto}
-  .arc{--ink:#e8f1ff;--muted:#8fa3cc;--panel:#0f1a33;--bg:#0a1226;position:relative;min-height:min(780px,calc(100svh - 120px));padding:clamp(14px,2.4vw,26px);color:#e8f1ff;overflow:hidden;background:radial-gradient(1.5px 1.5px at 12% 18%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 64% 38%,#9fdcff 99%,transparent),radial-gradient(1.5px 1.5px at 30% 62%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 88% 70%,#ff9fc4 99%,transparent),radial-gradient(1.5px 1.5px at 8% 84%,#9fdcff 99%,transparent),radial-gradient(120% 80% at 50% 0%,#15275a 0%,#0a1430 55%,#050a14 100%);box-shadow:-4px 0 0 0 #2b4a7e,4px 0 0 0 #2b4a7e,0 -4px 0 0 #2b4a7e,0 4px 0 0 #2b4a7e}
+  .arc{--ink:#f5eafd;--muted:#b295c6;--panel:#220f33;--bg:#190a26;position:relative;min-height:min(780px,calc(100svh - 120px));padding:clamp(14px,2.4vw,26px);color:#f5eafd;overflow:hidden;background:radial-gradient(1.5px 1.5px at 12% 18%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 64% 38%,#9fdcff 99%,transparent),radial-gradient(1.5px 1.5px at 30% 62%,#ffffff 99%,transparent),radial-gradient(1.5px 1.5px at 88% 70%,#ff9fc4 99%,transparent),radial-gradient(1.5px 1.5px at 8% 84%,#9fdcff 99%,transparent),radial-gradient(90% 55% at 50% 0%,rgba(255,122,93,.16) 0%,transparent 70%),linear-gradient(180deg,#2e1446 0%,#1b0d2e 45%,#0e0719 100%);box-shadow:-4px 0 0 0 #572b7e,4px 0 0 0 #572b7e,0 -4px 0 0 #572b7e,0 4px 0 0 #572b7e}
   .arc::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.2) 3px 4px)}
   .arc::before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%);box-shadow:inset 0 0 0 0 rgba(255,40,80,0)}
   .arc>*{position:relative;z-index:2}
@@ -277,7 +309,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   @keyframes pop{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}15%{transform:translate(-50%,-60%) scale(1.2);opacity:1}100%{transform:translate(-50%,-170%) scale(1);opacity:0}}
   .ban{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(5,10,20,.45);animation:ban 1.2s ease-out forwards}
   .ban b{font:400 clamp(32px,5.8vw,64px)/1.15 "Press Start 2P",monospace;color:#ffffff;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a}
-  .ban span{display:block;margin-top:12px;font:400 13px/1.5 "Press Start 2P",monospace;color:#c9d6f2}
+  .ban span{display:block;margin-top:12px;font:400 13px/1.5 "Press Start 2P",monospace;color:#e0cdee}
   .ban.bad b{color:#ff4d6d}
   .ban.lvl b{color:#38d6ff}
   .ban.ok b{color:#4ee08a}
@@ -286,17 +318,17 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .cf{position:absolute;width:9px;height:9px;animation:cf 1.6s cubic-bezier(.15,.7,.35,1) forwards}
   @keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
   .tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .ib{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;min-width:44px;padding:0 12px;border:0;background:#0f1a33;color:#c9d6f2;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e}
+  .ib{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;min-width:44px;padding:0 12px;border:0;background:#220f33;color:#e0cdee;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
   .ib:hover{color:#ffffff;box-shadow:0 0 0 2px #38d6ff,0 0 14px rgba(56,214,255,.45)}
   .ib svg{width:22px;height:18px}
   .bk{width:0;height:0;border-right:8px solid currentColor;border-block:6px solid transparent}
   .hil{font:400 12px/1 "Press Start 2P",monospace;color:#38d6ff;text-shadow:0 0 8px rgba(56,214,255,.5);margin-top:6px;align-self:flex-end}
   .mtag{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#38d6ff;text-shadow:0 0 10px rgba(56,214,255,.5)}
   .hud2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l m r";align-items:stretch;gap:14px;margin-top:16px}
-  .pan{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 14px;background:rgba(15,26,51,.88);box-shadow:-3px 0 0 0 #2b4a7e,3px 0 0 0 #2b4a7e,0 -3px 0 0 #2b4a7e,0 3px 0 0 #2b4a7e}
+  .pan{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 14px;background:rgba(15,26,51,.88);box-shadow:-3px 0 0 0 #572b7e,3px 0 0 0 #572b7e,0 -3px 0 0 #572b7e,0 3px 0 0 #572b7e}
   .pan:first-child{grid-area:l}
   .pan.r{grid-area:r;align-items:flex-end;text-align:right}
-  .pl{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+  .pl{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
   .big{font:400 44px/.85 "VT323",monospace}
   .pink{color:#ff4d8d;text-shadow:0 0 12px rgba(255,77,141,.55)}
   .cyan{color:#38d6ff;text-shadow:0 0 12px rgba(56,214,255,.55)}
@@ -311,15 +343,15 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .infs{width:60px;height:28px}
   .mid{grid-area:m;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0 4px}
   .pips{display:flex;gap:6px}
-  .pips i{width:16px;height:16px;background:#1b2a4d;box-shadow:0 0 0 2px #2b4a7e}
+  .pips i{width:16px;height:16px;background:#361b4d;box-shadow:0 0 0 2px #572b7e}
   .pips i.on{background:#ff4d8d;box-shadow:0 0 0 2px #ff4d8d,0 0 10px rgba(255,77,141,.6)}
-  .qn{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#c9d6f2;white-space:nowrap}
+  .qn{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#e0cdee;white-space:nowrap}
   .flt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-  .flt button{min-height:36px;padding:6px 10px;border:0;background:#16264a;color:#c9d6f2;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e}
-  .flt button[aria-pressed=true]{background:#38d6ff;color:#06142a;box-shadow:0 0 0 2px #38d6ff,0 0 10px rgba(56,214,255,.5)}
+  .flt button{min-height:36px;padding:6px 10px;border:0;background:#32164a;color:#e0cdee;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
+  .flt button[aria-pressed=true]{background:#38d6ff;color:#19062a;box-shadow:0 0 0 2px #38d6ff,0 0 10px rgba(56,214,255,.5)}
   .combo{display:inline-block;margin-top:16px;padding:7px 10px;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.45);animation:cmb 1.2s ease-in-out infinite}
   @keyframes cmb{50%{box-shadow:0 0 0 2px #ffd23f,0 0 26px rgba(255,210,63,.75)}}
-  .qc{margin-top:18px;padding:clamp(16px,2.6vw,26px);background:rgba(8,16,36,.9);box-shadow:-3px 0 0 0 #2b4a7e,3px 0 0 0 #2b4a7e,0 -3px 0 0 #2b4a7e,0 3px 0 0 #2b4a7e}
+  .qc{margin-top:18px;padding:clamp(16px,2.6vw,26px);background:rgba(8,16,36,.9);box-shadow:-3px 0 0 0 #572b7e,3px 0 0 0 #572b7e,0 -3px 0 0 #572b7e,0 3px 0 0 #572b7e}
   .qlab{margin:0;font:400 13px/1.5 "Press Start 2P",monospace;text-transform:uppercase;color:#ff4d8d}
   .dot{display:inline-block;width:11px;height:11px;margin-right:10px;vertical-align:0}
   .dot.e{background:#4ee08a}.dot.n{background:#ffd23f}.dot.h{background:#ff4d6d}
@@ -329,9 +361,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
   .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:3px}
   .opts.below{margin-top:18px}
-  .opt{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 14px;border:0;background:#0b1733;color:#e8f1ff;font:500 17px/1.35 "IBM Plex Sans",sans-serif;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #2f5f94;transition:box-shadow .12s,background .12s,transform .08s}
-  .opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;background:#16264a;color:#38d6ff;font:400 13px/1 "Press Start 2P",monospace}
-  .opt:not(:disabled):hover{background:#0f2246;box-shadow:0 0 0 2px #38d6ff,0 0 16px rgba(56,214,255,.5)}
+  .opt{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 14px;border:0;background:#200b33;color:#f5eafd;font:500 17px/1.35 "IBM Plex Sans",sans-serif;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #652f94;transition:box-shadow .12s,background .12s,transform .08s}
+  .opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;background:#32164a;color:#38d6ff;font:400 13px/1 "Press Start 2P",monospace}
+  .opt:not(:disabled):hover{background:#2c0f46;box-shadow:0 0 0 2px #38d6ff,0 0 16px rgba(56,214,255,.5)}
   .opt:not(:disabled):active{transform:scale(.98)}
   .opt:disabled{cursor:default}
   .opt.right{background:#0f3a28;color:#ffffff;box-shadow:0 0 0 3px #4ee08a,0 0 20px rgba(78,224,138,.6)}
@@ -341,8 +373,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .opt.dim{opacity:.38}
   .opts.g .opt{flex-direction:column;align-items:stretch;gap:8px}
   .opts.g svg{display:block;width:100%;height:auto;background:#f6f7ff}
-  .ga{fill:none;stroke:#14122b;stroke-width:2}
-  .gl{font:11px "IBM Plex Sans",sans-serif;fill:#14122b}
+  .ga{fill:none;stroke:#1f122b;stroke-width:2}
+  .gl{font:11px "IBM Plex Sans",sans-serif;fill:#1f122b}
   .gc{fill:none;stroke:#4d7cff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   .gfl{fill:#4d7cff;fill-opacity:.18}
   .gx{fill:none;stroke:#ff5a4e;stroke-width:2.5}
@@ -353,27 +385,27 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .drawbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
   .drawbar .hint{margin:0 auto 0 0}
   .drawbar .nbtn{margin-top:0}
-  .al{font:700 17px "IBM Plex Sans",sans-serif;fill:#14122b}
+  .al{font:700 17px "IBM Plex Sans",sans-serif;fill:#1f122b}
   .tgt{fill:#6fdc8c;fill-opacity:.4;stroke:#178a40;stroke-width:3;stroke-dasharray:6 4}
   .czn{fill:#4d7cff;fill-opacity:.18;stroke:#2f5fd0;stroke-width:2.5;stroke-dasharray:5 4}
   .tgt.ring,.czn.ring{fill:none;stroke-opacity:.55;stroke-dasharray:none}
   .tgt.ring{stroke:#6fdc8c}
   .tl text,.cl text{font:700 11px/1 "IBM Plex Sans",sans-serif;letter-spacing:.06em;fill:#ffffff}
   .tl rect{fill:#178a40;stroke:#0b3d1d;stroke-width:1.5}
-  .cl rect{fill:#2f5fd0;stroke:#132a66;stroke-width:1.5}
+  .cl rect{fill:#2f5fd0;stroke:#3f1366;stroke-width:1.5}
   .pk{fill:none;stroke:#e0352b;stroke-width:5;stroke-linecap:round}
   .pk.ok{stroke:#178a40}
-  .hint{margin:12px 0 0;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+  .hint{margin:12px 0 0;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
   .fb{--fbc:#4ee08a;margin-top:20px;padding:20px 22px 26px;background:rgba(8,16,36,.94);box-shadow:0 0 0 3px var(--fbc),0 0 26px color-mix(in srgb,var(--fbc) 45%,transparent)}
   .fb.bad{--fbc:#ff4d6d}
-  .fb p{margin:10px 0 0;max-width:70ch;color:#d6e0f5}
+  .fb p{margin:10px 0 0;max-width:70ch;color:#e8d9f2}
   .fb b{color:#ffffff}
   .fb .verdict{margin:0;font:400 clamp(26px,3.5vw,37px)/1.15 "Press Start 2P",monospace;color:var(--fbc);text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
   .fb .pts{margin:8px 0 8px;font:400 14px/1.4 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f}
   .nbtn{display:inline-flex;align-items:center;gap:14px;margin-top:22px;min-height:52px;padding:0 24px;border:0;background:#1c0f2b;color:#ffffff;font:400 14px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #ff4d8d,0 0 18px rgba(255,77,141,.55)}
   .nbtn::after{content:"";border-top:9px solid currentColor;border-inline:7px solid transparent}
   .nbtn:hover{background:#2c1240;box-shadow:0 0 0 3px #ff7aa8,0 0 28px rgba(255,77,141,.85)}
-  .nbtn.cy{background:#0b1c33;box-shadow:0 0 0 3px #38d6ff,0 0 18px rgba(56,214,255,.55)}
+  .nbtn.cy{background:#200b33;box-shadow:0 0 0 3px #38d6ff,0 0 18px rgba(56,214,255,.55)}
   .nbtn.cy:hover{box-shadow:0 0 0 3px #7fe6ff,0 0 28px rgba(56,214,255,.85)}
   .mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
   .chroma{margin:0;font:400 clamp(23px,4.1vw,42px)/1.15 "Press Start 2P",monospace;color:#ffffff;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
@@ -436,34 +468,34 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 
   .fyp{max-width:720px;margin:clamp(20px,4vw,44px) auto 10px;text-align:center}
   .fyh{margin:0;font:400 clamp(23px,3.5vw,37px)/1.15 "Press Start 2P",monospace;color:#ffffff;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
-  .fys{margin:14px auto 0;max-width:560px;font-size:17px;line-height:1.55;color:#c9d6f2}
+  .fys{margin:14px auto 0;max-width:560px;font-size:17px;line-height:1.55;color:#e0cdee}
   .fyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:26px;text-align:left}
   .fyfg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 26px}
   @media (max-width:700px){.fyfg{grid-template-columns:1fr}}
-  .fyf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px 18px;border:0;background:#0f1a33;color:#c9d6f2;cursor:pointer;box-shadow:0 0 0 3px #2b4a7e;font-family:"Pixelify Sans",sans-serif;transition:transform .12s,box-shadow .12s}
+  .fyf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px 18px;border:0;background:#220f33;color:#e0cdee;cursor:pointer;box-shadow:0 0 0 3px #572b7e;font-family:"Pixelify Sans",sans-serif;transition:transform .12s,box-shadow .12s}
   .fyf:hover{transform:translateY(-3px)}
   .fyf b{font:400 22px/1.1 "Press Start 2P","Pixelify Sans",monospace;font-size:13px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
-  .fyf span{font-size:16px}.fyf em{font-style:normal;font-size:14px;color:#8fa3c9}
+  .fyf span{font-size:16px}.fyf em{font-style:normal;font-size:14px;color:#b095c3}
   .fyf.on{box-shadow:0 0 0 3px var(--fc),0 6px 0 0 var(--fc);transform:translateY(-3px)}
   .fyf-mc{--fc:#ff4d8d}.fyf-di{--fc:#ffd23f}.fyf-sim{--fc:#4ee08a}
   .fyfi{width:36px;height:36px;background:var(--fc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
   .fyf-mc .fyfi{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'/%3E%3C/svg%3E")}
   .fyf-di .fyfi{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 9' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h8v1h1v5H9v1H4L2 9V7H1V6H0V1h1z'/%3E%3C/svg%3E")}
   .fyf-sim .fyfi{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v1h2v2h1v3H8v2H6v1H3V8H1V6H0V3h1V1h2zM4 2v1H3v1H2v1h1v1h1v1h1V6h1V5h1V4H6V3H5V2z'/%3E%3C/svg%3E")}
-  .fyc{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;border:0;background:#0f1a33;color:#c9d6f2;font:500 18px/1.2 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 3px #2b4a7e}
-  .fyc i{flex:none;width:16px;height:16px;background:#050a14;box-shadow:0 0 0 2px #5f739a}
+  .fyc{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;border:0;background:#220f33;color:#e0cdee;font:500 18px/1.2 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 3px #572b7e}
+  .fyc i{flex:none;width:16px;height:16px;background:#0d0514;box-shadow:0 0 0 2px #7e5f9a}
   .fyc:hover{color:#ffffff;box-shadow:0 0 0 3px #38d6ff}
   .fyc.on{color:#ffffff;background:#0e2a1e;box-shadow:0 0 0 3px #4ee08a,0 0 16px rgba(78,224,138,.4)}
-  .fyc.on i{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a,inset 0 0 0 3px #050a14}
-  .fyc.auto{box-shadow:0 0 0 3px #2b4a7e,inset 0 0 0 2px rgba(78,224,138,.35)}
+  .fyc.on i{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a,inset 0 0 0 3px #0d0514}
+  .fyc.auto{box-shadow:0 0 0 3px #572b7e,inset 0 0 0 2px rgba(78,224,138,.35)}
   .fyc.auto i{background:rgba(78,224,138,.45)}
   .fyc small{margin-left:auto;font:400 8px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#4ee08a}
-  .fynote{min-height:22px;margin:16px 0 0;font:400 20px/1.2 "VT323",monospace;color:#8fa3cc}
+  .fynote{min-height:22px;margin:16px 0 0;font:400 20px/1.2 "VT323",monospace;color:#b295c6}
   .fyplan{margin:8px 0 0;font:400 13px/1.5 "Press Start 2P",monospace;color:#ffd23f}
   .fyplan b{color:#ffffff}
-  .nbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:0 0 0 3px #5f739a}
+  .nbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:0 0 0 3px #7e5f9a}
   .fyt{display:flex;align-items:center;gap:10px}
-  .fytb{flex:1;height:16px;background:#1b2a4d;box-shadow:0 0 0 2px #2b4a7e}
+  .fytb{flex:1;height:16px;background:#361b4d;box-shadow:0 0 0 2px #572b7e}
   .fytb i{display:block;height:100%;background:#38d6ff;box-shadow:0 0 10px rgba(56,214,255,.6);transition:width .2s linear}
   .fytb i.low{background:#ff4d8d;box-shadow:0 0 10px rgba(255,77,141,.7);animation:blink .5s steps(1) infinite}
   .fyt b{min-width:44px;font:400 30px/1 "VT323",monospace;color:#ffffff;text-align:right}
@@ -481,9 +513,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .win .hrow svg{width:46px;height:40px}
   .win .infi{width:120px;height:56px}
   .legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
-  .badge{display:inline-block;padding:8px 10px;font:400 13px/1 "Press Start 2P",monospace;color:#14122b;white-space:nowrap}
+  .badge{display:inline-block;padding:8px 10px;font:400 13px/1 "Press Start 2P",monospace;color:#1f122b;white-space:nowrap}
   .badge.e{background:#6fdc8c}.badge.n{background:#ffd23f}.badge.h{background:#ff6b5b}
-  .bank{font:500 16px/1 "Pixelify Sans",sans-serif;color:#8fa3cc}
+  .bank{font:500 16px/1 "Pixelify Sans",sans-serif;color:#b295c6}
   .over2{padding:clamp(28px,6vw,70px) 0 20px;text-align:center}
   .go{margin:0;font:400 clamp(37px,7.0vw,74px)/1.15 "Press Start 2P",monospace;color:#ff4d6d;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a;animation:glitch 1.8s steps(1) infinite}
   .arc>.fire{position:absolute;left:0;right:0;bottom:0;z-index:1;height:150px;display:flex;align-items:flex-end;pointer-events:none}
@@ -492,9 +524,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   @keyframes flk{to{height:var(--h2)}}
   @keyframes emb{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-320px) translateX(20px);opacity:0}}
   .go.grill{animation:none;color:#ffb020;text-shadow:-4px 0 #ff2d55,4px 0 #ffd23f,0 0 30px rgba(255,120,30,.85),0 0 60px rgba(255,60,20,.6)}
-  .taunt{margin:14px 0 0;font:400 24px/1.2 "VT323",monospace;color:#c9d6f2;letter-spacing:.02em}
+  .taunt{margin:14px 0 0;font:400 24px/1.2 "VT323",monospace;color:#e0cdee;letter-spacing:.02em}
   .go.clear{color:#4ee08a}
-  .go.quit{animation:none;color:#9aa3c7;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
+  .go.quit{animation:none;color:#b39ec2;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
   .go.hs{animation:none;font-size:clamp(26px,4.6vw,56px);color:#ffd23f;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a,0 0 30px rgba(255,210,63,.7)}
   .stage{position:relative;width:360px;max-width:100%;height:160px;margin:18px auto 0}
   .app{position:absolute;width:96px;height:122px}
@@ -520,8 +552,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .go.win{color:#4ee08a}
   @keyframes glitch{0%,100%{transform:none;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a}90%{transform:translateX(4px);text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,4px 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a}95%{transform:translateX(-5px) skewX(-8deg);text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,4px 4px 0 #ff7a3d,0 8px 0 #a8245e,0 12px 0 #160c2a}}
   .stats2{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;margin-top:34px;padding:4px}
-  .stat{min-width:150px;padding:14px 18px;background:rgba(15,26,51,.88);box-shadow:-3px 0 0 0 #2b4a7e,3px 0 0 0 #2b4a7e,0 -3px 0 0 #2b4a7e,0 3px 0 0 #2b4a7e}
-  .stat span{display:block;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+  .stat{min-width:150px;padding:14px 18px;background:rgba(15,26,51,.88);box-shadow:-3px 0 0 0 #572b7e,3px 0 0 0 #572b7e,0 -3px 0 0 #572b7e,0 3px 0 0 #572b7e}
+  .stat span{display:block;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
   .stat b{display:block;margin-top:12px;font:400 52px/.85 "VT323",monospace;font-weight:400}
   .newhi{margin:28px 0 0;font:400 16px/1.4 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.7);animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
@@ -540,15 +572,15 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .fyon .sky{display:none}
 .fyon .band{padding-top:clamp(14px,2vw,24px)}
 .fyr{margin-top:22px}
-.fyrl{margin:0 0 6px;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+.fyrl{margin:0 0 6px;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
 .fyst{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,200px));gap:14px;margin-top:22px}
-.fyst div{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:#0f1a33;box-shadow:0 0 0 2px #2b4a7e}
+.fyst div{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:#220f33;box-shadow:0 0 0 2px #572b7e}
 .fyst b{font:400 34px/1 "VT323",monospace;color:#ffffff}
-.fyst span{font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+.fyst span{font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
 .fybars{display:grid;gap:10px}
 .fybar{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 40px;align-items:center;gap:14px}
-.fybar .fyn{font:500 16px/1.2 "Pixelify Sans",sans-serif;color:#e8f1ff}
-.fytr{height:16px;background:#1b2a4d;box-shadow:0 0 0 2px #2b4a7e}
+.fybar .fyn{font:500 16px/1.2 "Pixelify Sans",sans-serif;color:#f5eafd}
+.fytr{height:16px;background:#361b4d;box-shadow:0 0 0 2px #572b7e}
 .fytr i{display:block;height:100%}
 .fybar b{font:400 26px/1 "VT323",monospace;color:#ffffff;text-align:right}
 .fyw{list-style:none;padding:0!important}
@@ -557,8 +589,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .dist{font:400 12px/1 "Press Start 2P",monospace;color:#ffd23f}
 .dintro{max-width:620px;margin:clamp(30px,6vw,70px) auto;text-align:center}
 .ditl{margin:0;font:400 clamp(26px,4.1vw,44px)/1.15 "Press Start 2P",monospace;color:#ffffff;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
-.dsub{margin:18px 0 0;font-size:18px;line-height:1.55;color:#c9d6f2}
-.drules{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:22px 0 4px;padding:0;list-style:none;font:400 22px/1 "VT323",monospace;color:#8fa3cc}
+.dsub{margin:18px 0 0;font-size:18px;line-height:1.55;color:#e0cdee}
+.drules{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:22px 0 4px;padding:0;list-style:none;font:400 22px/1 "VT323",monospace;color:#b295c6}
 .drules li::before{content:"▸ ";color:#ffd23f}
 .drules b{color:#ffffff}
 .dq{margin-top:18px}
@@ -566,12 +598,12 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .dfig{max-width:440px;margin:4px 0 6px;box-shadow:0 0 0 3px #38d6ff}
 .dfig svg{display:block;width:100%;height:auto}
 .dbox{margin-top:18px}
-.dbox textarea{display:block;box-sizing:border-box;width:100%;min-height:190px;padding:16px;border:0;resize:vertical;background:#050a14;color:#ffffff;font:400 17px/1.55 "IBM Plex Sans",sans-serif;box-shadow:0 0 0 3px #2b4a7e;outline:0}
+.dbox textarea{display:block;box-sizing:border-box;width:100%;min-height:190px;padding:16px;border:0;resize:vertical;background:#0d0514;color:#ffffff;font:400 17px/1.55 "IBM Plex Sans",sans-serif;box-shadow:0 0 0 3px #572b7e;outline:0}
 .dbox textarea:focus{box-shadow:0 0 0 3px #38d6ff,0 0 18px rgba(56,214,255,.35)}
-.dbox textarea::placeholder{color:#5f739a}
+.dbox textarea::placeholder{color:#7e5f9a}
 .dctl{display:flex;align-items:center;gap:12px;margin-top:12px}
 .dsp{flex:1}
-.dcount{font:400 20px/1 "VT323",monospace;color:#8fa3cc}
+.dcount{font:400 20px/1 "VT323",monospace;color:#b295c6}
 .dmic svg{width:14px;height:18px}
 .dmic.on{color:#ffffff;background:#3a0f22;box-shadow:0 0 0 2px #ff4d8d,0 0 16px rgba(255,77,141,.6);animation:micp 1s steps(2) infinite}
 @keyframes micp{50%{box-shadow:0 0 0 2px #ff4d8d,0 0 4px rgba(255,77,141,.2)}}
@@ -582,25 +614,25 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .dres{margin-top:22px}
 .dscore{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
 .dscore b{font:400 clamp(37px,5.8vw,60px)/1.15 "Press Start 2P",monospace;color:var(--dc);text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a,0 0 24px var(--dc)}
-.dscore span{font:400 26px/1 "VT323",monospace;color:#8fa3cc}
+.dscore span{font:400 26px/1 "VT323",monospace;color:#b295c6}
 .dscore em{font:400 14px/1 "Press Start 2P",monospace;font-style:normal;color:var(--dc)}
 .dverd{margin:12px 0 0;font:400 24px/1.2 "VT323",monospace;color:#ffffff}
-.dlh{margin:0 0 8px;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
-.dyours{margin-top:20px;padding:14px 16px;background:#050a14;box-shadow:0 0 0 2px #2b4a7e}
-.dyours p:last-child{margin:0;color:#c9d6f2;line-height:1.55;white-space:pre-wrap}
+.dlh{margin:0 0 8px;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
+.dyours{margin-top:20px;padding:14px 16px;background:#0d0514;box-shadow:0 0 0 2px #572b7e}
+.dyours p:last-child{margin:0;color:#e0cdee;line-height:1.55;white-space:pre-wrap}
 .dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
-.dl{padding:14px 16px;background:#0f1a33}
-.dl ul{margin:0;padding-left:18px;color:#e8f1ff;line-height:1.5}
+.dl{padding:14px 16px;background:#220f33}
+.dl ul{margin:0;padding-left:18px;color:#f5eafd;line-height:1.5}
 .dl.ok{box-shadow:inset 4px 0 0 #4ee08a}.dl.ok .dlh{color:#4ee08a}
 .dl.miss{box-shadow:inset 4px 0 0 #ffd23f}.dl.miss .dlh{color:#ffd23f}
 .dl.bad{box-shadow:inset 4px 0 0 #ff4d8d}.dl.bad .dlh{color:#ff4d8d}
-.dtip{margin:16px 0 0;color:#c9d6f2;line-height:1.5}
+.dtip{margin:16px 0 0;color:#e0cdee;line-height:1.5}
 .dtip b{color:#38d6ff}
-.dmodel{margin-top:18px;padding:16px 18px;background:#0b1c33;box-shadow:0 0 0 3px #38d6ff}
+.dmodel{margin-top:18px;padding:16px 18px;background:#200b33;box-shadow:0 0 0 3px #38d6ff}
 .dmodel .dlh{color:#38d6ff}
-.dmodel p:last-child{margin:0;color:#e8f1ff;font-size:17px;line-height:1.6}
+.dmodel p:last-child{margin:0;color:#f5eafd;font-size:17px;line-height:1.6}
 .dmodel b{color:#ffffff}
-.dnote{margin:12px 0 0;font:400 18px/1.2 "VT323",monospace;color:#5f739a}
+.dnote{margin:12px 0 0;font:400 18px/1.2 "VT323",monospace;color:#7e5f9a}
 </style>
 <section id="view-friends" class="view" hidden>
   <div class="sky slim"><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>Profile</h1><p class="lede">Your stats. Your crew.</p></div></div>
@@ -655,62 +687,62 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .mplob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;margin-top:20px}
 @media (max-width:760px){.mplob{grid-template-columns:minmax(0,1fr)}}
 .mpl{margin:0 0 12px;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f}
-.mpl span{color:#8fa3cc}
-.mpl2{margin:14px 0 8px;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+.mpl span{color:#b295c6}
+.mpl2{margin:14px 0 8px;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
 .mpsl{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none}
-.mpsl li{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:#0f1a33;box-shadow:0 0 0 2px #2b4a7e;font:500 16px/1 "IBM Plex Sans",sans-serif}
+.mpsl li{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:#220f33;box-shadow:0 0 0 2px #572b7e;font:500 16px/1 "IBM Plex Sans",sans-serif}
 .mpsl li b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.mpsl li.emp{opacity:.45}.mpsl li.emp .mpp{background:#16264a;box-shadow:none}
-.mpsl em{font:400 8px/1 "Press Start 2P",monospace;font-style:normal;padding:4px 6px;background:#16264a;color:#8fa3cc}
-.mpsl em.crown{background:#ffd23f;color:#14122b}
-.mpp{flex:none;display:inline-block;width:34px;height:34px;overflow:hidden;box-shadow:0 0 0 2px #14122b}
-.mpp.xs{width:20px;height:20px}.mpp.lg{width:64px;height:64px;box-shadow:0 0 0 3px #14122b}
+.mpsl li.emp{opacity:.45}.mpsl li.emp .mpp{background:#32164a;box-shadow:none}
+.mpsl em{font:400 8px/1 "Press Start 2P",monospace;font-style:normal;padding:4px 6px;background:#32164a;color:#b295c6}
+.mpsl em.crown{background:#ffd23f;color:#1f122b}
+.mpp{flex:none;display:inline-block;width:34px;height:34px;overflow:hidden;box-shadow:0 0 0 2px #1f122b}
+.mpp.xs{width:20px;height:20px}.mpp.lg{width:64px;height:64px;box-shadow:0 0 0 3px #1f122b}
 .mpch{display:flex;flex-wrap:wrap;gap:8px}
-.mpch .chip{min-height:36px;padding:6px 12px;border:0;background:#16264a;color:#c9d6f2;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e}
+.mpch .chip{min-height:36px;padding:6px 12px;border:0;background:#32164a;color:#e0cdee;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
 .mpch .chip.on{background:#4ee08a;color:#06210f;box-shadow:0 0 0 2px #4ee08a}
 .mpch .chip.num{font:700 15px/1 "IBM Plex Mono",monospace;letter-spacing:0}
 .mpch .chip.num .inf{font:700 22px/15px "IBM Plex Sans",sans-serif}
 .mpch .chip:disabled{cursor:default}
-.mpnote{margin:10px 0 18px;color:#8fa3cc;font:400 15px/1.3 "IBM Plex Sans",sans-serif}
+.mpnote{margin:10px 0 18px;color:#b295c6;font:400 15px/1.3 "IBM Plex Sans",sans-serif}
 .mpinvl{display:grid;gap:8px}
-.mpfr{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#0f1a33;box-shadow:0 0 0 2px #2b4a7e}
+.mpfr{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#220f33;box-shadow:0 0 0 2px #572b7e}
 .mpfr b{flex:1;font:600 15px/1 "IBM Plex Sans",sans-serif}
 .mpstart{width:100%;justify-content:center}
 .mpsec{font:400 16px/1 "Press Start 2P",monospace;color:#ffd23f;min-width:60px;text-align:right}
-.mptb{height:10px;margin:14px 0 4px;background:#16264a;box-shadow:0 0 0 2px #2b4a7e}
+.mptb{height:10px;margin:14px 0 4px;background:#32164a;box-shadow:0 0 0 2px #572b7e}
 .mptb i{display:block;height:100%;background:linear-gradient(90deg,#ff4d8d,#ffd23f,#4ee08a);transition:width .15s linear}
 .opt.mine{background:#2b2160;box-shadow:0 0 0 3px #b46bff,0 0 18px rgba(180,107,255,.5)}
 .mpwho{display:flex;gap:4px;margin-left:auto;font-style:normal}
-.mpst{margin:16px 0 0;text-align:center;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+.mpst{margin:16px 0 0;text-align:center;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
 .mpbd{display:grid;gap:6px;width:100%;max-width:560px;margin:16px 0;padding:0;list-style:none}
-.mpbd li{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0f1a33;box-shadow:0 0 0 2px #2b4a7e;font:600 16px/1 "IBM Plex Sans",sans-serif;text-align:left}
+.mpbd li{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#220f33;box-shadow:0 0 0 2px #572b7e;font:600 16px/1 "IBM Plex Sans",sans-serif;text-align:left}
 .mpbd li.me{box-shadow:0 0 0 2px #ffd23f}
 .mpbd li b{flex:1;overflow:hidden;text-overflow:ellipsis}
-.mpbd .rk{width:34px;font:400 10px/1 "Press Start 2P",monospace;color:#8fa3cc}
+.mpbd .rk{width:34px;font:400 10px/1 "Press Start 2P",monospace;color:#b295c6}
 .mpd{font:400 11px/1 "Press Start 2P",monospace}.mpd.up{color:#4ee08a}.mpd.no{color:#ff4d8d}
 .mps{min-width:64px;text-align:right;font:400 14px/1 "Press Start 2P",monospace;color:#ffd23f}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:10px;width:100%;max-width:560px}
 .pod{display:flex;flex:1;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .pod b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 15px/1.2 "IBM Plex Sans",sans-serif}
-.pod .blk{display:grid;place-items:center;width:100%;font:400 28px/1 "Press Start 2P",monospace;color:#14122b}
-.pod.p1 .blk{height:130px;background:#ffd23f}.pod.p2 .blk{height:92px;background:#c5cee6}.pod.p3 .blk{height:64px;background:#e0925a}
+.pod .blk{display:grid;place-items:center;width:100%;font:400 28px/1 "Press Start 2P",monospace;color:#1f122b}
+.pod.p1 .blk{height:130px;background:#ffd23f}.pod.p2 .blk{height:92px;background:#d8c8e3}.pod.p3 .blk{height:64px;background:#e0925a}
 .pod.p1 .mpp{animation:pfbob .8s steps(1) infinite}
 .mpdiff{display:grid;gap:8px}
 .mpdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mpdr.off .mpch{opacity:.35}
-.mpdr .dchip{min-width:110px;min-height:36px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:0;background:#0b1226;color:#5f739a;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e;text-decoration:line-through}
+.mpdr .dchip{min-width:110px;min-height:36px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:0;background:#190b26;color:#7e5f9a;font:500 15px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 0 0 2px #572b7e;text-decoration:line-through}
 .mpdr .dchip .dot{width:9px;height:9px;opacity:.4}
-.mpdr .dchip.on{background:#16264a;color:#ffffff;box-shadow:0 0 0 2px #ffd23f;text-decoration:none}
+.mpdr .dchip.on{background:#32164a;color:#ffffff;box-shadow:0 0 0 2px #ffd23f;text-decoration:none}
 .mpdr .dchip.on .dot{opacity:1}
 .mpdr .dchip:disabled{cursor:default}
 .mpch.sm .chip{min-height:30px;padding:4px 9px;font-size:13px}
 .mpr{display:flex;align-items:center;gap:12px}
-.mptb.inf i{width:100%;background:repeating-linear-gradient(90deg,#16264a 0 14px,#38d6ff 14px 28px);animation:mpinf 1s linear infinite}
+.mptb.inf i{width:100%;background:repeating-linear-gradient(90deg,#32164a 0 14px,#38d6ff 14px 28px);animation:mpinf 1s linear infinite}
 @keyframes mpinf{to{background-position:28px 0}}
-.mpo .opt b{background:var(--kc);color:#14122b}
+.mpo .opt b{background:var(--kc);color:#1f122b}
 .mpo .opt{box-shadow:0 0 0 2px var(--kc)}
 .mpo .opt.k0{--kc:#ff4d6d}.mpo .opt.k1{--kc:#4d7cff}.mpo .opt.k2{--kc:#ffd23f}.mpo .opt.k3{--kc:#4ee08a}
-.shp{display:block;width:16px;height:16px;background:#14122b;-webkit-mask:var(--sm) center/contain no-repeat;mask:var(--sm) center/contain no-repeat}
+.shp{display:block;width:16px;height:16px;background:#1f122b;-webkit-mask:var(--sm) center/contain no-repeat;mask:var(--sm) center/contain no-repeat}
 .k0 .shp{--sm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v2h1v2h1v2h1v2H0V6h1V4h1V2h1z'/%3E%3C/svg%3E")}
 .k1 .shp{--sm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v1h1v1h1v1h1v2H7v1H6v1H5v1H3V7H2V6H1V5H0V3h1V2h1V1h1z'/%3E%3C/svg%3E")}
 .k2 .shp{--sm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z'/%3E%3C/svg%3E")}
@@ -730,22 +762,22 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .mpmsg.diss{color:#ff8fa8;background:#2a0f1a;box-shadow:0 0 0 2px #ff4d8d}
 .mpmsg.praise{color:#a6ffc8;background:#0f2a1c;box-shadow:0 0 0 2px #4ee08a}
 .mppk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:16px 0 4px;padding:0;list-style:none}
-.mppk li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0f1a33;box-shadow:0 0 0 2px #2b4a7e;font:600 15px/1 "IBM Plex Sans",sans-serif}
-.mppk li.ok{box-shadow:0 0 0 2px #4ee08a}.mppk li.no{box-shadow:0 0 0 2px #ff4d6d}.mppk li.me{background:#16264a}
+.mppk li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#220f33;box-shadow:0 0 0 2px #572b7e;font:600 15px/1 "IBM Plex Sans",sans-serif}
+.mppk li.ok{box-shadow:0 0 0 2px #4ee08a}.mppk li.no{box-shadow:0 0 0 2px #ff4d6d}.mppk li.me{background:#32164a}
 .mppk li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mpk{font:700 14px/1 "IBM Plex Mono",monospace;color:#c9d6f2}
+.mpk{font:700 14px/1 "IBM Plex Mono",monospace;color:#e0cdee}
 .mppk li b.mpkb{flex:none}.mpkb{display:grid;place-items:center;width:24px;height:24px;background:var(--kc)}.mpkb.k0{--kc:#ff4d6d}.mpkb.k1{--kc:#4d7cff}.mpkb.k2{--kc:#ffd23f}.mpkb.k3{--kc:#4ee08a}.mpkb .shp{width:12px;height:12px}
 .mpok{width:18px;text-align:center;font:700 16px/1 "IBM Plex Mono",monospace}.ok .mpok{color:#4ee08a}.no .mpok{color:#ff4d6d}
 .mpbtns{display:flex;flex-wrap:wrap;gap:14px}
 .nbtn.alt{box-shadow:0 0 0 3px #38d6ff}
-.mpinv{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:12px;max-width:320px;padding:16px 18px;background:#0a1226;color:#e8f1ff;box-shadow:0 0 0 3px #ffd23f,0 10px 30px rgba(0,0,0,.5);font:500 16px/1.3 "IBM Plex Sans",sans-serif}
+.mpinv{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:12px;max-width:320px;padding:16px 18px;background:#190a26;color:#f5eafd;box-shadow:0 0 0 3px #ffd23f,0 10px 30px rgba(0,0,0,.5);font:500 16px/1.3 "IBM Plex Sans",sans-serif}
 .mpinv[hidden]{display:none}
 .mpinv{box-shadow:0 0 0 3px #4a3d12,0 10px 30px rgba(0,0,0,.5)}
 .mpring{position:absolute;left:-3px;top:-3px;pointer-events:none;overflow:visible}
 .mpring rect{fill:none;stroke:#ffd23f;stroke-width:3;stroke-dasharray:100 100;stroke-dashoffset:100;shape-rendering:crispEdges;animation:mpring linear forwards}
 @keyframes mpring{to{stroke-dashoffset:0}}
-.fst{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 "IBM Plex Sans",sans-serif;color:#7d8db0;letter-spacing:0}
-.fst::before{content:"";width:8px;height:8px;background:#4a5677;flex:none}
+.fst{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 "IBM Plex Sans",sans-serif;color:#9a82ab;letter-spacing:0}
+.fst::before{content:"";width:8px;height:8px;background:#624a77;flex:none}
 .fst.on{color:#9fe8bd}.fst.on::before{background:#4ee08a;box-shadow:0 0 6px #4ee08a}
 .fst.run{color:#ff9aac}.fst.run::before{background:#ff4d6d;box-shadow:0 0 6px #ff4d6d}
 .fnm{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -762,43 +794,69 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .devbar input{flex:1;min-width:200px}
 .devct{margin:0 0 10px;color:var(--muted);font:400 18px/1 "VT323",monospace}
 .devl{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.devl button{display:grid;grid-template-columns:62px 74px 150px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:400 15px/1.35 "IBM Plex Sans",sans-serif;box-shadow:0 0 0 2px #2b4a7e}
-.devl button:hover{box-shadow:0 0 0 2px #38d6ff;background:#101a36}
+.devl button{display:grid;grid-template-columns:62px 74px 150px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:400 15px/1.35 "IBM Plex Sans",sans-serif;box-shadow:0 0 0 2px #572b7e}
+.devl button:hover{box-shadow:0 0 0 2px #38d6ff;background:#241036}
 .devl .dn{font:400 11px/1 "Press Start 2P",monospace;color:#ffd23f}
-.devl .dk{font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase;color:#8fa3cc}
+.devl .dk{font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase;color:#b295c6}
 .devl .dk i{display:inline-block;width:8px;height:8px;margin-right:6px}
 .devl .dk i.e{background:#4ee08a}.devl .dk i.n{background:#ffd23f}.devl .dk i.h{background:#ff4d8d}.devl .dk i.l{background:#38d6ff}
 .devl .dt{color:var(--muted);font-size:13px}
 .devl .dq2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:720px){.devl button{grid-template-columns:56px minmax(0,1fr)}.devl .dk,.devl .dt{display:none}}
-.devn{margin-left:8px;padding:2px 6px;background:#ffd23f;color:#14122b;font:400 9px/1 "Press Start 2P",monospace;letter-spacing:0;vertical-align:middle}
+.devn{margin-left:8px;padding:2px 6px;background:#ffd23f;color:#1f122b;font:400 9px/1 "Press Start 2P",monospace;letter-spacing:0;vertical-align:middle}
 </style>
 <section id="view-about" class="view" hidden>
-  <div class="sky slim"><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>About</h1><p class="lede">Made by a mech student, for mech students.</p></div></div>
+  <div class="sky slim day"><div class="dayfx" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><svg class="hills" viewBox="0 0 200 24" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#5a2f6e" d="M0 14h18v-3h14v-2h20v3h16v3h22v-4h18v-2h20v3h18v3h20v-3h34v12H0z"/><path fill="#1a1236" d="M0 19h24v-2h22v2h26v-3h20v2h24v2h22v-3h28v3h34v6H0z"/></svg></div><span class="birds" aria-hidden="true"><i class="bird b1"></i><i class="bird b2"></i><i class="bird b3"></i></span><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>About</h1><p class="lede">Made by a mech student, for mech students.</p></div></div>
   <div class="band"><div class="wrap solo">
     <div class="about">
       <p class="big">Hey, I'm Ricky 👋</p>
-      <p>I study mechanical engineering at McMaster. A while back I realized software folks have LeetCode, but when I went looking for mech technical prep there was basically nothing. Just scattered forum posts and the occasional "explain a stress-strain curve" list.</p>
-      <p>So I built the thing I wanted: one place to brush up on the fundamentals and actually <i>practice</i> them, without it feeling like homework.</p>
-      <div class="acards">
-        <div class="acard px"><b>Learn</b><span>Short, visual cheat sheets for every topic interviewers love.</span></div>
-        <div class="acard px"><b>Classic &amp; Endless</b><span>Quick-fire questions, graphs and "click where it cracks" problems.</span></div>
-        <div class="acard px"><b>Design interview</b><span>Explain your thinking out loud and get scored on it.</span></div>
+      <p>I study mechanical engineering at McMaster. When I started applying for internships, I went looking for mech interview prep and found basically nothing. Software folks have LeetCode. We had scattered forum posts and the odd "explain a stress-strain curve" list.</p>
+      <p>So I learned the hard way, through a lot of interviews at big companies like Tesla, Apple, Zipline, GM, Amazon and more. After each one I wrote down the kinds of questions that came up, and friends started sending me theirs too.</p>
+      <p>GearGrill is all of that, turned into a game. I made it fun on purpose: my attention span is cooked, and so is pretty much every other student's. If prep feels like homework, nobody does it.</p>
       </div>
       <p>The best way to stop sweating a technical interview is to get grilled a few times first. Better here than in the real thing.</p>
       <p class="sign">Good luck out there. Don't get grilled. 🔥</p>
     </div>
   </div></div>
+  <div class="band tsec"><div class="wrap solo"><div class="about">
+      <h2 class="tshead">What people say</h2>
+      <div class="tcar" id="tcar"><button class="tnav prev" data-tc="-1" aria-label="Previous testimony"><i></i></button><div class="ttrack" id="ttrack"></div><button class="tnav next" data-tc="1" aria-label="Next testimony"><i></i></button></div>
+      <div class="tdots" id="tdots"></div>
+      <p class="adisc">GearGrill isn't affiliated with or endorsed by any company mentioned here. Practice questions are written in my own words and cover common interview topics.</p>
+  </div></div></div>
 </section>
 <style>
 .about{max-width:680px;font-size:18px;line-height:1.65}
 .about p{margin:0 0 18px}
 .about .big{font:400 22px/1.3 "Press Start 2P",monospace;margin-bottom:22px}
 .about .sign{font:400 24px/1.2 "VT323",monospace;color:var(--muted);margin-top:8px}
-.acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin:28px 0 30px}
+.acards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0 30px}
 .acard{display:flex;flex-direction:column;gap:8px;padding:18px;background:var(--bg)}
 .acard b{font:400 12px/1.4 "Press Start 2P",monospace;text-transform:uppercase}
 .acard span{font-size:16px;line-height:1.5;color:var(--muted)}
+.adisc{margin-top:26px!important;font-size:13px;line-height:1.5;color:var(--muted)}
+.tsec{border-top:3px solid #572b7e;background:linear-gradient(#1c0f2b,transparent 240px)}
+.tshead{margin:0 0 18px;font:400 18px/1.3 "Press Start 2P",monospace}
+.tcar{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ttrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;gap:24px;padding:6px 10px 14px}
+.ttrack::-webkit-scrollbar{display:none}
+.tcard{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px 18px;padding:20px;background:var(--bg);box-shadow:-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink),0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),6px 6px 0 0 #000}
+.tpic{width:84px;height:84px;background:#2a1640;box-shadow:0 0 0 3px #ffd23f;overflow:hidden}
+.tpic img,.tpic svg{display:block;width:100%;height:100%;object-fit:cover}
+.tmeta{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.tname{font:700 20px/1.1 "Pixelify Sans",sans-serif}
+.troles{display:flex;flex-wrap:wrap;gap:6px}
+.troles span{padding:4px 8px;background:#2a1640;color:#e0cdee;font:600 12px/1.2 "IBM Plex Sans",sans-serif;box-shadow:0 0 0 2px #572b7e}
+.tquote{grid-column:1/-1;margin:0;padding:14px 16px;background:#120a1c;box-shadow:inset 4px 0 0 #ffd23f;font-size:16px;line-height:1.55;color:#f5eafd}
+.tquote.ph,.tname.ph{color:var(--muted);font-style:italic}
+.tnav{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;background:#2a1640;color:#ffd23f;cursor:pointer;box-shadow:0 0 0 3px #ffd23f}
+.tnav i{border-block:7px solid transparent}.tnav.prev i{border-right:10px solid currentColor}.tnav.next i{border-left:10px solid currentColor}
+.tnav:active{transform:translateY(2px) scale(.95)}
+.tnav:disabled{opacity:.35;cursor:default}
+.tdots{display:flex;justify-content:center;gap:8px;margin-bottom:30px}
+.tdots button{width:12px;height:12px;padding:0;border:0;background:#572b7e;cursor:pointer}
+.tdots button[aria-current=true]{background:#ffd23f}
+@media (max-width:560px){.tnav{display:none}.tcard{grid-template-columns:64px minmax(0,1fr)}.tpic{width:64px;height:64px}}
 </style>
 </main>
 
@@ -867,14 +925,14 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .flist .fpic{flex:none;width:30px;height:30px;overflow:hidden;box-shadow:0 0 0 2px var(--ink)}
 .pbox{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;margin-top:20px;position:relative;z-index:1}
-.ptile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px 10px;border:0;background:#0a1430;color:#e8f1ff;cursor:pointer;box-shadow:0 0 0 3px #2b4a7e;font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px 10px;border:0;background:#1e0a30;color:#f5eafd;cursor:pointer;box-shadow:0 0 0 3px #572b7e;font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase}
 .ptile .pw{position:relative;width:72px;height:72px;overflow:hidden}
 .ptile:hover:not(:disabled){box-shadow:0 0 0 3px #38d6ff;transform:translateY(-2px)}
 .ptile.on{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.5)}
-.ptile.lock{cursor:not-allowed;color:#5f739a}
+.ptile.lock{cursor:not-allowed;color:#7e5f9a}
 .ptile em{font-style:normal;color:#ffd23f}
 .ptile.stk em{color:#38d6ff}
-.ptile.lock em{color:#8fa3cc}
+.ptile.lock em{color:#b295c6}
 .uchip{flex:none;min-height:44px;margin-left:6px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:500 17px/1 "Pixelify Sans",sans-serif;cursor:pointer}
 .uchip:hover{text-decoration:underline}
 .lchip{flex:none;min-height:44px;margin-left:10px;padding:8px 14px;border:0;background:var(--sky);color:#ffffff;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink),0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink)}
@@ -884,17 +942,17 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 @media (max-width:420px){html .tabs a{padding:8px 6px;font-size:10px}html #lchip{padding:8px 7px;margin-left:4px}}
 .amod{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.78)}
 .amod[hidden]{display:none}
-.abox{position:relative;width:min(420px,100%);padding:30px 28px 26px;color:#e8f1ff;background:radial-gradient(120% 80% at 50% 0%,#15275a 0%,#0a1430 60%,#050a14 100%);box-shadow:0 0 0 4px #2b4a7e,0 0 0 8px #0a1226,0 0 40px rgba(56,214,255,.35)}
+.abox{position:relative;width:min(420px,100%);padding:30px 28px 26px;color:#f5eafd;background:radial-gradient(120% 80% at 50% 0%,#3a155a 0%,#1e0a30 60%,#0d0514 100%);box-shadow:0 0 0 4px #572b7e,0 0 0 8px #190a26,0 0 40px rgba(56,214,255,.35)}
 .abox::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.18) 3px 4px)}
-.ax{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#8fa3cc;font:400 26px/1 "VT323",monospace;cursor:pointer;z-index:1}
+.ax{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#b295c6;font:400 26px/1 "VT323",monospace;cursor:pointer;z-index:1}
 .ax:hover{color:#ffffff}
 .abox h2{margin:0;font:400 22px/1.2 "Press Start 2P",monospace;text-transform:uppercase;color:#ffffff;text-shadow:-1px 0 #160c2a,1px 0 #160c2a,0 -1px #160c2a,0 2px 0 #ff7a3d,0 4px 0 #a8245e,0 6px 0 #160c2a}
-.abox .asub{margin:12px 0 0;color:#8fa3cc;font:400 20px/1.2 "VT323",monospace}
+.abox .asub{margin:12px 0 0;color:#b295c6;font:400 20px/1.2 "VT323",monospace}
 .atabs{display:flex;gap:8px;margin:22px 0 4px}
-.atabs button{flex:1;min-height:42px;border:0;background:#0f1a33;color:#8fa3cc;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #2b4a7e}
+.atabs button{flex:1;min-height:42px;border:0;background:#220f33;color:#b295c6;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
 .atabs button[aria-pressed=true]{color:#ffffff;background:#1c0f2b;box-shadow:0 0 0 2px #ff4d8d}
 .abox label{display:block;margin-top:16px;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#38d6ff}
-.abox input{display:block;box-sizing:border-box;width:100%;margin-top:8px;min-height:46px;padding:0 12px;border:0;background:#050a14;color:#ffffff;font:400 22px/1 "VT323",monospace;box-shadow:0 0 0 2px #2b4a7e;outline:0}
+.abox input{display:block;box-sizing:border-box;width:100%;margin-top:8px;min-height:46px;padding:0 12px;border:0;background:#0d0514;color:#ffffff;font:400 22px/1 "VT323",monospace;box-shadow:0 0 0 2px #572b7e;outline:0}
 .abox input:focus{box-shadow:0 0 0 2px #38d6ff,0 0 14px rgba(56,214,255,.4)}
 .acode{display:flex;gap:8px;justify-content:space-between;margin-top:20px}
 .acode input{width:48px;height:58px;padding:0;text-align:center;font-size:34px}
@@ -902,7 +960,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .ago{display:block;width:100%;min-height:52px;margin-top:8px;border:0;background:#1c0f2b;color:#ffffff;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #ff4d8d,0 0 18px rgba(255,77,141,.5)}
 .ago:hover{background:#2c1240}
 .ago:disabled{opacity:.5;cursor:wait}
-.alink{margin-top:14px;border:0;background:none;color:#8fa3cc;font:400 19px/1 "VT323",monospace;cursor:pointer;text-decoration:underline}
+.alink{margin-top:14px;border:0;background:none;color:#b295c6;font:400 19px/1 "VT323",monospace;cursor:pointer;text-decoration:underline}
 .alink:hover{color:#ffffff}
 .ademo{margin:16px 0 0;padding:10px 12px;background:#2a2310;color:#ffd23f;font:400 18px/1.15 "VT323",monospace;box-shadow:0 0 0 2px #6b5a17}
 .nbtn.gd{background:#241d08;box-shadow:0 0 0 3px #ffd23f,0 0 18px rgba(255,210,63,.5)}
@@ -1080,7 +1138,7 @@ const engine = () => {
   V6.puffs = V6.puffs.filter(p => p.age < 12).slice(-24);
   V6.puffs.forEach(p => { p.age++; p.x += p.vx; p.y -= 1.4; const s2 = 2 + Math.floor(p.age / 4); o += px(p.x - s2 / 2, p.y - s2 / 2, s2, s2, '#9aa3c7', ` opacity="${(1 - p.age / 12).toFixed(2)}"`); });
   const lvl = Math.round((w - 10) / 32 * 10);
-  for (let k = 0; k < 10; k++) o += px(90, 54 - k * 4, 5, 3, k < lvl ? (k < 5 ? '#4ee08a' : k < 8 ? '#ffd23f' : '#ff4d8d') : '#1b2a4d');
+  for (let k = 0; k < 10; k++) o += px(90, 54 - k * 4, 5, 3, k < lvl ? (k < 5 ? '#4ee08a' : k < 8 ? '#ffd23f' : '#ff4d8d') : '#361b4d');
   o += `<text x="92.5" y="61" text-anchor="middle" style="font:4px 'Press Start 2P',monospace;fill:#8fa3cc">RPM</text>`;
   return o;
 };
@@ -1129,7 +1187,7 @@ const arm = () => {
   if (T < 2.55) o += pkg(Math.round(Math.min(16, -8 + BELTV * (T + ARMT - 3.6))), 37, cols[cyc % 4]);
   if (T >= 3.6) { const x = -8 + BELTV * (T - 3.6); if (x > -8) o += pkg(Math.round(Math.min(16, x)), 37, cols[(cyc + 1) % 4]); }
   // bin
-  o += px(64, 38, 22, 2, '#14122b') + px(65, 40, 20, 16, '#1b2a4d') + px(64, 40, 2, 16, '#ffd23f') + px(84, 40, 2, 16, '#ffd23f') + px(64, 54, 22, 2, '#ffd23f');
+  o += px(64, 38, 22, 2, '#14122b') + px(65, 40, 20, 16, '#361b4d') + px(64, 40, 2, 16, '#ffd23f') + px(84, 40, 2, 16, '#ffd23f') + px(64, 54, 22, 2, '#ffd23f');
   // gravity drop with one small bounce
   if (T >= 4.3 && T < 5.4) {
     const tt = T - 4.3, y0 = 32, floor = 48, g = 160;
@@ -1589,7 +1647,9 @@ let cur = TOPICS[0][0];
 const grid = document.getElementById('topic-grid');
 const side = document.getElementById('side');
 const sheet = document.getElementById('sheet');
-grid.innerHTML = TOPICS.map(t => `<button class="topic px" data-t="${t[0]}"><span class="tn">${esc(t[1])}</span></button>`).join('');
+const TSUB = {interview: 'Start here. How the technical runs and how to sound sharp.', statics: 'FBDs, supports, trusses', mom: 'Stress, beams, torsion', materials: 'Stress-strain, metals, fatigue', design: 'Bolts, gears, shafts', dynamics: 'Motion, energy, momentum', vib: 'Springs, damping, resonance', thermo: 'Laws, cycles, efficiency', fluids: 'Pressure, flow, Bernoulli', heat: 'Conduction, convection, fins', mfg: 'Molding, machining, sheet metal', gdt: 'Datums, tolerances, MMC', cad: 'Modeling, meshing, test rigs'};
+const TSHORT = {mom: 'Mechanics'};
+grid.innerHTML = TOPICS.map((t, i) => `<button class="topic px${i === 0 ? ' tfeat' : ''}" data-t="${t[0]}" aria-label="${esc(t[1])}"><span class="tn">${esc(TSHORT[t[0]] || t[1])}</span><span class="ts">${esc(TSUB[t[0]] || '')}</span></button>`).join('');
 
 const renderHub = () => {
   side.innerHTML = TOPICS.map(t => `<button role="tab" id="tab-${t[0]}" aria-selected="${t[0] === cur}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
@@ -1601,10 +1661,9 @@ const renderHub = () => {
 
 grid.addEventListener('click', e => {
   const b = e.target.closest('[data-t]');
-  if (!b) return;
-  cur = b.dataset.t;
-  renderHub();
-  location.hash = 'cheat-sheets';
+  if (!b || b.classList.contains('press')) return;
+  SND.play('blip'); b.classList.add('press');
+  setTimeout(() => { b.classList.remove('press'); cur = b.dataset.t; renderHub(); location.hash = 'cheat-sheets'; }, 190);
 });
 sheet.addEventListener('click', e => {
   const j = e.target.closest('[data-j]');
@@ -2287,6 +2346,7 @@ const SND = (() => {
   };
   const fx = {
     blip: () => tone(1320, 0, .05, 'square', .035),
+    squawk: () => { tone(1500, 0, .09, 'sawtooth', .05, 720); tone(1300, .1, .15, 'sawtooth', .055, 520); tone(1800, .1, .06, 'square', .02, 1100); noise(.02, .08, .03); },
     coin: () => { tone(988, 0, .08); tone(1319, .08, .32); },
     go: () => { tone(784, 0, .09); tone(1568, .09, .22); },
     right: s => { const k = Math.pow(2, Math.min(s, 9) / 12); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f * k, i * .055, i === 3 ? .24 : .08, 'square', .055)); },
@@ -2511,8 +2571,8 @@ const hearts = () => [0, 1, 2].map(i => {
 const heartRow = n => [0, 1, 2].map(i => `<svg data-icon="${i < n ? 'heart' : 'heartE'}" aria-hidden="true"></svg>`).join('');
 const menuHTML = () => `<div class="mhead"><h2 class="chroma">Select mode</h2>${sndBtn()}</div>
 <div class="menu">
-  <button class="cart mc mbtn" data-act="mode" data-v="normal"><span class="win"><span class="tag">Mode 1</span><span class="hi">Hi-score ${pad(hi)}</span><span class="hrow">${heartRow(3)}</span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
-  <button class="cart di mbtn" data-act="mode" data-v="inf"><span class="win"><span class="tag">Mode 2</span><span class="hi">Best streak ${pad2(hiS)}</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
+  <button class="cart mc mbtn" data-act="mode" data-v="normal"><span class="win"><span class="hi">Hi-score ${pad(hi)}</span><span class="hrow">${heartRow(3)}</span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
+  <button class="cart di mbtn" data-act="mode" data-v="inf"><span class="win"><span class="hi">Best streak ${pad2(hiS)}</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
 </div>
 <div class="legend"><span class="badge e">Easy +30</span><span class="badge n">Medium +50</span><span class="badge h">Hard +70</span><span class="bank">${BANK.length} questions</span></div>`;
 const playHTML = () => {
@@ -2946,13 +3006,13 @@ var LG = (() => {
       return b;
     }).join(''), 'Support types and reactions'),
     twoforce: () => svg(400, 160, `<circle cx="80" cy="80" r="9" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="320" cy="80" r="9" fill="#fff" stroke="${K}" stroke-width="3"/>` + box(89, 72, 222, 16) + ar(70, 80, 18, 80, RED) + ar(330, 80, 382, 80, RED) + t(200, 120, 'Pins only at the ends: force runs along the member', {a: 'middle', s: 13, w: 500}) + t(200, 140, '→ pure tension or compression', {a: 'middle', s: 13, w: 500}), 'Two-force member'),
-    ramp: () => svg(400, 220, `<polygon points="40,190 360,190 360,60" fill="#e4e8f6" stroke="${K}" stroke-width="3"/>` + `<g transform="rotate(-22.1 210 133)">${box(180, 103, 60, 40)}</g>` + ar(210, 125, 210, 196, RED) + t(218, 196, 'mg') + ar(212, 122, 186, 58, GRN) + t(166, 66, 'N', {a: 'end'}) + ar(224, 117, 280, 94, ORG) + t(282, 88, 'f') + path('M90 190a50 50 0 0 0 -3 -18', K, 2) + t(100, 182, 'θ', {s: 15}) + t(40, 34, 'Slides when tan θ > μ_s'.replace('μ_s', 'μ<tspan baseline-shift="sub" font-size="10">s</tspan>'), {s: 14}), 'Block on a ramp'),
+    ramp: () => svg(400, 220, `<polygon points="40,190 360,190 360,60" fill="#e4e8f6" stroke="${K}" stroke-width="3"/>` + `<g transform="rotate(-22.1 210 133)">${box(180, 103, 60, 40)}</g>` + ar(210, 125, 210, 196, RED) + t(218, 176, 'mg') + ar(212, 122, 186, 58, GRN) + t(166, 66, 'N', {a: 'end'}) + ar(224, 117, 280, 94, ORG) + t(282, 88, 'f') + path('M90 190a50 50 0 0 0 -3 -18', K, 2) + t(100, 182, 'θ', {s: 15}) + t(40, 34, 'Slides when tan θ > μ_s'.replace('μ_s', 'μ<tspan baseline-shift="sub" font-size="10">s</tspan>'), {s: 14}), 'Block on a ramp'),
     moment: () => svg(400, 190, `<circle cx="80" cy="120" r="10" fill="${YEL}" stroke="${K}" stroke-width="3"/>` + box(80, 112, 240, 16) + ar(300, 40, 300, 110, RED) + t(310, 60, 'F') + ln(80, 150, 300, 150, K, 1.5) + ln(80, 144, 80, 156, K, 1.5) + ln(300, 144, 300, 156, K, 1.5) + t(190, 170, 'd (perpendicular)', {a: 'middle', s: 13}) + t(40, 40, 'M = F × d', {s: 18, w: 700}) + path('M110 80a40 40 0 0 1 20 8', BLU, 3) + `<polygon points="134,92 122,90 130,80" fill="${BLU}"/>`, 'Moment of a force'),
     books: () => {
       const L = 120, offs = [1 / 8, 1 / 6, 1 / 4, 1 / 2];
       let b = ground(20, 160, 180), edge = 200;
       offs.forEach((o, i) => { edge += o * L; b += box(edge - L, 136 - i * 24, L, 24, ['#ff6b5b', '#4d7cff', '#ffd23f', '#6fdc8c'][i]); });
-      b += ln(200, 30, 200, 160, K, 1.5, '4 4') + t(196, 176, 'table edge', {s: 12, w: 500, a: 'end'}) + t(20, 30, 'Overhangs ½, ¼, ⅙, ⅛ … (top down)', {s: 13});
+      b += ln(200, 30, 200, 160, K, 1.5, '4 4') + t(196, 190, 'table edge', {s: 12, w: 500, a: 'end'}) + t(20, 30, 'Overhangs ½, ¼, ⅙, ⅛ … (top down)', {s: 13});
       return svg(400, 200, b, 'Stacked books overhang');
     },
     /* ---- mechanics of materials ---- */
@@ -2963,10 +3023,10 @@ var LG = (() => {
       for (let x = x0 + 8; x <= x1 - 4; x += 20) b += ar(x, 14, x, 40, RED, 2.5);
       b += ln(x0, 14, x1, 14, RED, 2.5) + t(350, 22, 'w', {s: 14}) + box(x0, 42, x1 - x0, 12) + `<polygon points="${x0},54 ${x0 - 10},70 ${x0 + 10},70" fill="${GRY}" stroke="${K}" stroke-width="2"/><polygon points="${x1},54 ${x1 - 10},70 ${x1 + 10},70" fill="${GRY}" stroke="${K}" stroke-width="2"/>`;
       // shear
-      b += ln(x0, 110, x1, 110, K, 1.5) + path(`M${x0} 110L${x0} 84L${x1} 136L${x1} 110`, BLU, 3, BLU + '22') + t(20, 114, 'V', {s: 14, w: 700}) + t(x0 + 4, 80, '+wL/2', {s: 12}) + t(x1 - 4, 150, '−wL/2', {s: 12, a: 'end'});
+      b += ln(x0, 110, x1, 110, K, 1.5) + path(`M${x0} 110L${x0} 84L${x1} 136L${x1} 110`, BLU, 3, BLU + '22') + t(20, 114, 'V', {s: 14, w: 700}) + t(x0 + 16, 80, '+wL/2', {s: 12}) + t(x1 - 4, 150, '−wL/2', {s: 12, a: 'end'});
       // moment
       let d = `M${x0} 170`; for (let i = 0; i <= 40; i++) { const xi = i / 40; d += `L${(x0 + (x1 - x0) * xi).toFixed(1)} ${(170 - 40 * 4 * xi * (1 - xi)).toFixed(1)}`; }
-      b += ln(x0, 170, x1, 170, K, 1.5) + path(d, PINK, 3, PINK + '22') + t(20, 174, 'M', {s: 14, w: 700}) + t(200, 124 - 0, '', {}) + t(200, 124, '', {}) + t(206, 126, 'V = 0 here', {s: 11, c: '#555'}) + t(200, 122, '', {}) + t(200, 196, 'M_max = wL²/8 at midspan'.replace('M_max', 'M<tspan baseline-shift="sub" font-size="10">max</tspan>'), {a: 'middle', s: 13, w: 700}) + ln(200, 106, 200, 130, K, 1, '3 3');
+      b += ln(x0, 170, x1, 170, K, 1.5) + path(d, PINK, 3, PINK + '22') + t(20, 174, 'M', {s: 14, w: 700}) + t(200, 124 - 0, '', {}) + t(200, 124, '', {}) + t(206, 100, 'V = 0 here', {s: 11, c: '#555'}) + t(200, 122, '', {}) + t(200, 196, 'M_max = wL²/8 at midspan'.replace('M_max', 'M<tspan baseline-shift="sub" font-size="10">max</tspan>'), {a: 'middle', s: 13, w: 700}) + ln(200, 106, 200, 130, K, 1, '3 3');
       return svg(400, 210, b, 'Shear and moment diagrams, simply supported beam with uniform load');
     },
     sfdCant: () => {
@@ -2980,7 +3040,7 @@ var LG = (() => {
       b += ln(250, 40, 250, 170, K, 2) + `<polygon points="250,40 330,40 250,105" fill="${GRN}" fill-opacity=".35" stroke="${GRN}" stroke-width="2"/><polygon points="250,170 170,170 250,105" fill="${RED}" fill-opacity=".3" stroke="${RED}" stroke-width="2"/>`;
       for (let y = 48; y < 103; y += 12) b += ar(250, y, 250 + 80 * (105 - y) / 65, y, GRN, 2);
       for (let y = 116; y < 170; y += 12) b += ar(250, y, 250 - 80 * (y - 105) / 65, y, RED, 2);
-      b += t(336, 44, 'tension', {s: 13, c: GRN}) + t(164, 166, 'compression', {s: 13, c: RED, a: 'end'}) + t(200, 204, 'σ = My/I: zero at the axis, max at the surfaces', {s: 13, a: 'middle', w: 700});
+      b += t(336, 44, 'tension', {s: 13, c: GRN}) + t(166, 188, 'compression', {s: 13, c: RED, a: 'end'}) + t(200, 204, 'σ = My/I: zero at the axis, max at the surfaces', {s: 13, a: 'middle', w: 700});
       return svg(400, 215, b, 'Bending stress distribution');
     },
     ibeam: () => {
@@ -3019,7 +3079,7 @@ var LG = (() => {
     hoop: () => {
       let b = `<ellipse cx="90" cy="110" rx="26" ry="60" fill="${LT}" stroke="${K}" stroke-width="3"/>` + `<rect x="90" y="50" width="200" height="120" fill="${LT}" stroke="none"/>` + ln(90, 50, 290, 50, K, 3) + ln(90, 170, 290, 170, K, 3) + `<ellipse cx="290" cy="110" rx="26" ry="60" fill="#dfe4f4" stroke="${K}" stroke-width="3"/>`;
       b += ar(190, 110, 190, 52, RED, 3) + ar(190, 110, 190, 168, RED, 3) + t(182, 84, 'hoop σ = pr/t', {s: 14, w: 700, c: RED, a: 'end'});
-      b += ar(316, 110, 380, 110, BLU, 3) + t(386, 140, 'axial σ = pr/2t', {s: 14, w: 700, c: BLU, a: 'end'});
+      b += ar(316, 110, 380, 110, BLU, 3) + t(386, 196, 'axial σ = pr/2t', {s: 14, w: 700, c: BLU, a: 'end'});
       b += path('M230 58 L230 162', '#7a2', 3, 'none', '6 5') + t(236, 150, 'crack', {s: 12, w: 600, c: '#5a8a1a'});
       return svg(400, 215, b, 'Thin-walled pressure vessel stresses');
     },
@@ -3029,38 +3089,38 @@ var LG = (() => {
       b += `<circle cx="200" cy="84" r="6" fill="${RED}" stroke="${K}" stroke-width="2"/><circle cx="200" cy="136" r="6" fill="${RED}" stroke="${K}" stroke-width="2"/>` + t(212, 30, 'σ_max ≈ 3σ at the hole edge, 90° to the load'.replace('σ_max', 'σ<tspan baseline-shift="sub" font-size="10">max</tspan>'), {s: 13, a: 'middle', w: 700}) + t(200, 202, 'stress lines crowd around the hole', {s: 12, a: 'middle', w: 500});
       return svg(400, 215, b, 'Stress concentration at a hole');
     },
-    spring: () => svg(400, 150, `<rect x="20" y="40" width="12" height="70" fill="url(#ht)" stroke="${K}" stroke-width="2"/>` + spring(32, 75, 230, 7) + box(230, 50, 60, 50, YEL) + t(260, 81, 'm', {a: 'middle', s: 16, w: 700}) + ar(290, 75, 360, 75, RED, 3) + t(332, 66, 'F') + t(120, 130, 'F = kx     U = ½kx²', {a: 'middle', s: 15, w: 700}) + t(120, 30, 'k = Gd⁴/8D³N', {a: 'middle', s: 13}), 'Spring'),
+    spring: () => svg(400, 150, `<rect x="20" y="40" width="12" height="70" fill="url(#ht)" stroke="${K}" stroke-width="2"/>` + spring(32, 75, 230, 7) + box(230, 50, 60, 50, YEL) + t(260, 81, 'm', {a: 'middle', s: 16, w: 700}) + ar(290, 75, 360, 75, RED, 3) + t(332, 66, 'F') + t(120, 130, 'F = kx  ·  U = ½kx²', {a: 'middle', s: 15, w: 700}) + t(120, 30, 'k = Gd⁴/8D³N', {a: 'middle', s: 13}), 'Spring'),
     /* ---- dynamics ---- */
     rolling: () => svg(400, 200, `<circle cx="110" cy="100" r="56" fill="${LT}" stroke="${K}" stroke-width="3"/><circle cx="290" cy="100" r="56" fill="${BGA}" stroke="${K}" stroke-width="10"/>` + t(110, 182, 'Solid  I = ½mr²', {a: 'middle', s: 14, w: 700}) + t(290, 182, 'Hoop  I = mr²', {a: 'middle', s: 14, w: 700}) + t(200, 24, 'Race downhill: the solid one wins', {a: 'middle', s: 14, w: 700, c: GRN}), 'Solid vs hollow wheel'),
-    energy: () => svg(400, 190, path('M30 50 C150 50 220 160 380 160', K, 3) + `<circle cx="44" cy="40" r="10" fill="${YEL}" stroke="${K}" stroke-width="2.5"/><circle cx="330" cy="150" r="10" fill="${YEL}" stroke="${K}" stroke-width="2.5"/>` + t(30, 80, 'PE = mgh', {s: 13, w: 700}) + t(380, 190, 'KE = ½mv² + ½Iω²', {s: 13, w: 700, a: 'end'}) + t(200, 30, 'Energy in = energy out (minus losses)', {s: 13, a: 'middle', w: 500}), 'Energy conservation'),
+    energy: () => svg(400, 200, path('M30 50 C150 50 220 160 380 160', K, 3) + `<circle cx="44" cy="40" r="10" fill="${YEL}" stroke="${K}" stroke-width="2.5"/><circle cx="330" cy="150" r="10" fill="${YEL}" stroke="${K}" stroke-width="2.5"/>` + t(30, 80, 'PE = mgh', {s: 13, w: 700}) + t(380, 188, 'KE = ½mv² + ½Iω²', {s: 13, w: 700, a: 'end'}) + t(200, 30, 'Energy in = energy out (minus losses)', {s: 13, a: 'middle', w: 500}), 'Energy conservation'),
     /* ---- materials ---- */
     ssLabeled: () => {
       const P = [[0, 0], [.08, .55], [.1, .6], [.2, .7], [.4, .86], [.6, .92], [.72, .88], [.82, .78], [.86, .7]];
       const b = plot({xr: [0, 1], yr: [0, 1.12], xl: 'strain ε', yl: 'stress σ', s: [{p: P, c: BLU, w: 4}],
-        m: [[.08, .55, 'proportional limit', BLU, 14, 10], [.1, .6, 'yield', GRN, -14, -8, 'end'], [.6, .92, 'UTS: necking starts', RED, -12, 0, 'middle'], [.86, .7, 'fracture', K, 22, -4, 'middle']],
+        m: [[.08, .55, 'proportional limit', BLU, 14, 10], [.1, .6, 'yield', GRN, -18, -6, 'middle'], [.6, .92, 'UTS: necking starts', RED, -12, 0, 'middle'], [.86, .7, 'fracture', K, 22, -4, 'middle']],
         fills: [{pts: P.concat([[.86, 0]]), c: YEL, o: .3}]});
       return svg(400, 215, b + t(200, 176, 'area under curve = toughness', {s: 12, c: '#7a6300', a: 'middle'}) + t(84, 160, 'slope = E', {s: 12, c: BLU}), 'Labeled stress-strain curve');
     },
-    unload: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'ε', yl: 'σ', s: [{p: [[0, 0], [.12, .6], [.18, .66], [.35, .78], [.5, .82], [.7, .8]], c: BLU, w: 4}, {p: [[.35, .78], [.21, .0]], c: RED, w: 3, dash: '7 5'}], m: [[.35, .78, 'unload from here', RED, 8, -8], [.21, 0, 'permanent set', K, 4, 20, 'middle']]}) + t(150, 120, 'parallel to E', {s: 12, c: RED}), 'Unloading from the plastic region'),
-    offset: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'ε', yl: 'σ', s: [{p: [[0, 0], [.1, .5], [.16, .6], [.25, .68], [.45, .75], [.7, .74]], c: BLU, w: 4}, {p: [[.06, 0], [.2, .7]], c: K, w: 2, dash: '5 4'}], m: [[.172, .625, 'yield (0.2% offset)', RED, 10, 14], [.06, 0, '0.002', K, 0, 18, 'middle']]}), '0.2% offset yield'),
+    unload: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'ε', yl: 'σ', s: [{p: [[0, 0], [.12, .6], [.18, .66], [.35, .78], [.5, .82], [.7, .8]], c: BLU, w: 4}, {p: [[.35, .78], [.21, .0]], c: RED, w: 3, dash: '7 5'}], m: [[.35, .78, 'unload from here', RED, -12, 10], [.21, 0, 'permanent set', K, 18, 0, 'middle']]}) + t(150, 120, 'parallel to E', {s: 12, c: RED}), 'Unloading from the plastic region'),
+    offset: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'ε', yl: 'σ', s: [{p: [[0, 0], [.1, .5], [.16, .6], [.25, .68], [.45, .75], [.7, .74]], c: BLU, w: 4}, {p: [[.06, 0], [.2, .7]], c: K, w: 2, dash: '5 4'}], m: [[.172, .625, 'yield (0.2% offset)', RED, 10, 14], [.06, 0, '0.002', K, 18, 4, 'middle']]}), '0.2% offset yield'),
     materials5: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'ε', yl: 'σ', s: [
       {p: [[0, 0], [.04, .9]], c: '#6b4bd6', lab: [.05, .9, 'ceramic']},
       {p: [[0, 0], [.08, .62], [.12, .66], [.3, .78], [.45, .8], [.55, .74]], c: BLU, lab: [.56, .72, 'steel']},
       {p: [[0, 0], [.1, .3], [.2, .38], [.4, .44], [.55, .42], [.62, .38]], c: GRN, lab: [.63, .36, 'aluminum']},
-      {p: [[0, 0], [.1, .12], [.2, .16], [.9, .2]], c: ORG, lab: [.7, .25, 'polypropylene']},
-      {p: [[0, 0], [.3, .04], [.6, .08], [.8, .15], [.95, .32]], c: PINK, lab: [.86, .36, 'rubber', 'end']}
+      {p: [[0, 0], [.1, .12], [.2, .16], [.9, .2]], c: ORG, lab: [.25, .25, 'polypropylene']},
+      {p: [[0, 0], [.3, .04], [.6, .08], [.8, .15], [.95, .32]], c: PINK, lab: [.95, .42, 'rubber', 'end']}
     ]}), 'Stress-strain curves for five materials'),
     heattreat: () => svg(400, 215, plot({xr: [0, 10], yr: [0, 1], xl: 'time', yl: 'temperature', s: [
       {p: [[0, .1], [1, .8], [3, .8], [3.3, .1], [5, .1], [5.5, .45], [7, .45], [8, .1]], c: RED, w: 3},
       {p: [[0, .1], [1, .8], [3, .8], [10, .15]], c: BLU, w: 2.5, dash: '6 4'}
-    ], m: [[3.3, .1, 'quench', RED, 18, -14, 'middle'], [6.2, .45, 'temper', RED, -10, 0, 'middle'], [8.6, .32, 'anneal', BLU, -12, 0, 'middle']]}), 'Heat treatment profiles'),
-    dbtt: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'temperature', yl: 'impact energy', s: [{f: x => .12 + .76 / (1 + Math.exp(-(x - .45) * 18)), c: BLU, lab: [.7, .95, 'BCC steel']}, {f: x => .7, c: GRN, dash: '6 4', lab: [.04, .76, 'FCC (Al, austenitic SS)']}], v: [[.45, .5, 'transition']]}) + t(90, 178, 'brittle', {s: 12, c: RED}) + t(310, 50, 'ductile', {s: 12, c: GRN}), 'Ductile to brittle transition'),
+    ], m: [[3.3, .1, 'quench', RED, -10, 14], [6.2, .45, 'temper', RED, 18, 0, 'middle'], [8.6, .32, 'anneal', BLU, -12, 0, 'middle']]}), 'Heat treatment profiles'),
+    dbtt: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'temperature', yl: 'impact energy', s: [{f: x => .12 + .76 / (1 + Math.exp(-(x - .45) * 18)), c: BLU, lab: [.7, .95, 'BCC steel']}, {f: x => .7, c: GRN, dash: '6 4', lab: [.04, .76, 'FCC (Al, austenitic SS)']}], v: [[.45, .5, 'transition']]}) + t(90, 160, 'brittle', {s: 12, c: RED}) + t(300, 68, 'ductile', {s: 12, c: BLU}), 'Ductile to brittle transition'),
     composite: () => svg(400, 200, box(40, 50, 220, 100, '#2b2b36') + Array.from({length: 9}, (_, i) => ln(46, 60 + i * 10.5, 254, 60 + i * 10.5, '#6b6b80', 2)).join('') + ar(260, 100, 330, 100, GRN, 4) + t(296, 88, 'strong', {s: 13, c: GRN, a: 'middle'}) + ar(150, 150, 150, 196, RED, 3) + t(160, 190, 'weak across', {s: 13, c: RED}) + t(40, 34, 'Fibers carry load along their length', {s: 13, w: 700}), 'Anisotropic composite'),
     thermoplastic: () => svg(400, 180, t(100, 24, 'Thermoplastic', {a: 'middle', w: 700}) + t(300, 24, 'Thermoset', {a: 'middle', w: 700}) + [0, 1, 2, 3, 4].map(i => path(`M30 ${50 + i * 22} q20 -12 40 0 t40 0 t40 0 t40 0`, BLU, 3)).join('') + [0, 1, 2, 3, 4].map(i => path(`M230 ${50 + i * 22} q20 -12 40 0 t40 0 t40 0 t40 0`, PINK, 3)).join('') + [250, 290, 330].map(x => [0, 1, 2, 3].map(i => ln(x + (i % 2) * 10, 50 + i * 22, x + (i % 2) * 10, 72 + i * 22, K, 2.5)).join('')).join('') + t(100, 172, 'chains slide → remelt', {a: 'middle', s: 12, w: 500}) + t(300, 172, 'cross-links → char, no remelt', {a: 'middle', s: 12, w: 500}), 'Thermoplastic vs thermoset chains'),
     /* ---- machine design ---- */
-    goodman: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'mean σ_m', yl: 'alternating σ_a', s: [{p: [[0, .55], [1, 0]], c: RED, lab: [.42, .4, 'Goodman line']}, {p: [[0, .55], [.6, .55]], c: GRY, dash: '4 4'}], m: [[0, .55, 'S_e', RED, 4, 8], [1, 0, 'S_ut', RED, -12, -16, 'middle'], [.3, .2, 'safe', GRN, 4, 10]]}).replace('S_e', 'S<tspan baseline-shift="sub" font-size="9">e</tspan>').replace('S_ut', 'S<tspan baseline-shift="sub" font-size="9">ut</tspan>').replace('σ_m', 'σ<tspan baseline-shift="sub" font-size="9">m</tspan>').replace('σ_a', 'σ<tspan baseline-shift="sub" font-size="9">a</tspan>'), 'Goodman diagram'),
+    goodman: () => svg(400, 226, plot({xr: [0, 1], yr: [0, 1], xl: 'mean σ_m', yl: 'alternating σ_a', s: [{p: [[0, .55], [1, 0]], c: RED, lab: [.42, .4, 'Goodman line']}, {p: [[0, .55], [.6, .55]], c: GRY, dash: '4 4'}], m: [[0, .55, 'S_e', RED, -13, 8], [1, 0, 'S_ut', RED, -12, -16, 'middle'], [.3, .2, 'safe', GRN, 4, 10]]}).replace('S_e', 'S<tspan baseline-shift="sub" font-size="9">e</tspan>').replace('S_ut', 'S<tspan baseline-shift="sub" font-size="9">ut</tspan>').replace('σ_m', 'σ<tspan baseline-shift="sub" font-size="9">m</tspan>').replace('σ_a', 'σ<tspan baseline-shift="sub" font-size="9">a</tspan>'), 'Goodman diagram'),
     miner: () => svg(400, 180, [['Load A', .5, BLU], ['Load B', .5, GRN], ['Load C', .4, ORG]].map((r, i) => box(40 + [0, 120, 240][i] * 1, 60, r[1] * 240, 40, r[2] + '66', 2) + t(40 + [0, 120, 240][i] + 6, 86, r[0] + ' ' + r[1], {s: 12})).join('') + ln(280, 40, 280, 120, RED, 3) + t(284, 36, 'D = 1 → failure', {s: 13, c: RED, w: 700}) + t(40, 150, 'D = 0.5 + 0.5 + 0.4 = 1.4  → predicted to fail', {s: 14, w: 700}), 'Miner rule damage sum'),
-    jointDiagram: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'elongation', yl: 'force', s: [{p: [[0, 0], [.4, .7], [.6, 1.05]], c: BLU, lab: [.1, .4, 'bolt (soft)']}, {p: [[.4, .7], [.6, 0]], c: PINK, lab: [.56, .18, 'clamped parts (stiff)']}, {p: [[.47, .82], [.47, .45]], c: K, w: 2}], m: [[.4, .7, 'preload F_i', K, -4, -10, 'end']], v: []}).replace('F_i', 'F<tspan baseline-shift="sub" font-size="9">i</tspan>') + t(240, 60, 'External load P: bolt only', {s: 12, w: 500}) + t(240, 76, 'sees C·P, the rest unclamps', {s: 12, w: 500}) + t(240, 92, 'the joint', {s: 12, w: 500}), 'Bolted joint diagram'),
+    jointDiagram: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'elongation', yl: 'force', s: [{p: [[0, 0], [.4, .7], [.6, 1.05]], c: BLU, lab: [.24, .2, 'bolt (soft)']}, {p: [[.4, .7], [.6, 0]], c: PINK, lab: [.56, .18, 'clamped parts (stiff)']}, {p: [[.47, .82], [.47, .45]], c: K, w: 2}], m: [[.4, .7, 'preload F_i', K, -4, -10, 'end']], v: []}).replace('F_i', 'F<tspan baseline-shift="sub" font-size="9">i</tspan>') + t(240, 60, 'External load P: bolt only', {s: 12, w: 500}) + t(240, 76, 'sees C·P, the rest unclamps', {s: 12, w: 500}) + t(240, 92, 'the joint', {s: 12, w: 500}), 'Bolted joint diagram'),
     torque: () => svg(400, 150, box(30, 50, 170, 40, ORG + '99', 2) + box(200, 50, 136, 40, YEL + 'aa', 2) + box(336, 50, 34, 40, GRN + 'aa', 2) + t(115, 76, 'under head ~50%', {a: 'middle', s: 13, w: 700}) + t(268, 76, 'threads ~40%', {a: 'middle', s: 13, w: 700}) + t(353, 108, '~10%', {a: 'middle', s: 13, w: 700, c: GRN}) + t(353, 126, 'stretches bolt', {a: 'middle', s: 11, w: 500}) + t(30, 30, 'Where your wrench torque goes', {s: 14, w: 700}), 'Bolt torque split'),
     lame: () => svg(400, 210, `<circle cx="110" cy="105" r="85" fill="${LT}" stroke="${K}" stroke-width="3"/><circle cx="110" cy="105" r="40" fill="${GRY}" stroke="${K}" stroke-width="3"/>` + t(110, 110, 'shaft', {a: 'middle', s: 12}) + t(110, 40, 'hub', {a: 'middle', s: 12}) + plot({x0: 230, y0: 180, w: 140, h: 130, xr: [40, 85], yr: [0, 1], xl: 'r', yl: 'hoop σ', s: [{f: r => .15 + 30 / ((r - 30) * (r - 30) / 10 + 8), r: [40, 85], c: RED}]}) + t(236, 200, 'bore', {s: 11}) + t(364, 200, 'OD', {s: 11, a: 'end'}), 'Press fit hoop stress'),
     gear: () => {
@@ -3079,9 +3139,9 @@ var LG = (() => {
     venturi: () => svg(400, 200, path('M20 50 L140 50 Q200 80 260 50 L380 50', K, 3) + path('M20 150 L140 150 Q200 120 260 150 L380 150', K, 3) + ar(40, 100, 110, 100, BLU, 3) + ar(170, 100, 250, 100, BLU, 6) + t(70, 90, 'slow, high P', {s: 12, a: 'middle'}) + t(200, 90, 'fast, low P', {s: 12, a: 'middle'}) + t(200, 186, 'P + ½ρv² + ρgh = constant', {a: 'middle', s: 15, w: 700}), 'Venturi and Bernoulli'),
     tank: () => svg(400, 220, path('M60 20 V190 H220 V20', K, 3) + `<rect x="63" y="60" width="154" height="128" fill="${BLU}" fill-opacity=".25"/>` + ln(60, 60, 220, 60, BLU, 2) + path('M220 170 Q300 170 340 210', BLU, 4) + ln(240, 60, 240, 170, K, 1.5) + t(248, 118, 'h', {s: 15, w: 700}) + t(260, 40, 'v = √(2gh)', {s: 16, w: 700}) + t(260, 62, '(Torricelli)', {s: 12, w: 500}), 'Draining tank'),
     jet: () => svg(400, 190, ar(20, 60, 140, 60, BLU, 6) + box(150, 20, 14, 80) + ar(164, 54, 190, 20, BLU, 2) + ar(164, 66, 190, 100, BLU, 2) + t(90, 120, 'flat plate: F = ṁV', {s: 13, a: 'middle', w: 700}) + ar(220, 60, 330, 60, BLU, 6) + path('M350 30 Q380 60 350 90', K, 6) + ar(344, 38, 300, 30, BLU, 2) + ar(344, 82, 300, 92, BLU, 2) + t(300, 120, 'cup: F ≈ 2ṁV', {s: 13, a: 'middle', w: 700, c: GRN}) + t(200, 170, 'F = ṁ ΔV', {a: 'middle', s: 16, w: 700}), 'Jet force on plate vs cup'),
-    buoy: () => svg(400, 200, `<rect x="40" y="80" width="320" height="110" fill="${BLU}" fill-opacity=".22"/>` + ln(40, 80, 360, 80, BLU, 2) + box(160, 50, 80, 70, WOOD) + ar(200, 150, 200, 122, GRN, 4) + t(208, 146, 'F_b = ρ_fluid g V_disp'.replace('F_b', 'F<tspan baseline-shift="sub" font-size="9">b</tspan>').replace('ρ_fluid', 'ρ<tspan baseline-shift="sub" font-size="9">fluid</tspan>').replace('V_disp', 'V<tspan baseline-shift="sub" font-size="9">disp</tspan>'), {s: 13, w: 700}) + ar(200, 44, 200, 14, RED, 3) + t(208, 22, 'mg', {s: 13, w: 700}) + t(40, 200, 'Floats when it displaces its own weight', {s: 12, w: 500}), 'Buoyancy'),
-    moody: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'Reynolds number (log)', yl: 'friction factor f', s: [{p: [[0, .9], [.3, .35]], c: BLU, lab: [.17, .75, 'laminar']}, {f: x => .18 + .25 * Math.exp(-(x - .3) * 4), r: [.35, 1], c: RED, lab: [.7, .34, 'rough']}, {f: x => .05 + .3 * Math.exp(-(x - .3) * 4), r: [.35, 1], c: GRN, lab: [.75, .1, 'smooth']}], v: [[.32, .4, 'Re ≈ 2300']]}), 'Moody chart sketch'),
-    pump: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'flow Q', yl: 'head H', s: [{f: x => .9 - .7 * x * x, c: BLU, lab: [.04, .95, 'pump curve']}, {f: x => .2 + .7 * x * x, c: RED, lab: [.74, .55, 'system curve']}], m: [[.707, .55, 'operating point', K, -14, -6, 'end']]}), 'Pump and system curves'),
+    buoy: () => svg(400, 216, `<rect x="40" y="80" width="320" height="110" fill="${BLU}" fill-opacity=".22"/>` + ln(40, 80, 360, 80, BLU, 2) + box(160, 50, 80, 70, WOOD) + ar(214, 160, 214, 122, GRN, 4) + t(222, 152, 'F_b = ρ_fluid g V_disp'.replace('F_b', 'F<tspan baseline-shift="sub" font-size="9">b</tspan>').replace('ρ_fluid', 'ρ<tspan baseline-shift="sub" font-size="9">fluid</tspan>').replace('V_disp', 'V<tspan baseline-shift="sub" font-size="9">disp</tspan>'), {s: 13, w: 700}) + ar(184, 86, 184, 150, RED, 3) + t(176, 146, 'mg', {s: 13, w: 700, a: 'end'}) + t(40, 208, 'Floats when it displaces its own weight', {s: 12, w: 500}), 'Buoyancy'),
+    moody: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'Reynolds number (log)', yl: 'friction factor f', s: [{p: [[0, .9], [.3, .35]], c: BLU, lab: [.17, .75, 'laminar']}, {f: x => .18 + .25 * Math.exp(-(x - .3) * 4), r: [.35, 1], c: RED, lab: [.7, .34, 'rough']}, {f: x => .05 + .3 * Math.exp(-(x - .3) * 4), r: [.35, 1], c: GRN, lab: [.62, .02, 'smooth']}], v: [[.32, .4, 'Re ≈ 2300']]}), 'Moody chart sketch'),
+    pump: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'flow Q', yl: 'head H', s: [{f: x => .9 - .7 * x * x, c: BLU, lab: [.04, .95, 'pump curve']}, {f: x => .2 + .7 * x * x, c: RED, lab: [.05, .12, 'system curve']}], m: [[.707, .55, '', K]]}) + t(225, 34, 'operating point', {s: 12, a: 'middle'}) + ln(240, 40, 275, 96, K, 1, '3 3'), 'Pump and system curves'),
     drag: () => svg(400, 180, `<ellipse cx="110" cy="90" rx="70" ry="22" fill="${LT}" stroke="${K}" stroke-width="3" transform="rotate(-6 110 90)"/>` + path('M40 110 Q110 30 190 84 Z', LT, 3, LT) + ar(110, 70, 110, 16, GRN, 4) + t(120, 30, 'lift', {s: 13, c: GRN}) + ar(190, 90, 260, 90, RED, 4) + t(226, 80, 'drag', {s: 13, c: RED}) + t(200, 150, 'F = ½ ρ v² C A', {a: 'middle', s: 16, w: 700}) + t(200, 170, 'double the speed → 4× the drag', {a: 'middle', s: 12, w: 500}), 'Lift and drag'),
     /* ---- heat ---- */
     rnet: () => svg(400, 170, [['1/h₁A', 'conv'], ['L/kA', 'cond'], ['1/h₂A', 'conv']].map((r, i) => {
@@ -3091,23 +3151,23 @@ var LG = (() => {
     exchanger: () => svg(400, 215, plot({x0: 30, w: 160, xr: [0, 1], yr: [0, 1], xl: 'x', yl: 'T', s: [{f: x => .9 - .45 * (1 - Math.exp(-3 * x)), c: RED}, {f: x => .1 + .3 * (1 - Math.exp(-3 * x)), c: BLU}]}) + plot({x0: 220, w: 160, xr: [0, 1], yr: [0, 1], xl: 'x', yl: 'T', s: [{f: x => .9 - .5 * x, c: RED}, {f: x => .55 - .45 * x, c: BLU}]}) + t(110, 212, 'parallel', {a: 'middle', s: 13, w: 700}) + t(300, 212, 'counterflow', {a: 'middle', s: 13, w: 700, c: GRN}), 'Parallel vs counterflow temperatures'),
     fin: () => svg(400, 170, box(30, 20, 40, 140, ORG + '88') + [0, 1, 2, 3, 4].map(i => box(70, 30 + i * 28, 120, 10, LT, 2)).join('') + [0, 1, 2].map(i => path(`M210 ${50 + i * 36} q14 -10 28 0 t28 0`, BLU, 2)).join('') + t(290, 60, 'more area', {s: 13, w: 700}) + t(290, 80, 'for air (low h)', {s: 13}) + t(290, 120, 'q = hA ΔT', {s: 15, w: 700}), 'Heat sink fins'),
     /* ---- vibrations ---- */
-    smd: () => svg(400, 180, `<rect x="20" y="30" width="12" height="120" fill="url(#ht)" stroke="${K}" stroke-width="2"/>` + spring(32, 60, 220, 6) + ln(32, 120, 110, 120, K, 2.5) + box(110, 106, 40, 28, '#fff', 2.5) + ln(130, 112, 130, 128, K, 2.5) + ln(150, 120, 220, 120, K, 2.5) + box(220, 40, 80, 100, YEL) + t(260, 96, 'm', {a: 'middle', s: 18, w: 700}) + t(126, 48, 'k', {s: 15, w: 700}) + t(126, 156, 'c', {s: 15, w: 700}) + ar(300, 70, 370, 70, RED, 3) + t(330, 60, 'F(t)', {s: 13}) + t(330, 140, 'ωₙ = √(k/m)', {a: 'middle', s: 14, w: 700}) + t(330, 162, 'ζ = c / 2√(km)', {a: 'middle', s: 14, w: 700}), 'Spring mass damper'),
+    smd: () => svg(400, 196, `<rect x="20" y="30" width="12" height="120" fill="url(#ht)" stroke="${K}" stroke-width="2"/>` + spring(32, 60, 220, 6) + ln(32, 120, 110, 120, K, 2.5) + box(110, 106, 40, 28, '#fff', 2.5) + ln(130, 112, 130, 128, K, 2.5) + ln(150, 120, 220, 120, K, 2.5) + box(220, 40, 80, 100, YEL) + t(260, 96, 'm', {a: 'middle', s: 18, w: 700}) + t(126, 48, 'k', {s: 15, w: 700}) + t(126, 156, 'c', {s: 15, w: 700}) + ar(300, 70, 370, 70, RED, 3) + t(330, 60, 'F(t)', {s: 13}) + t(260, 164, 'ωₙ = √(k/m)', {a: 'middle', s: 14, w: 700}) + t(260, 184, 'ζ = c / 2√(km)', {a: 'middle', s: 14, w: 700}), 'Spring mass damper'),
     damping: () => svg(400, 215, plot({xr: [0, 10], yr: [-1, 1], xl: 'time', yl: 'x', s: [{f: x => Math.exp(-.25 * x) * Math.cos(2.4 * x), c: BLU, lab: [4.6, -.62, 'underdamped ζ<1']}, {f: x => (1 + 1.2 * x) * Math.exp(-1.2 * x), c: GRN, lab: [2.2, .9, 'critical ζ=1']}, {f: x => .5 * Math.exp(-.2 * x) + .5 * Math.exp(-3 * x), c: RED, lab: [6.2, .34, 'overdamped ζ>1']}]}), 'Damping responses'),
-    resonance: () => svg(400, 215, plot({xr: [0, 3], yr: [0, 5], xl: 'ω / ωₙ', yl: 'amplitude', s: [.1, .2, .5].map((z, i) => ({f: r => 1 / Math.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2), c: [RED, ORG, BLU][i], lab: [1.08, [4.7, 2.6, 1.15][i], 'ζ = ' + z]})), v: [[1, 5, '1']]}), 'Resonance curves'),
+    resonance: () => svg(400, 215, plot({xr: [0, 3], yr: [0, 5], xl: 'ω / ωₙ', yl: 'amplitude', s: [.1, .2, .5].map((z, i) => ({f: r => 1 / Math.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2), c: [RED, ORG, BLU][i], lab: [[1.08, 1.35, 1.6][i], [4.7, 2.2, 1.0][i], 'ζ = ' + z]})), v: [[1, 5, '1']]}), 'Resonance curves'),
     modes: () => svg(400, 200, [0, 1, 2].map(i => {
       const y = 40 + i * 60; let d = `M40 ${y}`;
       for (let k = 0; k <= 60; k++) { const x = k / 60; d += `L${30 + 290 * x} ${(y - 18 * Math.sin((i + 1) * Math.PI * x)).toFixed(1)}`; }
       return ln(30, y, 320, y, GRY, 1, '3 3') + path(d, [BLU, GRN, PINK][i], 3) + t(334, y + 4, 'mode ' + (i + 1), {s: 13, w: 700}) + `<circle cx="30" cy="${y}" r="4" fill="${K}"/><circle cx="320" cy="${y}" r="4" fill="${K}"/>`;
     }).join(''), 'Beam mode shapes'),
     /* ---- manufacturing ---- */
-    molding: () => svg(400, 220, path('M40 190 L60 60 L340 60 L360 190', K, 3, LT) + `<rect x="190" y="60" width="16" height="96" fill="${LT}" stroke="${K}" stroke-width="2.5"/>` + `<rect x="110" y="60" width="34" height="60" fill="${LT}" stroke="${K}" stroke-width="2.5"/><rect x="120" y="60" width="14" height="50" fill="${BGA}" stroke="${K}" stroke-width="2"/>` + path('M60 60 L40 190', RED, 3) + t(30, 120, 'draft', {s: 13, c: RED, a: 'end'}) + t(198, 176, 'rib 50–60% wall', {s: 12, a: 'middle'}) + t(127, 140, 'cored boss', {s: 12, a: 'middle'}) + ar(200, 40, 200, 10, K, 2) + t(210, 24, 'pull direction', {s: 12}) + t(300, 80, 'uniform wall', {s: 12}), 'Injection molded part features'),
+    molding: () => svg(400, 220, path('M40 190 L60 60 L340 60 L360 190', K, 3, LT) + `<rect x="190" y="60" width="16" height="96" fill="${LT}" stroke="${K}" stroke-width="2.5"/>` + `<rect x="110" y="60" width="34" height="60" fill="${LT}" stroke="${K}" stroke-width="2.5"/><rect x="120" y="60" width="14" height="50" fill="${BGA}" stroke="${K}" stroke-width="2"/>` + path('M60 60 L40 190', RED, 3) + t(62, 172, 'draft', {s: 13, c: RED}) + t(198, 176, 'rib 50–60% wall', {s: 12, a: 'middle'}) + t(127, 140, 'cored boss', {s: 12, a: 'middle'}) + ar(200, 40, 200, 10, K, 2) + t(210, 24, 'pull direction', {s: 12}) + t(232, 84, 'uniform wall', {s: 12}), 'Injection molded part features'),
     bend: () => svg(400, 200, path('M40 60 H200 Q260 60 260 120 V190', K, 16, 'none') + path('M40 60 H200 Q260 60 260 120 V190', LT, 10, 'none') + path('M200 68 Q252 68 252 120', BLU, 2, 'none', '5 4') + t(270, 90, 'neutral axis', {s: 12, c: BLU}) + t(150, 100, 'inside R ≥ ~1t', {s: 13, w: 700}) + t(40, 40, 'outside stretches, inside compresses', {s: 12, w: 500}), 'Sheet metal bend'),
-    processes: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'quantity (log)', yl: 'cost per part', s: [{f: x => .25 + .0 * x, c: BLU, lab: [.66, .3, 'CNC']}, {f: x => .35 - .05 * x, c: ORG, lab: [.02, .42, '3D print']}, {f: x => Math.min(.95, .05 + .9 / (1 + 40 * x * x)), c: GRN, lab: [.75, .1, 'injection molding']}]}), 'Process cost vs quantity'),
+    processes: () => svg(400, 215, plot({xr: [0, 1], yr: [0, 1], xl: 'quantity (log)', yl: 'cost per part', s: [{f: x => .25 + .0 * x, c: BLU, lab: [.66, .165, 'CNC']}, {f: x => .35 - .05 * x, c: ORG, lab: [.02, .42, '3D print']}, {f: x => Math.min(.95, .05 + .9 / (1 + 40 * x * x)), c: GRN, lab: [.2, .7, 'injection molding']}]}), 'Process cost vs quantity'),
     /* ---- GD&T ---- */
     fcf: () => svg(400, 140, box(40, 40, 320, 50, '#fff', 2.5) + ln(100, 40, 100, 90, K, 2.5) + ln(220, 40, 220, 90, K, 2.5) + ln(260, 40, 260, 90, K, 2.5) + ln(300, 40, 300, 90, K, 2.5) + `<circle cx="70" cy="65" r="13" fill="none" stroke="${K}" stroke-width="2.5"/>` + ln(54, 65, 86, 65, K, 2.5) + ln(70, 49, 70, 81, K, 2.5) + t(160, 72, 'Ø0.2 Ⓜ', {a: 'middle', s: 20, w: 700}) + t(240, 72, 'A', {a: 'middle', s: 20, w: 700}) + t(280, 72, 'B', {a: 'middle', s: 20, w: 700}) + t(330, 72, 'C', {a: 'middle', s: 20, w: 700}) + t(70, 118, 'control', {a: 'middle', s: 12}) + t(160, 118, 'zone + modifier', {a: 'middle', s: 12}) + t(280, 118, 'datums (order matters)', {a: 'middle', s: 12}), 'Feature control frame'),
     fits: () => svg(400, 200, ln(20, 120, 380, 120, K, 2, '6 4') + t(380, 140, 'basic size', {s: 11, a: 'end'}) + [['Clearance', 70, 126], ['Transition', 200, 104], ['Interference', 330, 78]].map(r => box(r[1] - 42, 96, 38, 24, BLU + '66', 2) + box(r[1] + 4, r[2], 38, 24, RED + '66', 2) + t(r[1], 180, r[0], {a: 'middle', s: 13, w: 700})).join('') + t(30, 34, '■ hole zone (H: starts at basic)', {s: 12, c: BLU, w: 700}) + t(30, 54, '■ shaft zone', {s: 12, c: RED, w: 700}), 'Fit types'),
-    stack: () => svg(400, 180, box(30, 60, 100, 40, LT) + box(130, 60, 140, 40, '#dfe4f4') + box(270, 60, 80, 40, LT) + [['A 10 ± 0.1', 80], ['B 14 ± 0.1', 200], ['C 8 ± 0.05', 310]].map(r => t(r[1], 86, r[0], {a: 'middle', s: 12, w: 700})).join('') + ln(30, 130, 350, 130, K, 1.5) + t(190, 150, 'Worst case: ±0.25    RSS: ±√(0.1²+0.1²+0.05²) ≈ ±0.15', {a: 'middle', s: 12, w: 700}), 'Tolerance stack'),
-    mmc: () => svg(400, 200, plot({xr: [10, 10.6], yr: [0, .8], xl: 'actual hole Ø', yl: 'allowed position Ø', s: [{p: [[10, .2], [10.6, .8]], c: GRN}], m: [[10, .2, 'at MMC: Ø0.2', K, -10, 12], [10.3, .5, '+0.3 bonus → Ø0.5', K, 18, 10]]}), 'MMC bonus tolerance'),
+    stack: () => svg(400, 184, box(30, 60, 100, 40, LT) + box(130, 60, 140, 40, '#dfe4f4') + box(270, 60, 80, 40, LT) + [['A 10 ± 0.1', 80], ['B 14 ± 0.1', 200], ['C 8 ± 0.05', 310]].map(r => t(r[1], 86, r[0], {a: 'middle', s: 12, w: 700})).join('') + ln(30, 130, 350, 130, K, 1.5) + t(190, 152, 'Worst case: ±0.25', {a: 'middle', s: 12, w: 700}) + t(190, 170, 'RSS: ±√(0.1²+0.1²+0.05²) ≈ ±0.15', {a: 'middle', s: 12, w: 700}), 'Tolerance stack'),
+    mmc: () => svg(400, 216, plot({xr: [10, 10.6], yr: [0, .8], xl: 'actual hole Ø', yl: 'allowed position Ø', s: [{p: [[10, .2], [10.6, .8]], c: GRN}], m: [[10, .2, 'at MMC: Ø0.2', K, 20, 10], [10.3, .5, '+0.3 bonus → Ø0.5', K, 18, 10]]}), 'MMC bonus tolerance'),
     /* ---- CAD/FEA ---- */
     mesh: () => {
       let b = '';
@@ -3115,7 +3175,7 @@ var LG = (() => {
       for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) b += `<rect x="${220 + i * 12.5}" y="${50 + j * 12.5}" width="12.5" height="12.5" fill="${i < 3 && j < 3 ? '#ff8a7a' : i < 5 && j < 5 ? '#ffd28a' : LT}" stroke="${K}" stroke-width=".6"/>`;
       return svg(400, 190, b + t(105, 172, 'coarse: misses the peak', {a: 'middle', s: 12, w: 500}) + t(295, 172, 'fine: captures the gradient', {a: 'middle', s: 12, w: 500}) + t(200, 30, 'Refine until the answer stops changing', {a: 'middle', s: 13, w: 700}), 'Mesh refinement');
     },
-    singularity: () => svg(400, 215, plot({xr: [0, 5], yr: [0, 1], xl: 'mesh refinement →', yl: 'peak stress', s: [{f: x => .2 + .14 * x, c: RED, lab: [3.6, .86, 'sharp corner: keeps rising']}, {f: x => .55 - .3 * Math.exp(-x * 1.2), c: GRN, lab: [2.6, .48, 'fillet: converges']}]}), 'Singularity vs convergence'),
+    singularity: () => svg(400, 215, plot({xr: [0, 5], yr: [0, 1], xl: 'mesh refinement →', yl: 'peak stress', s: [{f: x => .2 + .14 * x, c: RED, lab: [3.4, .9, 'sharp corner: keeps rising', 'end']}, {f: x => .55 - .3 * Math.exp(-x * 1.2), c: GRN, lab: [3.6, .45, 'fillet: converges']}]}), 'Singularity vs convergence'),
     /* ---- design interview ---- */
     marbles: () => svg(400, 210, path('M20 60 H120 Q160 60 170 20 Q180 -4 190 20 Q200 60 240 60 H380', K, 3) + `<circle cx="40" cy="50" r="10" fill="${BLU}" stroke="${K}" stroke-width="2"/>` + path('M20 160 H120 Q160 160 170 196 Q180 214 190 196 Q200 160 240 160 H380', K, 3) + `<circle cx="40" cy="150" r="10" fill="${PINK}" stroke="${K}" stroke-width="2"/>` + t(390, 50, 'bump', {a: 'end', s: 14, w: 700, c: BLU}) + t(390, 150, 'ditch', {a: 'end', s: 14, w: 700, c: PINK}), 'Marble over a bump vs a ditch'),
   };
@@ -3508,7 +3568,7 @@ const DEMO_AUTH = (() => {
     },
     // TODO backend: password login (email or username)
     async logIn(id, password) {
-      const d = load(); id = id.trim().toLowerCase();
+      const d = load(); id = id.trim().toLowerCase().replace(/^@/, '');
       const e = d.users[id] ? id : Object.keys(d.users).find(k => d.users[k].username.toLowerCase() === id);
       if (!e || d.users[e].pw !== await hash(password)) throw new Error('Wrong login or password');
       setMe({email: e, username: d.users[e].username});
@@ -3620,9 +3680,16 @@ const LIVE_AUTH = (sb) => {
     },
     async resend(email) { const {error} = await sb.auth.resend({type: 'signup', email}); if (error) throw clean(error); return {}; },
     async logIn(id, password) {
-      id = id.trim().toLowerCase();
-      if (!id.includes('@')) throw new Error('Log in with your email');
-      const {error} = await sb.auth.signInWithPassword({email: id, password});
+      id = id.trim().toLowerCase().replace(/^@/, '');
+      let email = id;
+      if (!id.includes('@')) {
+        // username login: look up the account's email (needs supabase_username_login.sql)
+        const {data, error: le} = await sb.rpc('login_email', {uname: id});
+        if (le) throw new Error(/function|schema cache/i.test(le.message) ? 'Username login isn\'t set up yet. Use your email for now.' : le.message);
+        if (!data) throw new Error('Wrong login or password');
+        email = data;
+      }
+      const {error} = await sb.auth.signInWithPassword({email, password});
       if (error) throw clean(error);
       return loadMe();
     },
@@ -3728,7 +3795,7 @@ const aView = (v, err = '') => {
     return;
   }
   const su = aTab === 'signup';
-  abody.innerHTML = `<h2 id="atitle">${su ? 'Sign up' : 'Log in'}</h2><p class="asub">Save your hi-scores and progress.</p><div class="atabs"><button data-a="tab" data-v="signup" aria-pressed="${su}">Sign up</button><button data-a="tab" data-v="login" aria-pressed="${!su}">Log in</button></div><form id="aform" novalidate>${su ? `<label for="aem">Email</label><input id="aem" type="email" autocomplete="email" required><label for="aun">Username</label><input id="aun" autocomplete="username" maxlength="16" required>` : `<label for="aid">${AUTH.live ? 'Email' : 'Email or username'}</label><input id="aid" type="${AUTH.live ? 'email' : 'text'}" autocomplete="${AUTH.live ? 'email' : 'username'}" required>`}<label for="apw">Password</label><input id="apw" type="password" autocomplete="${su ? 'new-password' : 'current-password'}" required><p class="aerr" role="alert">${esc(err)}</p><button class="ago" type="submit">${su ? 'Send code' : 'Log in'}</button></form>`;
+  abody.innerHTML = `<h2 id="atitle">${su ? 'Sign up' : 'Log in'}</h2><p class="asub">Save your hi-scores and progress.</p><div class="atabs"><button data-a="tab" data-v="signup" aria-pressed="${su}">Sign up</button><button data-a="tab" data-v="login" aria-pressed="${!su}">Log in</button></div><form id="aform" novalidate>${su ? `<label for="aem">Email</label><input id="aem" type="email" autocomplete="email" required><label for="aun">Username</label><input id="aun" autocomplete="username" maxlength="16" required>` : `<label for="aid">Email or username</label><input id="aid" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>`}<label for="apw">Password</label><input id="apw" type="password" autocomplete="${su ? 'new-password' : 'current-password'}" required><p class="aerr" role="alert">${esc(err)}</p><button class="ago" type="submit">${su ? 'Send code' : 'Log in'}</button></form>`;
   abody.querySelector('input').focus();
 };
 const openAuth = () => { aTab = 'signup'; aView('form'); amod.hidden = false; SND.play('blip'); };
@@ -4218,6 +4285,48 @@ mpToast.addEventListener('click', e => {
 });
 setInterval(mpPoll, 2000);
 
+// About page testimonials. Edit this list: name, roles (past roles), quote, and optional pic (an image URL) or pfp (a profile picture id).
+const TESTI = [
+  {name: '', roles: [], quote: ''},
+  {name: '', roles: [], quote: ''},
+  {name: '', roles: [], quote: ''}
+];
+(() => {
+  const tr = document.getElementById('ttrack'), dots = document.getElementById('tdots'), car = document.getElementById('tcar'); if (!tr) return;
+  tr.innerHTML = TESTI.map((x, i) => `<article class="tcard" aria-label="Testimony ${i + 1} of ${TESTI.length}"><div class="tpic">${x.pic ? `<img src="${esc(x.pic)}" alt="">` : pfpSVG(x.pfp || 'gear')}</div><div class="tmeta"><p class="tname${x.name ? '' : ' ph'}">${esc(x.name || 'Name goes here')}</p><div class="troles">${(x.roles.length ? x.roles : ['Previous role · Company', 'Previous role · Company']).map(r => `<span>${esc(r)}</span>`).join('')}</div></div><p class="tquote${x.quote ? '' : ' ph'}">${esc(x.quote || 'Testimony goes here.')}</p></article>`).join('');
+  dots.innerHTML = TESTI.map((_, i) => `<button aria-label="Go to testimony ${i + 1}" data-ti="${i}"></button>`).join('');
+  const cards = [...tr.children], off = i => cards[i].offsetLeft - cards[0].offsetLeft;
+  const idx = () => { let best = 0; cards.forEach((c, k) => { if (Math.abs(off(k) - tr.scrollLeft) < Math.abs(off(best) - tr.scrollLeft)) best = k; }); return best; };
+  const go = i => { i = Math.max(0, Math.min(TESTI.length - 1, i)); tr.scrollTo({left: off(i), behavior: 'smooth'}); };
+  const sync = () => { const i = idx(); dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i))); car.querySelector('.prev').disabled = i <= 0; car.querySelector('.next').disabled = i >= TESTI.length - 1; };
+  tr.addEventListener('scroll', () => requestAnimationFrame(sync), {passive: true});
+  car.addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; SND.play('blip'); go(idx() + +b.dataset.tc); });
+  dots.addEventListener('click', e => { const b = e.target.closest('[data-ti]'); if (!b) return; SND.play('blip'); go(+b.dataset.ti); });
+  sync();
+})();
+
+// clouds and birds share one clock, so they don't jump when you switch pages
+const SKY0 = performance.now();
+function syncSky() {
+  const t = performance.now() - SKY0;
+  document.querySelectorAll('.view:not([hidden]) .cloud, .view:not([hidden]) .bird').forEach(el => {
+    el.getAnimations().forEach(a => {
+      const tm = a.effect && a.effect.getTiming(); if (!tm || !(tm.duration > 0) || tm.iterations !== Infinity) return;
+      const d = tm.duration, d0 = tm.delay || 0;
+      a.currentTime = ((t - d0) % d + d) % d;
+    });
+  });
+}
+requestAnimationFrame(syncSky);
+
+// birds squawk when you click them
+document.addEventListener('click', e => {
+  // hit-test by position, so a bird still squawks when it's flying behind a title or the animation
+  const b = [...document.querySelectorAll('.view:not([hidden]) .bird')].find(el => { const r = el.getBoundingClientRect(); return e.clientX >= r.left + 6 && e.clientX <= r.right - 6 && e.clientY >= r.top + 6 && e.clientY <= r.bottom - 6; });
+  if (!b) return;
+  SND.play('squawk'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('hit'), 700);
+});
+
 // live status: online (green), in a run (red), with what they're doing
 const PRES = {net: null, uid: null, map: {}, last: ''};
 const myAct = () => {
@@ -4302,10 +4411,18 @@ const route = () => {
   if (backing) backing = false;
   else if (!top || top.v !== v) trail.push({v, t: v === 'cheat-sheets' ? cur : null});
   VIEWS.forEach(id => { document.getElementById('view-' + id).hidden = id !== v; });
+  syncSky();
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', (a.dataset.v === v || (a.dataset.v === 'home' && (v === 'multiple-choice' || v === 'design-interview'))) ? 'page' : 'false'));  window.scrollTo(0, 0);
 };
 addEventListener('hashchange', route);
-document.addEventListener('click', e => { if (e.target.closest('.tabs a, .foot nav a, .side button, .backb, .ljump .chip, .lchip, .pchip, .atabs button')) SND.play('blip'); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('.tabs a, .foot nav a, .side button, .backb, .ljump .chip, .lchip, .pchip, .atabs button'); if (!el) return;
+  const nav = el.closest('.tabs, .foot nav');
+  if (nav) { el.classList.remove('press'); void el.offsetWidth; el.classList.add('press'); setTimeout(() => el.classList.remove('press'), 220); }
+  // already on that page: no click sound
+  if (el.matches('a[href^="#"]') && el.getAttribute('href').slice(1) === (location.hash.slice(1) || 'home')) return;
+  SND.play('blip');
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('.backb')) return;
   trail.pop();

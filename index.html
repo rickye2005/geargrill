@@ -1639,13 +1639,16 @@ const radial = () => {
   if (S.st === 0 && S.since === 0) S.nf = 0;
   if (!rdCyl) {
     // one cylinder in its own frame (axis pointing up), reused for all nine
-    // steel barrel with a few wide cooling fins (calmer than a fin on every row)
-    rdCyl += px(-5, -22, 10, 13, '#4a5175') + px(-5, -22, 1, 13, '#5b6390') + px(4, -22, 1, 13, '#3d4366');
-    [-11, -14, -17, -20].forEach(y => { rdCyl += px(-7, y, 14, 1, '#8e97bd') + px(-7, y + 1, 14, 1, '#353a5a'); });
+    // slim steel barrel: one-pixel walls round the bore and three cooling fins
+    rdCyl += px(-4, -22, 8, 13, '#4a5175') + px(-4, -22, 1, 13, '#6e7699') + px(3, -22, 1, 13, '#3d4366');
+    [-12, -16, -20].forEach(y => { rdCyl += px(-5, y, 10, 1, '#8e97bd') + px(-5, y + 1, 10, 1, '#353a5a'); });
     rdCyl += px(-3, -22, 6, 13, '#121120');
-    rdCyl += px(-5, -27, 10, 5, K) + px(-4, -26, 8, 3, AC.s2) + px(-4, -26, 8, 1, AC.s0);
-    rdCyl += px(-3, -29, 6, 2, AC.s3) + px(-3, -29, 6, 1, AC.s1) + px(-1, -30, 2, 1, AC.w);
-    rdCyl += px(-6, -25, 1, 3, AC.b) + px(5, -25, 1, 3, AC.o);
+    // rounded cylinder head with one fin groove, intake (blue) and exhaust (orange) ports, and a spark plug on top
+    rdCyl += px(-4, -29, 8, 1, K) + px(-5, -28, 10, 6, K);
+    rdCyl += px(-4, -28, 8, 1, AC.s1) + px(-4, -27, 8, 2, AC.s2) + px(-4, -25, 8, 1, AC.s4) + px(-4, -24, 8, 1, AC.s3);
+    rdCyl += px(-3, -27, 2, 1, AC.s0) + px(-3, -28, 3, 1, AC.s0) + px(3, -27, 1, 2, AC.s3);
+    rdCyl += px(-6, -26, 1, 3, K) + px(-6, -25, 1, 1, AC.b) + px(5, -26, 1, 3, K) + px(5, -25, 1, 1, AC.o);
+    rdCyl += px(-2, -30, 4, 1, AC.s3) + px(-1, -32, 2, 2, '#f2f0ff') + px(-1, -33, 2, 1, AC.s4);
   }
   const dth = m * .28 * 360 * .04, th0 = S.th;
   S.th += dth;
@@ -1673,7 +1676,7 @@ const radial = () => {
       S.puffs.push({x: cx + 5.5 * Math.cos(a) + 25 * ux, y: cy + 5.5 * Math.sin(a) + 25 * uy, vx: ux * 5 + Math.cos(a) * 2, vy: uy * 5 + Math.sin(a) * 2, a: 0});
     }
     const vi = ph > 350 && ph < 560 ? 1 : 0, ve = ph > 170 && ph < 380 ? 1 : 0;
-    body += `<g transform="${tf}">${rdCyl}${aGas(ph, -3, -22, 6, 20 - s, i * 11, q)}${px(-3, -22 + vi, 2, 1, AC.bl)}${px(1, -22 + ve, 2, 1, AC.o)}${S.t - S.fire[i] < Math.max(.12, life * .5) ? px(-1, -31, 2, 2, AC.y) : ''}</g>`;
+    body += `<g transform="${tf}">${rdCyl}${aGas(ph, -3, -22, 6, 20 - s, i * 11, q)}${px(-3, -22 + vi, 2, 1, AC.bl)}${px(1, -22 + ve, 2, 1, AC.o)}${rdSpark(S.t - S.fire[i], Math.max(.16, life * .6))}</g>`;
     let p = '';
     if (blur) p = px(-3, -(l + r + 2), 6, 2 * r + 3, AC.s1, aOp(.4));
     else {
@@ -1700,7 +1703,22 @@ const radial = () => {
     const a = 40 * b.i * R, ag = (S.t - b.t0) / life * .6;
     o += rdBang(aClamp(cx + 17 * Math.sin(a), 15, 85), aClamp(cy - 17 * Math.cos(a) + 2, 8, 61), ag, [AC.y, AC.o, AC.p][b.n % 3], 1 - small * .35);
   });
-  return `<g transform="translate(${sx} ${sy})">${o}</g>`;
+  // drawn a touch smaller so the heads and their sparks stay on screen
+  return `<g transform="translate(${sx + 6} ${sy + 3.84}) scale(.88)">${o}</g>`;
+};
+// the spark: a bright flash in the combustion chamber, a crackle at the plug and a glow round the head
+const rdSpark = (age, life) => {
+  if (age < 0 || age > life) return '';
+  const k = age / life, W = AC.w, Y = AC.y, YL = AC.yl;
+  // a ring popping out from the plug
+  let o = k < .6 ? `<circle cx="0" cy="-35" r="${aF(2.5 + 7 * k)}" fill="none" stroke="${k < .3 ? W : YL}" stroke-width=".7"/>` : '';
+  // the chamber lights up white for the first moment
+  if (k < .55) o += px(-3, -22, 6, 2, W) + px(-2, -20, 4, 1, YL);
+  // four-point star at the plug tip, with crackles while it is fresh
+  o += px(-1, -36, 2, 2, W) + px(-1, -34, 2, 1, YL);
+  if (k < .7) o += px(-1, -38, 2, 2, YL) + px(-3, -36, 2, 2, YL) + px(1, -36, 2, 2, YL) + px(-1, -39, 2, 1, Y) + px(-4, -36, 1, 2, Y) + px(3, -36, 1, 2, Y);
+  if (k < .45) o += px(-3, -38, 1, 1, Y) + px(2, -38, 1, 1, Y) + px(-3, -34, 1, 1, Y) + px(2, -34, 1, 1, Y) + px(0, -41, 1, 1, W) + px(-5, -37, 1, 1, W) + px(4, -35, 1, 1, W);
+  return o;
 };
 // BANG! that pops in big and shrinks as it fades (sz scales it down when the engine is going fast)
 const rdBang = (x, y, age, c, sz) => age < 0 || age > .6 ? '' :

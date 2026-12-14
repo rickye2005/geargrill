@@ -1623,7 +1623,9 @@ const radial = () => {
   if (S.st === 0 && S.since === 0) S.nf = 0;
   if (!rdCyl) {
     // one cylinder in its own frame (axis pointing up), reused for all nine
-    for (let d = 9; d < 22; d++) rdCyl += d % 2 ? px(-6, -d - 1, 12, 1, '#b0bc62') : px(-5, -d - 1, 10, 1, '#4d5724');
+    // steel barrel with a few wide cooling fins (calmer than a fin on every row)
+    rdCyl += px(-5, -22, 10, 13, '#4a5175') + px(-5, -22, 1, 13, '#5b6390') + px(4, -22, 1, 13, '#3d4366');
+    [-11, -14, -17, -20].forEach(y => { rdCyl += px(-7, y, 14, 1, '#8e97bd') + px(-7, y + 1, 14, 1, '#353a5a'); });
     rdCyl += px(-3, -22, 6, 13, '#121120');
     rdCyl += px(-5, -27, 10, 5, K) + px(-4, -26, 8, 3, AC.s2) + px(-4, -26, 8, 1, AC.s0);
     rdCyl += px(-3, -29, 6, 2, AC.s3) + px(-3, -29, 6, 1, AC.s1) + px(-1, -30, 2, 1, AC.w);
@@ -1687,25 +1689,24 @@ const radial = () => {
 // BANG! that pops in big and shrinks as it fades (sz scales it down when the engine is going fast)
 const rdBang = (x, y, age, c, sz) => age < 0 || age > .6 ? '' :
   `<g${aOp(age < .35 ? 1 : (.6 - age) / .25)}>${aTxt(x, aF(y - age * 5), 'BANG!', aF((3.2 + 2.2 * Math.max(0, 1 - age * 9)) * sz), age < .06 ? AC.w : c)}</g>`;
-// the hub's face: an old barnstormer pilot with a handlebar moustache and flying goggles
+// the hub's face: brows, eyes and mouth that change with every stage of the run
 const rdFace = (S, hx, hy, lastI, age, slow) => {
   const K = AC.k, W = AC.w, c = Math.round(hx), r0 = Math.round(hy), st = S.st, since = S.since, la = 40 * lastI * Math.PI / 180;
-  let eyes = 'ok', brow = 'flat', mus = 'n', mouth = 'smirk', lx = Math.sin(la), ly = -Math.cos(la), gk = 0, sq = 0, cheeks = false;
+  let eyes = 'ok', brow = 'flat', mouth = 'smirk', lx = Math.sin(la), ly = -Math.cos(la), sq = 0, cheeks = false;
   if (st === 0) {
     eyes = 'lid';
     if (slow && age < .4) {
       // the first couple of bangs make him jump; after that he just raises an eyebrow
       const n = S.bangs.length ? S.bangs[S.bangs.length - 1].n : 0;
-      if (n < 2) { eyes = age < .1 ? 'shut' : 'wide'; brow = 'up'; mus = 'up'; mouth = 'O'; sq = 1 - age / .4; }
-      else { eyes = 'ok'; brow = n % 2 ? 'one' : 'oneL'; mus = age < .15 ? 'up' : 'n'; }
+      if (n < 2) { eyes = age < .1 ? 'shut' : 'wide'; brow = 'up'; mouth = 'O'; sq = 1 - age / .4; }
+      else { eyes = 'ok'; brow = n % 2 ? 'one' : 'oneL'; }
     } else if (aBlink(S.t, 2.9)) eyes = 'shut';
   } else if (st === 1 || st === 2) {
-    if (since < .4) { eyes = 'wide'; brow = 'up'; mus = 'up'; mouth = 'O'; lx = 0; ly = -1; }
-    else { eyes = aBlink(S.t, 2.2) ? 'shut' : 'ok'; brow = st === 1 ? 'up' : 'flat'; mouth = st === 1 ? 'smirk' : 'grin'; mus = Math.floor(S.t * 3) % 2 ? 'up' : 'n'; }
-    if (st === 2 && since > 1.1) gk = aEase((since - 1.1) / .35);
-  } else if (st === 3 || st === 4) { gk = 1; brow = 'angry'; mouth = 'grit'; mus = st === 4 ? 'flap' : (Math.floor(S.t * 10) % 2 ? 'n' : 'up'); }
-  else if (st === 5) { gk = 1; brow = 'up'; mouth = Math.floor(S.t * 3) % 3 ? 'yell' : 'grin'; mus = 'flap'; cheeks = true; }
-  else if (st === 6) { gk = 1 - aEase(since / .35); eyes = 'dizzy'; brow = 'worried'; mus = 'droop'; mouth = 'o'; }
+    if (since < .4) { eyes = 'wide'; brow = 'up'; mouth = 'O'; lx = 0; ly = -1; }
+    else { eyes = aBlink(S.t, 2.2) ? 'shut' : 'ok'; brow = st === 1 ? 'up' : 'flat'; mouth = st === 1 ? 'smirk' : 'grin'; }
+  } else if (st === 3 || st === 4) { eyes = 'lid'; brow = 'angry'; mouth = 'grit'; }
+  else if (st === 5) { eyes = 'happy'; brow = 'up'; mouth = Math.floor(S.t * 3) % 3 ? 'yell' : 'grin'; cheeks = true; }
+  else if (st === 6) { eyes = 'dizzy'; mouth = 'o'; }
   let o = `<circle cx="${c + .5}" cy="${r0 + .5}" r="${aF(6.6 + sq)}" fill="#6e7699" stroke="${K}" stroke-width=".8"/>`;
   o += `<path d="M${c - 4.8} ${r0 + 1}A5.6 5.6 0 0 1 ${c + 1} ${r0 - 5}" fill="none" stroke="${AC.s2}" stroke-width=".9"/>`;
   const L = c - 2, Rr = c + 2, ey = r0 - 2;
@@ -1718,49 +1719,32 @@ const rdFace = (S, hx, hy, lastI, age, slow) => {
     return '';
   };
   if (eyes === 'dizzy') [c - 3, c + 2].forEach(x => { o += px(x, ey - 1, 1, 1, K) + px(x + 2, ey - 1, 1, 1, K) + px(x + 1, ey, 1, 1, K) + px(x, ey + 1, 1, 1, K) + px(x + 2, ey + 1, 1, 1, K); });
+  else if (eyes === 'happy') [c - 3, c + 2].forEach(x => { o += px(x, ey + 1, 1, 1, K) + px(x + 1, ey, 1, 1, K) + px(x + 2, ey + 1, 1, 1, K); });
   else o += eye(L) + eye(Rr);
   // brows
-  const by = gk > .5 ? r0 - 5 : r0 - 4;
+  const by = r0 - 4;
   const bro = (x, side) => {
     if (brow === 'up') return px(x, by - 1, 2, 1, K);
     if (brow === 'angry') return side < 0 ? px(x, by - 1, 1, 1, K) + px(x + 1, by, 1, 1, K) : px(x, by, 1, 1, K) + px(x + 1, by - 1, 1, 1, K);
-    if (brow === 'worried') return side < 0 ? px(x, by, 1, 1, K) + px(x + 1, by - 1, 1, 1, K) : px(x, by - 1, 1, 1, K) + px(x + 1, by, 1, 1, K);
     if (brow === 'one') return side > 0 ? px(x, by - 1, 2, 1, K) : px(x, by, 2, 1, K);
     if (brow === 'oneL') return side < 0 ? px(x, by - 1, 2, 1, K) : px(x, by, 2, 1, K);
     return px(x, by, 2, 1, K);
   };
   if (eyes !== 'dizzy') o += bro(L, -1) + bro(Rr, 1);
-  // flying goggles: perched on top of his head, pulled down over his eyes when he really gets going
-  const gy = Math.round(r0 - 8 + 5 * gk), tilt = st === 6 ? 1 : 0;
-  if (gk > .5) o += px(c - 6, gy + 1, 3, 1, K) + px(c + 5, gy + 1, 3, 1, K);
-  [[c - 3, 0], [c + 1, tilt]].forEach(([x, dy]) => {
-    const y = gy + dy;
-    o += px(x, y, 4, 4, K) + px(x, y, 4, 1, AC.y) + px(x, y + 3, 4, 1, AC.yd) + px(x, y + 1, 1, 2, AC.y) + px(x + 3, y + 1, 1, 2, AC.yd);
-    o += px(x + 1, y + 1, 2, 2, AC.c) + px(x + 1 + (Math.floor(S.t * (st === 5 ? 9 : 1.5)) % 2), y + 1, 1, 1, W);
-  });
-  // handlebar moustache, tips up when he is surprised, flapping in the wind at full tilt, drooping when dizzy
-  const MC = '#eef0ff', MS = '#b8b5dc';
-  o += px(c - 3, r0, 8, 1, MC) + px(c - 1, r0 + 1, 4, 1, MS);
-  const tip = (x, side) => {
-    let d = mus === 'up' ? -1 : mus === 'droop' ? 1 : 0;
-    if (mus === 'flap') d = (Math.floor(S.t * 14) + (side > 0 ? 1 : 0)) % 2 ? -1 : 0;
-    return d <= 0 ? px(x, r0, 1, 1, MC) + px(x + side, r0 - 1 + d, 1, 1, MC) + (d < 0 ? px(x + side, r0 - 1, 1, 1, MC) : '') : px(x, r0, 1, 1, MC) + px(x + side, r0 + 1, 1, 1, MC) + px(x + side, r0 + 2, 1, 1, MS);
-  };
-  o += tip(c - 4, -1) + tip(c + 5, 1);
-  // mouth under the moustache
-  const my = r0 + 2;
-  if (mouth === 'smirk') o += px(c + 1, my + 1, 2, 1, K) + px(c + 3, my, 1, 1, K);
+  // mouth
+  const my = r0 + 1;
+  if (mouth === 'smirk') o += px(c - 1, my + 1, 3, 1, K) + px(c + 2, my, 1, 1, K);
   else if (mouth === 'grin') o += px(c - 1, my, 4, 2, K) + px(c, my, 2, 1, W);
   else if (mouth === 'grit') o += px(c - 2, my, 6, 3, K) + px(c - 1, my + 1, 4, 1, W) + px(c + .5, my + 1, 1, 1, K);
   else if (mouth === 'yell') o += px(c - 1, my, 4, 3, K) + px(c - 1, my, 4, 1, W) + px(c, my + 2, 2, 1, AC.r);
-  else if (mouth === 'O') o += px(c - 1 + 1, my, 2, 3, K) + px(c, my + 2, 2, 1, AC.r);
+  else if (mouth === 'O') o += px(c, my, 2, 3, K) + px(c, my + 2, 2, 1, AC.r);
   else if (mouth === 'o') o += px(c, my, 2, 2, K);
-  if (cheeks) o += px(c - 5, r0 + 1, 1, 1, AC.p) + px(c + 6, r0 + 1, 1, 1, AC.p);
+  if (cheeks) o += px(c - 4, r0, 1, 1, AC.p) + px(c + 5, r0, 1, 1, AC.p);
   // sweat flies off while he works hard, and stars circle him when he winds down dizzy
   if ((st === 3 || st === 4) && Math.random() < .3) { const a = (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .6); S.sweat.push({x: hx + Math.sin(a) * 6, y: hy - Math.cos(a) * 6, vx: Math.sin(a) * 16, vy: -Math.cos(a) * 16, a: 0}); }
   S.sweat = S.sweat.filter(d => (d.a += .04) < .45);
   S.sweat.forEach(d => { d.x += d.vx * .04; d.vy += 30 * .04; d.y += d.vy * .04; o += px(d.x, d.y, 1, 2, AC.c, aOp(1 - d.a / .45)); });
-  if (st === 6) for (let k = 0; k < 3; k++) { const a = S.t * 7 + k * TAU / 3; o += px(hx + Math.cos(a) * 7 - .5, hy - 9 + Math.sin(a) * 1.6 - .5, 1, 1, k ? AC.y : W); }
+  if (st === 6) for (let k = 0; k < 3; k++) { const a = S.t * 7 + k * TAU / 3; o += px(hx + Math.cos(a) * 7 - .5, hy - 8 + Math.sin(a) * 1.6 - .5, 1, 1, k ? AC.y : W); }
   return o;
 };
 const SCENES = [[tensile, 'Pixel tensile coupons of different materials being pulled apart'], [beamTest, 'Pixel beam load test cracking under weights'], [beest, 'Pixel Strandbeest-style walking machine on Jansen linkage legs'],

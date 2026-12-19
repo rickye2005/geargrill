@@ -689,6 +689,22 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .flist .acts{display:flex;gap:8px;flex:none}
 .fempty{margin:0;font:400 21px/1.2 "VT323",monospace;color:var(--muted)}
 .fgate{text-align:center;padding:40px 24px}
+/* profile page dropdowns */
+.fdd{padding:0}
+.fdd>summary{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;list-style:none;font:400 15px/1.2 "Press Start 2P",monospace;text-transform:uppercase;user-select:none}
+.fdd>summary::-webkit-details-marker{display:none}
+.fdd>summary:hover{background:rgba(255,255,255,.05)}
+.fdd>summary:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
+.fddt{flex:none}
+.fddm{flex:1;font:400 20px/1 "VT323",monospace;text-transform:none;color:var(--muted)}
+.fddm b{display:inline-block;margin-left:6px;padding:3px 6px;background:#ff4d8d;color:#ffffff;font:400 9px/1 "Press Start 2P",monospace;vertical-align:2px}
+.fdda{flex:none;width:14px;height:14px;margin-left:auto;background:var(--ink);clip-path:polygon(0 25%,100% 25%,50% 85%);transition:transform .15s steps(2)}
+.fdd:not([open]) .fdda{transform:rotate(-90deg)}
+.fddb{padding:0 24px 24px}
+.fddb h3{margin:24px 0 12px;font:400 11px/1.2 "Press Start 2P",monospace;text-transform:uppercase;color:var(--muted)}
+.fddb h3:first-child{margin-top:4px}
+.flist .rk.m0{color:#d99a00}.flist .rk.m1{color:#7f8bb0}.flist .rk.m2{color:#c0733a}
+.flist li.gap{justify-content:center;padding:4px 0;border-top:0;color:var(--muted)}
 .fgate p{margin:0 0 22px;font:400 24px/1.2 "VT323",monospace}
 </style>
 
@@ -724,6 +740,13 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .mpinvl{display:grid;gap:8px}
 .mpfr{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#220f33;box-shadow:0 0 0 2px #572b7e}
 .mpfr b{flex:1;font:600 15px/1 "IBM Plex Sans",sans-serif}
+.mpfr.off{opacity:.6}
+.mpfq{width:100%;min-height:40px;margin:0 0 10px;padding:0 12px;border:0;background:#220f33;color:#f5eafd;font:400 20px/1 "VT323",monospace;box-shadow:0 0 0 2px #572b7e;outline:0}
+.mpfq:focus{box-shadow:0 0 0 2px #38d6ff}
+.mpfq::placeholder{color:#7e5f9a}
+.mpoff{justify-self:start;min-height:32px;padding:0 12px;border:0;background:none;color:#b295c6;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #572b7e}
+.mpoff:hover{color:#ffffff;box-shadow:0 0 0 2px #b295c6}
+.mpinvh{margin:4px 0 0;font:400 9px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#7e5f9a}
 .mpstart{width:100%;justify-content:center}
 .mpsec{font:400 16px/1 "Press Start 2P",monospace;color:#ffd23f;min-width:60px;text-align:right}
 .mptb{height:10px;margin:14px 0 4px;background:#32164a;box-shadow:0 0 0 2px #572b7e}
@@ -3767,6 +3790,12 @@ const DEMO_AUTH = (() => {
       if (!me) return; const d = load(), u = d.users[me.email]; if (!u) return;
       if (score > (u.best || 0)) { u.best = score; save(d); }
     },
+    // everyone's best scores, top 50, plus where you rank
+    leaderboard() {
+      const rows = Object.values(load().users).map(u => ({username: u.username, best: u.best || 0, pfp: u.pfp || 'gear', streak: u.streak || 0})).filter(r => r.best > 0).sort((a, b) => b.best - a.best || b.streak - a.streak);
+      const i = me ? rows.findIndex(r => r.username === me.username) : -1;
+      return {rows: rows.slice(0, 50), meRank: i + 1};
+    },
     social() {
       const d = load(), u = me && d.users[me.email]; if (!u) return null;
       const by = n => Object.values(d.users).find(x => x.username.toLowerCase() === n.toLowerCase());
@@ -3927,6 +3956,18 @@ const LIVE_AUTH = (sb) => {
       if (!EXT) return;
       await sb.from('profiles').update({best_streak: n}).eq('id', me.id).lt('best_streak', n);
     },
+    async leaderboard() {
+      const {data, error} = await q(c => sb.from('profiles').select(c).gt('best', 0).order('best', {ascending: false}).limit(50));
+      if (error) throw clean(error);
+      const rows = (data || []).map(p => ({username: p.username, best: p.best || 0, pfp: p.pfp || 'gear', streak: p.best_streak || 0}));
+      let meRank = 0;
+      if (me) {
+        const i = rows.findIndex(r => r.username === me.username);
+        if (i >= 0) meRank = i + 1;
+        else if (me.best > 0) { const {count} = await sb.from('profiles').select('id', {count: 'exact', head: true}).gt('best', me.best); meRank = (count || 0) + 1; }
+      }
+      return {rows, meRank};
+    },
     async social() {
       if (!me) return null;
       const {data: rows} = await sb.from('friendships').select('requester,addressee,status').or(`requester.eq.${me.id},addressee.eq.${me.id}`);
@@ -4066,13 +4107,48 @@ const renderFriends = async () => {
   const board = [{...so.me, best, streak, pfp: mp, me: true}, ...so.friends].sort((a, b) => b.best - a.best);
   const pic = id => `<span class="fpic">${pfpSVG(id)}</span>`;
   const li = (n, acts) => `<li><span class="nm">@${esc(n)}</span><span class="acts">${acts}</span></li>`;
+  const profile = `<div class="pcard"><button class="pbig" data-f="pfp" aria-label="Change profile picture">${pfpSVG(mp)}<i class="pen">${PEN}</i></button><div class="pinfo"><p class="pun">@${esc(so.me.username || me.username || '')}</p><div class="pstats"><div><span>Hi-score</span><b>${pad(best)}</b></div><div><span>Best streak</span><b class="cy">${pad2(streak)}</b></div></div></div><button class="frb sm frg" data-f="logout">Log out</button></div>`;
+  const friends = `<h3>Add friend</h3><form class="fadd" id="fadd"><input id="fname" placeholder="username" autocomplete="off" aria-label="Friend's username" maxlength="17"><button class="frb" type="submit">Send request</button></form><p class="fmsg${frBad ? ' bad' : ''}" role="status">${esc(frMsg)}</p>
+    ${so.incoming.length ? `<h3>Requests (${so.incoming.length})</h3><ul class="flist">${so.incoming.map(n => li(n, `<button class="frb sm" data-f="ok" data-n="${esc(n)}">Accept</button><button class="frb sm frg" data-f="no" data-n="${esc(n)}">Decline</button>`)).join('')}</ul>` : ''}
+    <h3>Your friends <span class="flg"><i class="r">Hi-score</i><i class="b">Streak</i></span></h3><ul class="flist">${board.map((f, i) => `<li class="${f.me ? 'me' : ''}"><span class="rk">#${i + 1}</span>${pic(f.pfp)}<span class="nm fnm">@${esc(f.username)}${f.me ? '' : stHTML(f.username)}</span><span class="sc" title="Hi-score">${pad(f.best)}</span><span class="sk" title="Best streak">${pad2(f.streak || 0)}</span></li>`.replace('<li class="', f.me ? '<li class="' : `<li data-fr="${esc(f.username)}" title="Right-click to remove" class="frw `)).join('')}</ul>${so.friends.length ? '<p class="fhint">Right-click a friend (or long-press on mobile) to remove them.</p>' : '<p class="fempty" style="margin-top:12px">No friends yet. Add someone by username.</p>'}
+    ${so.outgoing.length ? `<h3>Sent</h3><ul class="flist">${so.outgoing.map(n => li(n, `<button class="frb sm frg" data-f="cancel" data-n="${esc(n)}">Cancel</button>`)).join('')}</ul>` : ''}`;
+  const on = so.friends.filter(x => stOf(x.username).s !== 'off').length;
   frEl.innerHTML = `<div class="fgrid">
-    <div class="fpan px pcard"><button class="pbig" data-f="pfp" aria-label="Change profile picture">${pfpSVG(mp)}<i class="pen">${PEN}</i></button><div class="pinfo"><p class="pun">@${esc(so.me.username || me.username || '')}</p><div class="pstats"><div><span>Hi-score</span><b>${pad(best)}</b></div><div><span>Best streak</span><b class="cy">${pad2(streak)}</b></div></div></div><button class="frb sm frg" data-f="logout">Log out</button></div>
-    <div class="fpan px"><h2>Add friend</h2><form class="fadd" id="fadd"><input id="fname" placeholder="username" autocomplete="off" aria-label="Friend's username" maxlength="17"><button class="frb" type="submit">Send request</button></form><p class="fmsg${frBad ? ' bad' : ''}" role="status">${esc(frMsg)}</p></div>
-    ${so.incoming.length ? `<div class="fpan px"><h2>Requests (${so.incoming.length})</h2><ul class="flist">${so.incoming.map(n => li(n, `<button class="frb sm" data-f="ok" data-n="${esc(n)}">Accept</button><button class="frb sm frg" data-f="no" data-n="${esc(n)}">Decline</button>`)).join('')}</ul></div>` : ''}
-    <div class="fpan px"><h2>Best scores <span class="flg"><i class="r">Hi-score</i><i class="b">Streak</i></span></h2><ul class="flist">${board.map((f, i) => `<li class="${f.me ? 'me' : ''}"><span class="rk">#${i + 1}</span>${pic(f.pfp)}<span class="nm fnm">@${esc(f.username)}${f.me ? '' : stHTML(f.username)}</span><span class="sc" title="Hi-score">${pad(f.best)}</span><span class="sk" title="Best streak">${pad2(f.streak || 0)}</span></li>`.replace('<li class="', f.me ? '<li class="' : `<li data-fr="${esc(f.username)}" title="Right-click to remove" class="frw `)).join('')}</ul>${so.friends.length ? '<p class="fhint">Right-click a friend (or long-press on mobile) to remove them.</p>' : '<p class="fempty" style="margin-top:12px">No friends yet. Add someone by username.</p>'}</div>
-    ${so.outgoing.length ? `<div class="fpan px"><h2>Sent</h2><ul class="flist">${so.outgoing.map(n => li(n, `<button class="frb sm frg" data-f="cancel" data-n="${esc(n)}">Cancel</button>`)).join('')}</ul></div>` : ''}
+    ${fdd('profile', 'Profile', `@${esc(so.me.username || me.username || '')}`, profile, true)}
+    ${fdd('friends', 'Friends', `${so.friends.length} friend${so.friends.length === 1 ? '' : 's'}${so.friends.length ? ` · ${on} online` : ''}${so.incoming.length ? `<b>${so.incoming.length} new</b>` : ''}`, friends, true)}
+    ${fdd('board', 'Leaderboard', 'Best scores of all players', `<div id="lbbox">${lbHTML()}</div>`, false)}
   </div>`;
+  if (fddOpen('board', false)) lbLoad();
+};
+// open / closed state of each dropdown is remembered
+const FDD = (() => { try { return JSON.parse(localStorage.getItem('gg-fdd')) || {}; } catch (e) { return {}; } })();
+const fddOpen = (k, def) => k in FDD ? !!FDD[k] : def;
+const fdd = (k, title, meta, body, def) => `<details class="fpan px fdd" data-k="${k}"${fddOpen(k, def) ? ' open' : ''}><summary><span class="fddt">${title}</span><span class="fddm">${meta}</span><i class="fdda" aria-hidden="true"></i></summary><div class="fddb">${body}</div></details>`;
+frEl.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details.fdd')) return;
+  FDD[d.dataset.k] = d.open; try { localStorage.setItem('gg-fdd', JSON.stringify(FDD)); } catch (er) { /* ignore */ }
+  if (d.open) SND.play('blip');
+  if (d.dataset.k === 'board' && d.open) lbLoad();
+}, true);
+// global leaderboard (loaded when its dropdown is open, refreshed at most once a minute)
+let LB = {rows: null, meRank: 0, at: 0, err: ''};
+const lbLoad = async force => {
+  if (!force && LB.at && Date.now() - LB.at < 60000) return;
+  LB.at = Date.now();
+  try { const r = await AUTH.leaderboard(); LB = {...LB, ...r, err: ''}; } catch (er) { LB.err = er.message || 'Try again later.'; }
+  const box = frEl.querySelector('#lbbox'); if (box) box.innerHTML = lbHTML();
+};
+const lbHTML = () => {
+  if (!LB.rows) return LB.err ? `<p class="fempty">Couldn't load the leaderboard. ${esc(LB.err)}</p>` : '<p class="fempty">Loading…</p>';
+  const u = AUTH.user() || {}, myN = String(u.username || '').toLowerCase(), myBest = Math.max(hi, u.best || 0), myStreak = Math.max(hiS, u.streak || 0);
+  // your own best may be newer than the saved one, so place yourself from it
+  const others = LB.rows.filter(r => r.username.toLowerCase() !== myN), mine = {username: u.username || 'you', best: myBest, pfp: myPfp(), streak: myStreak, me: true};
+  const all = (myBest > 0 ? others.concat(mine) : others).sort((a, b) => b.best - a.best || b.streak - a.streak);
+  const top = all.slice(0, 50), inTop = top.some(r => r.me);
+  const myRank = inTop ? top.findIndex(r => r.me) + 1 : LB.meRank;
+  const row = (r, k) => `<li class="${r.me ? 'me' : ''}"><span class="rk${k < 3 ? ' m' + k : ''}">#${k + 1}</span><span class="fpic">${pfpSVG(r.pfp)}</span><span class="nm">@${esc(r.username)}</span><span class="sc" title="Hi-score">${pad(r.best)}</span><span class="sk" title="Best streak">${pad2(r.streak || 0)}</span></li>`;
+  if (!top.length) return '<p class="fempty">No scores yet. Finish a Classic run to get on the board.</p>';
+  return `<h3>Top ${top.length} <span class="flg"><i class="r">Hi-score</i><i class="b">Streak</i></span></h3><ul class="flist">${top.map(row).join('')}${!inTop && myBest > 0 && myRank ? `<li class="gap">⋯</li>${row(mine, myRank - 1)}` : ''}</ul>${myBest > 0 ? '' : '<p class="fhint">Finish a Classic run to get on the board.</p>'}`;
 };
 const pmod = document.getElementById('pmod'), pgrid = document.getElementById('pgrid');
 const drawPfp = () => {
@@ -4090,6 +4166,7 @@ pmod.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pmod.hidden) pmod.hidden = true; });
 setInterval(() => { if (!document.hidden && !document.getElementById('view-friends').hidden && AUTH.user() && !frEl.contains(document.activeElement)) renderFriends(); }, 15000);
+addEventListener('hashchange', () => { if (location.hash === '#friends' && fddOpen('board', false)) lbLoad(true); });
 let fmenu = null;
 const closeFMenu = () => { if (fmenu) { fmenu.remove(); fmenu = null; } };
 const openFMenu = (li, x, y) => {
@@ -4360,7 +4437,7 @@ const mpRender = () => {
   if (P === 'end') return mpPodium();
 };
 const mpLobby = () => {
-  const host = mpIsHost(), slots = [];
+  const host = mpIsHost(), slots = [], fqEl = mpEl.querySelector('#mpfq'), fq = fqEl && document.activeElement === fqEl ? [fqEl.selectionStart, fqEl.selectionEnd] : null;
   for (let i = 0; i < MPMAX; i++) {
     const p = MP.players[i];
     slots.push(p ? `<li>${mpPic(p.id)}<b>@${esc(p.name)}</b>${p.id === MP.host ? '<em class="crown">HOST</em>' : ''}${p.id === MP.me.id ? '<em>YOU</em>' : ''}</li>` : '<li class="emp"><span class="mpp"></span><b>Waiting…</b></li>');
@@ -4376,26 +4453,44 @@ const mpLobby = () => {
       <p class="mpl2">Topics</p><div class="mpch">${topics}</div>
       <p class="mpl2">Questions</p><div class="mpch">${counts}</div>
       <p class="mpl2">Difficulty + time per question</p><div class="mpdiff">${diffs}</div>
-      <p class="mpnote">${pool} multiple-choice questions in these topics.</p>
-      <p class="mpl">Invite friends</p><div id="mpinv" class="mpinvl">${mpFrHTML() || '<p class="mpnote">Loading friends…</p>'}</div></div>
+      <p class="mpnote">${pool} questions in these topics.</p>
+      <p class="mpl">Invite friends</p><input id="mpfq" class="mpfq" type="search" placeholder="Search friends" aria-label="Search friends" autocomplete="off" value="${esc(mpFrQ)}"><div id="mpinv" class="mpinvl">${mpFrHTML() || '<p class="mpnote">Loading friends…</p>'}</div></div>
   </div>`;
+  // the lobby redraws as people join: keep the search box focused with the caret where it was
+  if (fq) { const n = mpEl.querySelector('#mpfq'); n.focus(); try { n.setSelectionRange(fq[0], fq[1]); } catch (e) { /* ignore */ } }
   drawIcons(mpEl);
   mpFriends();
 };
 // friend list is cached so redraws keep the same height (no jitter)
 let mpFr = null, mpFrAt = 0;
+let mpFrQ = '', mpFrOff = false;
+const mpFrRow = (f, here) => {
+  const k = f.username.toLowerCase(), inRoom = here.has(k), sent = INVSENT[k] && Date.now() - INVSENT[k] < INVT, off = stOf(f.username).s === 'off';
+  return `<div class="mpfr${off ? ' off' : ''}"><span class="mpp">${pfpSVG(f.pfp)}</span><span class="fnm"><b>@${esc(f.username)}</b>${stHTML(f.username)}</span><button class="frb sm" data-mp="inv" data-v="${esc(f.username)}"${inRoom || sent ? ' disabled' : ''}>${inRoom ? 'In room' : sent ? 'Sent' : 'Invite'}</button></div>`;
+};
 const mpFrHTML = () => {
   if (!mpFr || !MP) return '';
-  const here = new Set(MP.players.map(p => String(p.name).toLowerCase()));
-  return mpFr.length ? mpFr.map(f => { const k = f.username.toLowerCase(), inRoom = here.has(k), sent = INVSENT[k] && Date.now() - INVSENT[k] < INVT; return `<div class="mpfr"><span class="mpp">${pfpSVG(f.pfp)}</span><span class="fnm"><b>@${esc(f.username)}</b>${stHTML(f.username)}</span><button class="frb sm" data-mp="inv" data-v="${esc(f.username)}"${inRoom || sent ? ' disabled' : ''}>${inRoom ? 'In room' : sent ? 'Sent' : 'Invite'}</button></div>`; }).join('') : '<p class="mpnote">Add friends on your Profile page to invite them.</p>';
+  if (!mpFr.length) return '<p class="mpnote">Add friends on your Profile page to invite them.</p>';
+  const here = new Set(MP.players.map(p => String(p.name).toLowerCase())), q = mpFrQ.trim().toLowerCase().replace(/^@/, '');
+  const by = (a, b) => a.username.localeCompare(b.username), match = mpFr.filter(f => !q || f.username.toLowerCase().includes(q));
+  const on = match.filter(f => stOf(f.username).s !== 'off').sort(by), off = match.filter(f => stOf(f.username).s === 'off').sort(by);
+  // searching looks through everyone; otherwise offline friends wait behind a button
+  const showOff = q || mpFrOff;
+  let h = on.map(f => mpFrRow(f, here)).join('');
+  if (q && !on.length && !off.length) h += `<p class="mpnote">No friends match “${esc(mpFrQ.trim())}”.</p>`;
+  else if (!q && !on.length) h += '<p class="mpnote">None of your friends are online right now.</p>';
+  if (off.length && showOff) h += `<p class="mpinvh">Offline</p>` + off.map(f => mpFrRow(f, here)).join('');
+  if (off.length && !q) h += `<button class="mpoff" data-mp="froff">${mpFrOff ? 'Hide offline friends' : `More: ${off.length} offline`}</button>`;
+  return h;
 };
+const mpFrRefresh = () => { const box = MP && MP.phase === 'lobby' && mpEl.querySelector('#mpinv'); if (box) { const h = mpFrHTML(); if (box.innerHTML !== h) { box.innerHTML = h; drawIcons(box); } } };
 const mpFriends = async () => {
   if (mpFr && Date.now() - mpFrAt < 20000) return;
   mpFrAt = Date.now();
   let so = null; try { so = await AUTH.social(); } catch (e) { so = null; }
   mpFr = (so && so.friends) || [];
   const box = mpEl.querySelector('#mpinv');
-  if (box && MP && MP.phase === 'lobby') { const h = mpFrHTML(); if (box.innerHTML !== h) box.innerHTML = h; }
+  mpFrRefresh();
 };
 const MPCOL = ['#ff4d8d', '#38d6ff', '#ffd23f', '#4ee08a', '#b388ff', '#ff9a3c'];
 const mpCol = id => MPCOL[Math.max(0, MP.roster.indexOf(id)) % MPCOL.length];
@@ -4520,12 +4615,14 @@ mpEl && mpEl.addEventListener('click', async e => {
   else if (a === 'ans' && MP.phase === 'q' && !MP.myAns) { const c = +v; MP.myAns = {c}; SND.play('blip'); mpSend({t: 'ans', i: MP.qi, c, ms: Math.round(performance.now() - MP.t0)}); mpRender(); }
   else if (a === 'dclear' && MP.phase === 'q' && !MP.myAns) { MP.draw = []; mpRender(); }
   else if (a === 'dsubmit' && MP.phase === 'q' && !MP.myAns) mpDrawSubmit();
+  else if (a === 'froff') { mpFrOff = !mpFrOff; SND.play('blip'); mpFrRefresh(); }
   else if (a === 'next') { SND.play('blip'); mpNext(); }
   else if (a === 'board' && mpIsHost() && MP.phase === 'rev') { SND.play('blip'); mpSend({t: 'board'}); }
   else if (a === 'again' && mpIsHost()) { SND.play('coin'); mpSend({t: 'lobby'}); setTimeout(() => MP && mpSend(mpState()), 200); }
 });
 mpEl && mpEl.addEventListener('click', e => { if (!e.target.closest('[data-act=snd]')) return; const on = SND.toggle(); mpEl.querySelectorAll('[data-act=snd]').forEach(x => { x.setAttribute('aria-pressed', String(on)); x.innerHTML = `<svg data-icon="${on ? 'spk' : 'spkx'}" aria-hidden="true"></svg>`; drawIcons(x); }); });
 let mpDrawing = false;
+mpEl && mpEl.addEventListener('input', e => { if (e.target.id !== 'mpfq') return; mpFrQ = e.target.value; mpFrRefresh(); });
 const mpInkNow = () => { const g = mpEl.querySelector('#mpink'); if (g) g.innerHTML = mpInk(MP.draw, '#ff4d8d', 5); const sb = mpEl.querySelector('[data-mp=dsubmit]'); if (sb) sb.disabled = (MP.draw || []).length < 2; };
 mpEl && mpEl.addEventListener('pointerdown', e => { const svg = e.target.closest('svg.mpdraw'); if (!svg || !MP || MP.phase !== 'q' || MP.myAns) return; e.preventDefault(); mpDrawing = true; try { svg.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } MP.draw = [padPt(svg, e)]; mpInkNow(); });
 mpEl && mpEl.addEventListener('pointermove', e => { if (!mpDrawing || !MP || MP.myAns) return; const svg = mpEl.querySelector('svg.mpdraw'); if (!svg) return; const p2 = padPt(svg, e), last = MP.draw[MP.draw.length - 1]; if (!last || Math.hypot(p2[0] - last[0], p2[1] - last[1]) > 2) { MP.draw.push(p2); mpInkNow(); } });
@@ -4630,7 +4727,8 @@ const myAct = () => {
 };
 const stOf = n => { const m = PRES.map[String(n).toLowerCase()]; return m ? {s: m.s, a: m.a} : {s: 'off', a: 'Offline'}; };
 const stHTML = n => { const t = stOf(n); return `<i class="fst ${t.s}" data-st="${esc(String(n).toLowerCase())}">${esc(t.a)}</i>`; };
-const presUI = () => document.querySelectorAll('.fst[data-st]').forEach(el => { const t = stOf(el.dataset.st), c = 'fst ' + t.s; if (el.className !== c) el.className = c; if (el.textContent !== t.a) el.textContent = t.a; });
+const presUI = () => { mpFrRefresh(); presUI2(); };
+const presUI2 = () => document.querySelectorAll('.fst[data-st]').forEach(el => { const t = stOf(el.dataset.st), c = 'fst ' + t.s; if (el.className !== c) el.className = c; if (el.textContent !== t.a) el.textContent = t.a; });
 const presSync = () => {
   const me = mpMe();
   if (!me) { if (PRES.net) { PRES.net.close(); PRES.net = null; PRES.uid = null; PRES.map = {}; presUI(); } return; }

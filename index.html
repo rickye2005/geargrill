@@ -2325,6 +2325,11 @@ const lab = (z, t, cls, up = true) => {
   const y = up ? (above >= 2 ? above : below) : (below + h <= 218 ? below : above), x = Math.max(2, Math.min(398 - w, cx - w / 2));
   return `<g class="${cls}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="2"/><text x="${(x + w / 2).toFixed(1)}" y="${(y + 11).toFixed(1)}" text-anchor="middle">${word}</text></g>`;
 };
+// the answer zones (and any compression look-alikes) for a spot question, shown once it is answered
+const spotMarks = q => {
+  const cz = (q.near || []).filter(n => n.c);
+  return q.hit.map(z => shp(z, 'tgt')).join('') + cz.map(n => shp(n.s, 'czn')).join('') + (cz.length ? (() => { const tUp = q.hit.reduce((a, z) => a + zy(z), 0) / q.hit.length <= cz.reduce((a, n) => a + zy(n.s), 0) / cz.length; return q.hit.map(z => lab(z, 'T', 'tl', tUp)).join('') + cz.map(n => lab(n.s, 'C', 'cl', !tUp)).join(''); })() : '') + (q.reveal || '');
+};
 const DRAW = {
   // shared helpers: sort the stroke left to right and read y at any x (screen y: smaller = higher)
   _f: pts => { const p = pts.slice().sort((a, b) => a[0] - b[0]); const yAt = x => { if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (p[i][0] >= x) { const [ax, ay] = p[i - 1], [bx, by] = p[i]; return ay + (by - ay) * ((x - ax) / Math.max(.5, bx - ax)); } return p[p.length - 1][1]; }; return {p, yAt, x0: p[0][0], x1: p[p.length - 1][0]}; },
@@ -2778,9 +2783,7 @@ const playHTML = () => {
   } else if (q.type === 'spot') {
     let marks = '';
     if (A) {
-      const cz = (q.near || []).filter(n => n.c);
-      marks = q.hit.map(z => shp(z, 'tgt')).join('') + cz.map(n => shp(n.s, 'czn')).join('') + (cz.length ? (() => { const tUp = q.hit.reduce((a, z) => a + zy(z), 0) / q.hit.length <= cz.reduce((a, n) => a + zy(n.s), 0) / cz.length; return q.hit.map(z => lab(z, 'T', 'tl', tUp)).join('') + cz.map(n => lab(n.s, 'C', 'cl', !tUp)).join(''); })() : '');
-      marks += q.reveal || '';
+      marks = spotMarks(q);
       if (Array.isArray(A.pick)) { const [px, py] = A.pick; marks += `<path d="M${px - 8} ${py - 8}l16 16m0 -16l-16 16" class="pk${A.ok ? ' ok' : ''}"/>`; }
     }
     body = `<div class="artbox"><svg class="art${A ? ' done' : ''}" viewBox="0 0 400 220" role="img" aria-label="Diagram. Click the point you think is right.">${DEFS}<rect width="400" height="220" fill="${BGA}"/>${ART[q.art]()}${marks}</svg></div>${A ? '' : '<p class="hint">Click the exact spot</p>'}`;
@@ -4157,7 +4160,7 @@ const mpEl = document.getElementById('mp');
 let MP = null;
 const mpMe = () => { const u = AUTH.user(); return u ? {id: u.id || 'u:' + String(u.username).toLowerCase(), name: u.username, pfp: myPfp()} : null; };
 const mpRid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-const mpPool = set => { const T = new Set(set.tops.flatMap(k => FYK[k][2])); return BANK.filter(q => (!q.type || q.type === 'graph') && T.has(q.t) && set.diffs.includes(q.d)).map(q => q.id); };
+const mpPool = set => { const T = new Set(set.tops.flatMap(k => FYK[k][2])); return BANK.filter(q => (!q.type || ['graph', 'spot', 'draw'].includes(q.type)) && T.has(q.t) && set.diffs.includes(q.d)).map(q => q.id); };
 
 // transport: Supabase Realtime room (live) or a BroadcastChannel between tabs (demo accounts)
 const mpNet = (room, meta, onMsg, onPres) => {
@@ -4233,11 +4236,11 @@ const mpMsg = x => {
     Object.assign(MP, {qs: x.qs, roster: x.roster, scores: Object.fromEntries(x.roster.map(id => [id, 0])), qi: -1, phase: 'count', streak: {}, prevRank: {}});
     SND.play('level'); mpRender();
   } else if (x.t === 'q' && host) {
-    Object.assign(MP, {phase: 'q', qi: x.i, order: x.order, dur: x.dur, ans: {}, myAns: null, res: null, t0: performance.now()});
+    Object.assign(MP, {phase: 'q', qi: x.i, order: x.order, dur: x.dur, ans: {}, myAns: null, res: null, draw: [], t0: performance.now()});
     SND.play('go'); mpRender(); mpTick();
   } else if (x.t === 'ans' && MP.phase === 'q' && x.i === MP.qi) {
     if (MP.ans[x.from]) return;
-    MP.ans[x.from] = {c: x.c, t: x.ms};
+    MP.ans[x.from] = {c: x.c, t: x.ms, xy: x.xy, ink: x.ink};
     if (mpIsHost()) mpCheckAll();
     mpRender();
   } else if (x.t === 'rev' && host) {
@@ -4291,6 +4294,8 @@ const mpEnd = i => {
     const win = MP.dur ? Math.max(1, MP.dur * 1000 - tf) : 30000;
     const pts = ok ? Math.round(base * (1 - .5 * Math.min(1, Math.max(0, a.t - tf) / win))) : 0;
     res[id] = {c: a ? a.c : null, ok, pts};
+    if (a && a.xy) res[id].xy = a.xy;
+    if (a && a.ink) res[id].ink = a.ink;
     scores[id] = (scores[id] || 0) + pts;
   });
   mpSend({t: 'rev', i, res, scores, msg: mpQuip(res, scores, tf)});
@@ -4327,7 +4332,7 @@ const mpTick = () => {
     const b = mpEl.querySelector('#mpbar'), n = mpEl.querySelector('#mpsec');
     if (b) b.style.width = (100 * left / MP.dur).toFixed(1) + '%';
     if (n) n.textContent = Math.ceil(left) + 's';
-    if (left <= 0 && !MP.myAns) { MP.myAns = {c: null}; mpRender(); }
+    if (left <= 0 && !MP.myAns) { if ((MP.draw || []).length > 1 && BANK[MP.qs[MP.qi]].type === 'draw') mpDrawSubmit(); else { MP.myAns = {c: null}; mpRender(); } }
   }, 150);
 };
 
@@ -4392,34 +4397,84 @@ const mpFriends = async () => {
   const box = mpEl.querySelector('#mpinv');
   if (box && MP && MP.phase === 'lobby') { const h = mpFrHTML(); if (box.innerHTML !== h) box.innerHTML = h; }
 };
+const MPCOL = ['#ff4d8d', '#38d6ff', '#ffd23f', '#4ee08a', '#b388ff', '#ff9a3c'];
+const mpCol = id => MPCOL[Math.max(0, MP.roster.indexOf(id)) % MPCOL.length];
+const mpInk = (pts, col, w, op = 1) => pts && pts.length > 1 ? `<path d="M${pts.map(p => Math.round(p[0]) + ' ' + Math.round(p[1])).join('L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>` : '';
+const mpX = (x, y, col, w) => `<path d="M${x - 7} ${y - 7}l14 14m0 -14l-14 14" fill="none" stroke="#1f122b" stroke-width="${w + 3}" stroke-linecap="round"/><path d="M${x - 7} ${y - 7}l14 14m0 -14l-14 14" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const mpTag = (x, y, name, col) => {
+  const t = '@' + String(name).slice(0, 12), w = t.length * 6.2 + 10, X = Math.max(2, Math.min(398 - w, x - w / 2)), Y = y > 34 ? y - 28 : y + 12;
+  return `<g><rect x="${X.toFixed(1)}" y="${Y}" width="${w.toFixed(1)}" height="15" rx="2" fill="#1f122b" stroke="${col}" stroke-width="1.5"/><text x="${(X + w / 2).toFixed(1)}" y="${Y + 11}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="600" font-family="IBM Plex Sans,sans-serif">${esc(t)}</text></g>`;
+};
+// a drawing goes out as at most 60 points; the grading already ran on the full stroke
+const mpThin = pts => { const n = Math.min(60, pts.length), out = []; for (let k = 0; k < n; k++) { const p = pts[Math.round(k * (pts.length - 1) / Math.max(1, n - 1))]; out.push([Math.round(p[0]), Math.round(p[1])]); } return out; };
+const mpSubmit = (ok, extra, note) => {
+  if (!MP || MP.phase !== 'q' || MP.myAns) return;
+  const c = ok ? 0 : 1;
+  MP.myAns = {c, note, ...extra};
+  SND.play('blip');
+  mpSend({t: 'ans', i: MP.qi, c, ms: Math.round(performance.now() - MP.t0), ...extra});
+  mpRender();
+};
+const mpDrawSubmit = () => {
+  const q = BANK[MP.qs[MP.qi]], pts = MP.draw || [];
+  if (pts.length < 2) return;
+  const [ok, note] = DRAW[q.grade].grade(pts);
+  MP.draw = [];
+  mpSubmit(ok, {ink: mpThin(pts)}, ok ? 'Nailed the shape.' : note);
+};
 const mpQuestion = () => {
   const q = BANK[MP.qs[MP.qi]], R = MP.phase === 'rev', res = MP.res || {}, mine = R ? res[MP.me.id] : null;
   const here = new Set(MP.players.map(p => p.id)), need = MP.roster.filter(id => here.has(id)), done = need.filter(id => MP.ans[id]).length;
   const left = MP.dur ? Math.max(0, MP.dur - (performance.now() - MP.t0) / 1000) : 0;
   const timer = R ? '' : MP.dur ? `<div class="mptb"><i id="mpbar" style="width:${(100 * left / MP.dur).toFixed(1)}%"></i></div>` : '<div class="mptb inf"><i></i></div>';
-  const opts = MP.order.map((oi, k) => {
-    const pick = MP.myAns && MP.myAns.c === oi;
-    let cls = '';
-    if (R) cls = oi === 0 ? ' right' : pick ? ' wrong' : ' dim';
-    else if (MP.myAns) cls = pick ? ' mine' : ' dim';
-    const pickers = R ? MP.roster.filter(id => res[id] && res[id].c === oi) : [];
-    const who = pickers.length ? pickers.map(id => mpPic(id, 'xs')).join('') + `<em>${pickers.length}</em>` : '';
-    const inner = q.type === 'graph' ? graphSVG(q.a[oi][0], q.gx) : `<span>${fmt(q.a[oi][0])}</span>`;
-    return `<button class="opt k${k}${cls}" data-mp="ans" data-v="${oi}"${R || MP.myAns ? ' disabled' : ''}><b><i class="shp"></i></b>${inner}${who ? `<i class="mpwho">${who}</i>` : ''}</button>`;
-  }).join('');
+  const pad = q.type === 'spot' || q.type === 'draw';
+  let body;
+  if (pad) {
+    // click-the-spot and draw-the-curve: everyone answers on the same diagram, and the reveal shows every player's answer in their colour
+    let marks = '', live = '';
+    if (R) {
+      marks = q.type === 'spot' ? spotMarks(q) : `<path d="${DRAW[q.grade].model}" fill="none" stroke="#2fb36b" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>`;
+      const ids = MP.roster.filter(id => id !== MP.me.id).concat(MP.me.id);
+      ids.forEach(id => { const r = res[id], me = id === MP.me.id; if (r && q.type === 'draw') marks += mpInk(r.ink, mpCol(id), me ? 5 : 3.5, me ? 1 : .85); });
+      ids.forEach(id => { const r = res[id], me = id === MP.me.id; if (r && r.xy) marks += mpX(r.xy[0], r.xy[1], mpCol(id), me ? 4 : 3) + mpTag(r.xy[0], r.xy[1], mpWho(id).name, mpCol(id)); });
+    } else if (MP.myAns) {
+      if (MP.myAns.xy) marks = mpX(MP.myAns.xy[0], MP.myAns.xy[1], '#ff4d8d', 4);
+      if (MP.myAns.ink) marks = mpInk(MP.myAns.ink, '#ff4d8d', 5);
+    } else if (q.type === 'draw') live = mpInk(MP.draw, '#ff4d8d', 5);
+    const open = !R && !MP.myAns;
+    const cls = q.type === 'draw' ? `art drawpad${open ? ' mpdraw' : ' done'}` : `art${open ? ' mpspot' : ' done'}`;
+    const lbl = q.type === 'draw' ? 'Drawing area' : 'Diagram. Click the point you think is right.';
+    body = `<div class="artbox"><svg class="${cls}" viewBox="0 0 400 220" role="img" aria-label="${lbl}">${DEFS}<rect width="400" height="220" fill="${BGA}"/>${ART[q.art]()}${marks}<g id="mpink">${live}</g></svg></div>`;
+    if (open) body += q.type === 'draw' ? `<div class="drawbar"><p class="hint">Draw with your mouse or finger</p><button class="ib" data-mp="dclear">Clear</button><button class="nbtn" data-mp="dsubmit"${(MP.draw || []).length > 1 ? '' : ' disabled'}>Submit</button></div>` : '<p class="hint">Click the exact spot</p>';
+  } else {
+    const opts = MP.order.map((oi, k) => {
+      const pick = MP.myAns && MP.myAns.c === oi;
+      let cls = '';
+      if (R) cls = oi === 0 ? ' right' : pick ? ' wrong' : ' dim';
+      else if (MP.myAns) cls = pick ? ' mine' : ' dim';
+      const pickers = R ? MP.roster.filter(id => res[id] && res[id].c === oi) : [];
+      const who = pickers.length ? pickers.map(id => mpPic(id, 'xs')).join('') + `<em>${pickers.length}</em>` : '';
+      const inner = q.type === 'graph' ? graphSVG(q.a[oi][0], q.gx) : `<span>${fmt(q.a[oi][0])}</span>`;
+      return `<button class="opt k${k}${cls}" data-mp="ans" data-v="${oi}"${R || MP.myAns ? ' disabled' : ''}><b><i class="shp"></i></b>${inner}${who ? `<i class="mpwho">${who}</i>` : ''}</button>`;
+    }).join('');
+    // questions that refer to a chart ("which curve…") show it above the answers, same as in Classic
+    body = (q.art ? `<div class="artbox"><svg class="art static" viewBox="0 0 400 220" role="img" aria-label="Chart for this question">${DEFS}<rect width="400" height="220" fill="${BGA}"/>${ART[q.art]()}</svg></div>` : '') +
+      `<div class="opts mpo${q.type === 'graph' ? ' g' : ''}${q.art ? ' below' : ''}">${opts}</div>`;
+  }
   const status = R ? '' : MP.myAns ? `<p class="mpst">${MP.myAns.c == null ? 'Time\'s up!' : 'Locked in!'} ${done}/${need.length} answered</p>` : `<p class="mpst">${done}/${need.length} answered</p>`;
   let board = '';
   if (R) {
-    const L = c => { const k = MP.order.indexOf(c); return `<b class="mpkb k${k}"><i class="shp"></i></b>`; };
-    const picks = MP.roster.map(id => { const r = res[id] || {}; return `<li class="${r.ok ? 'ok' : 'no'}${id === MP.me.id ? ' me' : ''}">${mpPic(id)}<b>@${esc(mpWho(id).name)}</b>${r.c == null ? '<span class="mpk">—</span>' : L(r.c)}<span class="mpok">${r.ok ? '✓' : '✗'}</span></li>`; }).join('');
+    const L = (c, id) => pad ? `<b class="mpkb" style="--kc:${mpCol(id)}"></b>` : `<b class="mpkb k${MP.order.indexOf(c)}"><i class="shp"></i></b>`;
+    const picks = MP.roster.map(id => { const r = res[id] || {}; return `<li class="${r.ok ? 'ok' : 'no'}${id === MP.me.id ? ' me' : ''}">${mpPic(id)}<b>@${esc(mpWho(id).name)}</b>${r.c == null ? '<span class="mpk">—</span>' : L(r.c, id)}<span class="mpok">${r.ok ? '✓' : '✗'}</span></li>`; }).join('');
     const more = MP.qi + 1 < MP.qs.length;
-    board = `<div class="fb ${mine && mine.ok ? 'ok' : 'bad'}"><p class="verdict">${mine && mine.ok ? 'Correct!' : mine && mine.c == null ? 'Too slow!' : 'Wrong!'}</p><p class="pts">${mine && mine.ok ? '+' + mine.pts + ' PTS' : '0 PTS'}</p>
+    const why = pad && mine && !mine.ok ? `<p><b>Answer:</b> ${q.type === 'draw' ? fmt(q.ans) + ' (dashed green)' : 'the green zone'}${MP.myAns && MP.myAns.note ? ` · ${fmt(MP.myAns.note)}` : ''}</p>` : '';
+    board = `<div class="fb ${mine && mine.ok ? 'ok' : 'bad'}"><p class="verdict">${mine && mine.ok ? 'Correct!' : mine && mine.c == null ? 'Too slow!' : 'Wrong!'}</p><p class="pts">${mine && mine.ok ? '+' + mine.pts + ' PTS' : '0 PTS'}</p>${why}
       <ul class="mppk">${picks}</ul>
       ${mpIsHost() ? `<div class="mpbtns"><button class="nbtn" data-mp="board">Leaderboard</button><button class="nbtn alt" data-mp="next">${more ? 'Continue' : 'Final results'}</button></div>` : `<p class="dsub">Waiting for @${esc(mpWho(MP.host).name)}…</p>`}</div>`;
   }
   const clock = MP.dur ? `<span class="mpsec" id="mpsec">${Math.ceil(left)}s</span>` : '<span class="mpsec">∞</span>';
   mpEl.innerHTML = mpTop(`Q ${MP.qi + 1} / ${MP.qs.length}`, R ? sndBtn() : (mpIsHost() ? `<span class="mpr"><button class="ib" data-mp="skip">End round</button>${clock}</span>` : clock)) + timer +
-    `<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p><div class="opts mpo${q.type === 'graph' ? ' g' : ''}">${opts}</div>${status}</div>${board}`;
+    `<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p>${body}${status}</div>${board}`;
   drawIcons(mpEl);
 };
 const mpBoard = () => {
@@ -4441,6 +4496,14 @@ const mpPodium = () => {
   drawIcons(mpEl);
 };
 mpEl && mpEl.addEventListener('click', async e => {
+  const art = e.target.closest('svg.mpspot');
+  if (art && MP && MP.phase === 'q' && !MP.myAns) {
+    const q = BANK[MP.qs[MP.qi]], pt = art.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(art.getScreenCTM().inverse()), x = Math.round(p.x), y = Math.round(p.y);
+    const ok = q.hit.some(z => inS(z, x, y)), nz = ok ? null : (q.near || []).find(n => inS(n.s, x, y));
+    mpSubmit(ok, {xy: [x, y]}, nz ? (nz.m || CM) : null);
+    return;
+  }
   const b = e.target.closest('[data-mp]'); if (!b || b.disabled) return;
   const a = b.dataset.mp, v = b.dataset.v;
   if (a === 'auth') return openAuth();
@@ -4455,11 +4518,18 @@ mpEl && mpEl.addEventListener('click', async e => {
   else if (a === 'start') mpStart();
   else if (a === 'inv') { const k0 = v.toLowerCase(); if (INVSENT[k0] && Date.now() - INVSENT[k0] < INVT) return; b.disabled = true; b.textContent = 'Sending…'; try { await AUTH.invite(MP.room, MP.host, v); INVSENT[k0] = Date.now(); b.textContent = 'Sent'; SND.play('coin'); setTimeout(() => { const box = mpEl.querySelector('#mpinv'); if (box && MP && MP.phase === 'lobby') box.innerHTML = mpFrHTML(); }, INVT + 50); } catch (er) { b.disabled = false; b.textContent = 'Retry'; } }
   else if (a === 'ans' && MP.phase === 'q' && !MP.myAns) { const c = +v; MP.myAns = {c}; SND.play('blip'); mpSend({t: 'ans', i: MP.qi, c, ms: Math.round(performance.now() - MP.t0)}); mpRender(); }
+  else if (a === 'dclear' && MP.phase === 'q' && !MP.myAns) { MP.draw = []; mpRender(); }
+  else if (a === 'dsubmit' && MP.phase === 'q' && !MP.myAns) mpDrawSubmit();
   else if (a === 'next') { SND.play('blip'); mpNext(); }
   else if (a === 'board' && mpIsHost() && MP.phase === 'rev') { SND.play('blip'); mpSend({t: 'board'}); }
   else if (a === 'again' && mpIsHost()) { SND.play('coin'); mpSend({t: 'lobby'}); setTimeout(() => MP && mpSend(mpState()), 200); }
 });
 mpEl && mpEl.addEventListener('click', e => { if (!e.target.closest('[data-act=snd]')) return; const on = SND.toggle(); mpEl.querySelectorAll('[data-act=snd]').forEach(x => { x.setAttribute('aria-pressed', String(on)); x.innerHTML = `<svg data-icon="${on ? 'spk' : 'spkx'}" aria-hidden="true"></svg>`; drawIcons(x); }); });
+let mpDrawing = false;
+const mpInkNow = () => { const g = mpEl.querySelector('#mpink'); if (g) g.innerHTML = mpInk(MP.draw, '#ff4d8d', 5); const sb = mpEl.querySelector('[data-mp=dsubmit]'); if (sb) sb.disabled = (MP.draw || []).length < 2; };
+mpEl && mpEl.addEventListener('pointerdown', e => { const svg = e.target.closest('svg.mpdraw'); if (!svg || !MP || MP.phase !== 'q' || MP.myAns) return; e.preventDefault(); mpDrawing = true; try { svg.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } MP.draw = [padPt(svg, e)]; mpInkNow(); });
+mpEl && mpEl.addEventListener('pointermove', e => { if (!mpDrawing || !MP || MP.myAns) return; const svg = mpEl.querySelector('svg.mpdraw'); if (!svg) return; const p2 = padPt(svg, e), last = MP.draw[MP.draw.length - 1]; if (!last || Math.hypot(p2[0] - last[0], p2[1] - last[1]) > 2) { MP.draw.push(p2); mpInkNow(); } });
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { mpDrawing = false; }));
 addEventListener('beforeunload', () => { if (MP) { if (mpIsHost()) mpSend({t: 'bye'}); MP.net.close(); } });
 
 // invite pop-ups, checked while you're logged in and not already in a room

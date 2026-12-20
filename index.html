@@ -4115,8 +4115,8 @@ const renderFriends = async () => {
   const on = so.friends.filter(x => stOf(x.username).s !== 'off').length;
   frEl.innerHTML = `<div class="fgrid">
     ${fdd('profile', 'Profile', `@${esc(so.me.username || me.username || '')}`, profile, true)}
-    ${fdd('friends', 'Friends', `${so.friends.length} friend${so.friends.length === 1 ? '' : 's'}${so.friends.length ? ` · ${on} online` : ''}${so.incoming.length ? `<b>${so.incoming.length} new</b>` : ''}`, friends, true)}
     ${fdd('board', 'Leaderboard', 'Best scores of all players', `<div id="lbbox">${lbHTML()}</div>`, false)}
+    ${fdd('friends', 'Friends', `${so.friends.length} friend${so.friends.length === 1 ? '' : 's'}${so.friends.length ? ` · ${on} online` : ''}${so.incoming.length ? `<b>${so.incoming.length} new</b>` : ''}`, friends, true)}
   </div>`;
   if (fddOpen('board', false)) lbLoad();
 };

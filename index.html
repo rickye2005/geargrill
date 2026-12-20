@@ -1455,148 +1455,7 @@ const aTxt = (x, y, s, sz, fill, anc = 'middle') => `<text x="${x}" y="${y}" tex
 const aOp = (v) => ` opacity="${Math.max(0, Math.min(1, v)).toFixed(2)}"`;
 const aClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const aEase = u => { u = aClamp(u, 0, 1); return u * u * (3 - 2 * u); };
-// faces: two eyes (sp = gap between them) and a mouth, all in the same pixel language as the beam and coupons
-const aEyes = (cx, y, sp, mood, lx = 0, ly = 0) => {
-  const K = AC.k, W = AC.w; let o = ''; y = Math.round(y);
-  [Math.round(cx - sp / 2 - 1), Math.round(cx + sp / 2 - 1)].forEach((ex, i) => {
-    const R = i === 1;
-    if (mood === 'shut') o += px(ex, y + 1, 2, 1, K);
-    else if (mood === 'happy') o += px(ex, y + 1, 1, 1, K) + px(ex + 1, y, 1, 1, K) + px(ex + 2, y + 1, 1, 1, K);
-    else if (mood === 'strain') o += R ? px(ex + 1, y, 1, 1, K) + px(ex, y + 1, 1, 1, K) + px(ex + 1, y + 2, 1, 1, K) : px(ex, y, 1, 1, K) + px(ex + 1, y + 1, 1, 1, K) + px(ex, y + 2, 1, 1, K);
-    else if (mood === 'dizzy') o += px(ex, y, 1, 1, K) + px(ex + 2, y, 1, 1, K) + px(ex + 1, y + 1, 1, 1, K) + px(ex, y + 2, 1, 1, K) + px(ex + 2, y + 2, 1, 1, K);
-    else if (mood === 'wide') o += px(ex, y, 3, 3, W) + px(ex + 1 + Math.sign(lx), y + 1 + Math.sign(ly), 1, 1, K);
-    else if (mood === 'tired') o += px(ex, y, 2, 1, K) + px(ex, y + 1, 2, 1, W) + px(ex + (lx < 0 ? 0 : 1), y + 1, 1, 1, K);
-    else if (mood === 'angry') o += (R ? px(ex, y - 1, 1, 1, K) : px(ex + 1, y - 1, 1, 1, K)) + px(ex, y, 2, 2, W) + px(ex + (R ? 0 : 1), y + 1, 1, 1, K);
-    else o += px(ex, y, 2, 2, W) + px(ex + (lx < 0 ? 0 : 1), y + (ly < 0 ? 0 : 1), 1, 1, K);
-  });
-  return o;
-};
-const aMouth = (cx, y, kind) => {
-  const K = AC.k; cx = Math.round(cx); y = Math.round(y);
-  if (kind === 'smile') return px(cx - 2, y, 1, 1, K) + px(cx - 1, y + 1, 2, 1, K) + px(cx + 1, y, 1, 1, K);
-  if (kind === 'grin') return px(cx - 2, y, 4, 2, K) + px(cx - 1, y, 2, 1, AC.w);
-  if (kind === 'flat') return px(cx - 1, y, 3, 1, K);
-  if (kind === 'o') return px(cx - 1, y, 2, 2, K);
-  if (kind === 'O') return px(cx - 1, y, 3, 3, K) + px(cx, y + 1, 1, 1, AC.r);
-  if (kind === 'wavy') return px(cx - 2, y + 1, 1, 1, K) + px(cx - 1, y, 1, 1, K) + px(cx, y + 1, 1, 1, K) + px(cx + 1, y, 1, 1, K);
-  if (kind === 'grit') return px(cx - 2, y, 5, 3, K) + px(cx - 1, y + 1, 3, 1, AC.w);
-  if (kind === 'frown') return px(cx - 2, y + 1, 1, 1, K) + px(cx - 1, y, 2, 1, K) + px(cx + 1, y + 1, 1, 1, K);
-  return '';
-};
 const aBlink = (t, per = 3.7) => (t % per) < .12;
-/* 5. venturi: open the valve, the water speeds up through the throat and the middle pressure tube drops. Dewey the droplet rides along */
-const VT = {t: 0, ps: null, x: 12, cyc: -1, out: false, fx: [], land: -9};
-const venturi = () => {
-  const dt = .04; VT.t += dt;
-  const T = VT.t % 12, K = AC.k, cy = 40, cyc = Math.floor(VT.t / 12 + 1e-9), D = '#6fb0ff', DS = '#3d6be0';
-  if (cyc !== VT.cyc) { VT.cyc = cyc; VT.x = 12; VT.out = false; }
-  const q = T < 1.4 ? 0 : T < 3 ? aEase((T - 1.4) / 1.6) : T < 9.6 ? 1 : T < 11.2 ? 1 - aEase((T - 9.6) / 1.6) : 0;
-  const h = x => { if (x < 30 || x > 70) return 12; if (x < 44) return 12 - 7 * aEase((x - 30) / 14); if (x <= 56) return 5; return 5 + 7 * aEase((x - 56) / 14); };
-  if (!VT.ps) { VT.ps = []; let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) VT.ps.push({x: r() * 100, f: r() * 1.8 - .9}); }
-  let o = '';
-  // manometer stand in the back
-  o += px(0, 0, 100, 2, AC.s6) + px(8, 2, 84, 1, AC.s7);
-  // pipe interior water
-  for (let x = 0; x < 100; x++) { const hh = h(x), yT = Math.round(cy - hh), yB = Math.round(cy + hh); o += px(x, yT, 1, yB - yT, '#1c3577'); }
-  // streak particles
-  VT.ps.forEach(p => {
-    const v = 22 * 12 / h(p.x) * q; p.x += v * dt; if (p.x > 101) { p.x -= 103; }
-    const yy = cy + p.f * h(p.x) * .8, len = 1 + Math.floor(v / 14);
-    o += px(p.x - len + 1, yy, len, 1, v > 40 ? AC.cl : '#7fb8ff', aOp(.55 + .45 * (v / 50)));
-  });
-  // walls
-  for (let x = 0; x < 100; x++) { const hh = h(x), yT = Math.round(cy - hh) - 3, yB = Math.round(cy + hh); o += px(x, yT, 1, 1, K) + px(x, yT + 1, 1, 1, AC.s1) + px(x, yT + 2, 1, 1, AC.s3) + px(x, yB, 1, 1, AC.s3) + px(x, yB + 1, 1, 1, AC.s4) + px(x, yB + 2, 1, 1, K); }
-  [4, 26, 74, 96].forEach(fx => { const hh = h(fx); o += px(fx - 1, cy - hh - 5, 3, hh * 2 + 10, K) + px(fx, cy - hh - 4, 1, hh * 2 + 8, AC.s2); });
-  // manometer tubes: the water level drops where the flow is fast
-  [[16, 0], [50, 17], [84, 3]].forEach(([tx, dp], i) => {
-    const topP = Math.round(cy - h(tx) - 3), lvl = Math.round(7 + q * q * dp + Math.sin(VT.t * 3 + i) * .7 * q);
-    o += px(tx - 2, 3, 1, topP - 3, AC.s2) + px(tx + 2, 3, 1, topP - 3, AC.s2) + px(tx - 2, 3, 5, 1, AC.s2, ' opacity=".6"');
-    o += px(tx - 1, lvl, 3, topP - lvl, '#3d6be0') + px(tx - 1, lvl, 3, 1, AC.cl) + px(tx - 1 + Math.floor(VT.t * 6 + i) % 3, lvl, 1, 1, AC.w) + px(tx - 1, topP - 1, 3, 1, '#3d6be0');
-    for (let k = 6; k < topP; k += 4) o += px(tx + 3, k, 1, 1, AC.s5);
-  });
-  // gate valve handwheel: it turns to open the flow, then turns back to shut it
-  const wa = q * 540;
-  o += px(6, 21, 3, 5, AC.s4) + px(7, 21, 1, 5, AC.s2);
-  o += `<g transform="rotate(${aF(wa)} 7.5 17.5)"><circle cx="7.5" cy="17.5" r="3.6" fill="none" stroke="${K}" stroke-width="1.9"/><circle cx="7.5" cy="17.5" r="3.6" fill="none" stroke="${AC.r}" stroke-width="1.1"/>` +
-    `<rect x="7" y="14.2" width="1" height="6.6" fill="${AC.rd}"/><rect x="4.2" y="17" width="6.6" height="1" fill="${AC.rd}"/><rect x="6.8" y="13.6" width="1.4" height="1.2" fill="${AC.y}"/></g>` + px(7, 17, 1, 1, AC.yd);
-
-  // Dewey the droplet floats through once, then drifts back in from the left as the valve closes
-  const vAt = x => 22 * 12 / h(x) * q;
-  if (!VT.out) { const v = vAt(VT.x); VT.x += (14 * q + (v - 22 * q) * .26) * dt; if (VT.x > 114) VT.out = true; }
-  let u = 0;
-  if (VT.out) { u = aClamp((T - 9.2) / 2.2, 0, 1); VT.x = -14 + 27 * (1 - (1 - u) * (1 - u)); if (u >= 1 && VT.land < VT.t - 5) VT.land = VT.t; }
-  const hx = VT.x, hv = vAt(hx), st = aClamp((hv - 22) / 30, 0, 1);
-  let ph = 'ride';
-  if (VT.out) ph = u >= 1 ? (VT.t - VT.land < .5 ? 'land' : 'idle') : 'back';
-  else if (q < .04) ph = 'idle';
-  else if (T < 2.3) ph = 'start';
-  else if (hx >= 27 && hx < 43) ph = 'squeeze';
-  else if (hx >= 43 && hx < 59) ph = 'zoom';
-  else if (hx >= 59 && hx < 72) ph = 'dizzy';
-  let bw = Math.round(10 + st * 5), bh = Math.min(11, Math.round(2 * h(hx) - 2)), yo = 0;
-  if (ph === 'dizzy') bw += Math.round(Math.sin(VT.t * 28));
-  if (ph === 'start' && T < 1.65) { bw += 2; bh -= 2; }
-  if (ph === 'land') { const k = (VT.t - VT.land) / .5; bw += Math.round(3 * (1 - k)); bh -= Math.round(3 * (1 - k)); }
-  const wave = ph === 'idle' && T > .2 && T < 1.3;
-  if (ph === 'idle') yo = wave ? -Math.round(Math.abs(Math.sin((T - .2) * Math.PI * 2)) * 2) : Math.round(Math.sin(VT.t * 3) * .6);
-  if (ph === 'ride' || ph === 'back') yo = Math.round(Math.sin(VT.t * 6) * 1.1);
-  if (ph === 'start') yo = -Math.round(Math.abs(Math.sin(T * 14)) * 1.5);
-  const bx = Math.round(hx - bw / 2), by = Math.round(cy - bh / 2) + yo, c = bx + bw / 2;
-  // a trail of little bubbles when it is moving fast, and speed lines in the throat
-  if (hv > 30 && Math.random() < .5) VT.fx.push({x: bx - 1, y: by + 2 + Math.random() * (bh - 4), a: 0});
-  VT.fx = VT.fx.filter(b => (b.a += dt) < .5);
-  VT.fx.forEach(b => { b.x += 6 * dt; o += px(b.x, b.y, 1, 1, AC.cl, aOp(1 - b.a / .5)); });
-  if (ph === 'zoom') { const f = Math.floor(VT.t * 25) % 2; for (let k = 0; k < 3; k++) o += px(bx - 5 - k * 2 - f, by + 2 + k * 2, 4, 1, AC.w, aOp(.75)); }
-  // arms
-  const A = AC.bl, sy = by + Math.floor(bh / 2), L = bx - 1, Rx = bx + bw;
-  const arm = (pose, side) => {
-    const s = side < 0 ? -1 : 1, x0 = side < 0 ? L : Rx;
-    if (pose === 'down') return px(x0, sy + 1, 1, 1, A) + px(x0 + s, sy + 2, 1, 1, A) + px(x0 + s, sy + 3, 1, 1, A);
-    if (pose === 'up') return px(x0, sy - 1, 1, 1, A) + px(x0 + s, sy - 2, 1, 1, A) + px(x0 + s, sy - 3, 1, 1, A) + px(x0 + s, sy - 4, 1, 1, A);
-    if (pose === 'out') return px(x0, sy, 1, 1, A) + px(x0 + s, sy, 1, 1, A) + px(x0 + 2 * s, sy - 1, 1, 1, A);
-    if (pose === 'back') return side < 0 ? px(x0, sy, 1, 1, A) + px(x0 - 1, sy + 1, 1, 1, A) + px(x0 - 2, sy + 1, 1, 1, A) : px(x0, sy + 1, 1, 1, A);
-    return '';
-  };
-  const wig = Math.floor(VT.t * 12) % 2;
-  let aL = 'down', aR = 'down';
-  if (wave) aR = Math.floor(T * 8) % 2 ? 'up' : 'out';
-  else if (ph === 'start') { aL = wig ? 'up' : 'out'; aR = wig ? 'out' : 'up'; }
-  else if (ph === 'ride' || ph === 'squeeze') { aL = 'back'; aR = 'back'; }
-  else if (ph === 'zoom' || ph === 'land') { aL = 'up'; aR = 'up'; }
-  else if (ph === 'dizzy') { aL = wig ? 'out' : 'down'; aR = wig ? 'down' : 'out'; }
-  else if (ph === 'back') aR = Math.floor(VT.t * 4) % 2 ? 'up' : 'out';
-  if (ph === 'ride' && hx > 72) { aL = 'down'; aR = Math.floor(VT.t * 4) % 2 ? 'up' : 'out'; }
-  o += arm(aL, -1) + arm(aR, 1);
-  // body: a round drop with a shine, a darker belly and a pointy top when it is not squashed
-  const rr = (x, y, w, ht, col, cut) => { let s = ''; for (let r = 0; r < ht; r++) { const k = r < cut ? cut - r : r >= ht - cut ? r - (ht - cut) + 1 : 0; s += px(x + k, y + r, w - 2 * k, 1, col); } return s; };
-  o += rr(bx, by, bw, bh, K, 2) + rr(bx + 1, by + 1, bw - 2, bh - 2, D, 1) + px(bx + 2, by + bh - 2, bw - 4, 1, DS);
-  o += px(bx + 2, by + 2, 2, 1, AC.w, ' opacity=".9"') + px(bx + 2, by + 3, 1, 1, AC.w, ' opacity=".6"');
-  if (st < .25 && ph !== 'squeeze' && bh >= 10) {
-    const tc = Math.round(c - .5) - (hv > 10 ? 1 : 0);
-    o += px(tc, by - 2, 1, 1, K) + px(tc - 1, by - 1, 1, 1, K) + px(tc + 1, by - 1, 1, 1, K) + px(tc, by - 1, 1, 2, D);
-  }
-  // face
-  const sp = 4 + Math.floor((bw - 10) / 2), ey = by + (bh >= 10 ? 3 : 2), my = by + bh - (bh >= 10 ? 4 : 3);
-  let eyes = 'ok', mouth = 'smile', lx = 1, ly = 0;
-  if (ph === 'idle') { lx = Math.sin(VT.t * 1.7) > 0 ? 1 : -1; eyes = aBlink(VT.t, 2.3) ? 'shut' : wave ? 'happy' : 'ok'; }
-  else if (ph === 'start') { eyes = 'wide'; mouth = 'O'; ly = -1; }
-  else if (ph === 'squeeze') { eyes = 'strain'; mouth = 'grit'; }
-  else if (ph === 'zoom') { eyes = 'happy'; mouth = Math.floor(VT.t * 5) % 3 ? 'grin' : 'O'; }
-  else if (ph === 'dizzy') { eyes = 'dizzy'; mouth = 'o'; }
-  else if (ph === 'back') { eyes = aBlink(VT.t, 1.9) ? 'shut' : 'happy'; }
-  else if (ph === 'land') { eyes = 'happy'; mouth = 'grin'; }
-  else if (hx > 72) { lx = -1; eyes = aBlink(VT.t, 2.1) ? 'shut' : 'happy'; mouth = 'grin'; }
-  else if (aBlink(VT.t, 2.4)) eyes = 'shut';
-  if (eyes === 'ok') [Math.round(c - sp / 2 - 1), Math.round(c + sp / 2 - 1)].forEach(ex => { o += px(ex, ey, 2, 3, AC.w) + px(ex + (lx < 0 ? 0 : 1), ey + (ly < 0 ? 0 : 1), 1, 2, K); });
-  else o += aEyes(c, ey + (eyes === 'shut' || eyes === 'happy' ? 1 : 0), sp, eyes, lx, ly);
-  o += aMouth(c, mouth === 'O' || mouth === 'grit' ? my - 1 : my, mouth);
-  if (eyes === 'happy') o += px(bx + 1, my - 1, 1, 1, AC.p, aOp(.85)) + px(bx + bw - 2, my - 1, 1, 1, AC.p, aOp(.85));
-  if (ph === 'zoom' && Math.random() < .4) { const sx = bx + Math.random() * bw, sy2 = by - 3 - Math.random() * 3; o += px(sx, sy2, 1, 1, AC.y) + px(sx - 1, sy2 + 1, 1, 1, AC.yl, aOp(.6)) + px(sx + 1, sy2 + 1, 1, 1, AC.yl, aOp(.6)); }
-  if (ph === 'dizzy') for (let k = 0; k < 3; k++) { const a = VT.t * 9 + k * TAU / 3; o += px(c + Math.cos(a) * 5 - .5, by - 3 + Math.sin(a) * 1.3, 1, 1, k ? AC.y : AC.w); }
-  if (ph === 'squeeze') o += px(bx + bw - 1, by - 1 + Math.floor(VT.t * 6) % 3, 1, 2, AC.c);
-  return o;
-};
-
 /* ===== machine reels: real mechanisms in slow-mo first, then wound all the way up to full speed ===== */
 const aGears = [[0, 1], [4.2, 2], [6.2, 4], [7.7, 8], [8.9, 16], [9.9, 48]], aLoop = 14.8;
 // one clock per machine: stage 0 is slow-mo, each step doubles, stage 5 is full speed, 6 winds back down
@@ -1805,7 +1664,7 @@ const rdFace = (S, hx, hy, lastI, age, slow) => {
   return o;
 };
 const SCENES = [[tensile, 'Pixel tensile coupons of different materials being pulled apart'], [beamTest, 'Pixel beam load test cracking under weights'], [beest, 'Pixel Strandbeest-style walking machine on Jansen linkage legs'],
-  [venturi, 'Pixel water droplet speeding through a venturi with pressure tubes'], [radial, 'Pixel nine-cylinder radial engine firing in slow motion, then spinning up to full speed']];
+  [radial, 'Pixel nine-cylinder radial engine firing in slow motion, then spinning up to full speed']];
 // hero: one animation per visit, picked at random (?reel=N shows a specific one)
 const screenEl = scene.parentElement;
 scene.remove();

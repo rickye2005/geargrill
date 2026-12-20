@@ -111,6 +111,31 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .belt{animation:belt .9s steps(2) infinite}
 @keyframes belt{to{transform:translateX(-8px)}}
 .h-title{grid-area:title;align-self:center}
+/* daily challenge: a tear-off ticket under the title, not another mode button */
+.daily{max-width:410px;margin-top:30px;background:#fff7dc;color:#1f122b;transform:rotate(-1.2deg);box-shadow:-4px 0 0 0 #160c2a,4px 0 0 0 #160c2a,0 -4px 0 0 #160c2a,0 4px 0 0 #160c2a,10px 10px 0 0 rgba(22,12,42,.35)}
+.daily:empty{display:none}
+.dhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#ff4d5e;color:#ffffff;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;border-bottom:4px solid #160c2a}
+.dhd span:last-child{color:#ffe0e3}
+.dbody{display:flex;align-items:center;gap:16px;padding:16px 16px 4px}
+.dnum{font:700 30px/1 "IBM Plex Mono",monospace}
+.dsq{display:flex;gap:6px}
+.dsq i{width:22px;height:22px;background:#efe3bd;box-shadow:inset 0 0 0 3px #160c2a}
+.dsq i.ok{background:#2fb36b}.dsq i.no{background:#ff5a4e}
+.dstk{display:flex;align-items:center;gap:6px;margin-left:auto;font:700 22px/1 "IBM Plex Mono",monospace;color:#d9480f}
+.dstk svg{width:20px;height:24px}
+.dstk.cold{color:#9a8c6a}.dstk.cold svg{filter:grayscale(1);opacity:.55}
+.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px 16px}
+.dgo{min-height:42px;padding:0 16px;border:0;background:#ffd23f;color:#160c2a;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #160c2a,5px 5px 0 0 #160c2a;transition:transform .08s,box-shadow .08s}
+.dgo:hover{transform:translate(-1px,-1px);box-shadow:0 0 0 3px #160c2a,6px 6px 0 0 #160c2a}
+.dgo:active{transform:translate(4px,4px);box-shadow:0 0 0 3px #160c2a,1px 1px 0 0 #160c2a}
+.dgo.dshare{background:#38d6ff}
+.dscr{font:700 22px/1 "IBM Plex Mono",monospace}
+.dnext{font:400 18px/1 "VT323",monospace;color:#6b5a3a}
+.dnext b{font:600 15px/1 "IBM Plex Mono",monospace;color:#1f122b}
+.dfz{display:inline-flex;align-items:center;gap:6px;font:400 17px/1 "VT323",monospace;color:#1f7aa8}
+.dfz svg{width:14px;height:14px}
+@media (max-width:760px){.daily{max-width:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.dgo{transition:none}}
 .h-title h1{font-size:clamp(24px,3.6vw,42px)}
 .lede{font-size:18px;max-width:34em;margin:18px 0 0}
 .screen{grid-area:pic;position:relative;min-height:380px;background:var(--screen)}
@@ -126,6 +151,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       <div class="h-title">
         <h1>Mech Eng Interview Prep</h1>
         <p class="lede">Don't get grilled in your mech technical.</p>
+        <div class="daily" id="daily"></div>
       </div>
       <div class="screen px"><svg id="scene" viewBox="0 0 100 64" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" role="img" aria-label="Pixel-art engineering animation"></svg></div>
     </div>
@@ -220,6 +246,50 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .side button[aria-selected=true]{background:var(--coin);color:var(--dark);box-shadow:-3px 0 0 0 var(--dark),3px 0 0 0 var(--dark),0 -3px 0 0 var(--dark),0 3px 0 0 var(--dark)}
 .sheet{background:var(--panel);padding:clamp(20px,3vw,32px);min-height:380px}
 .lhook{margin:10px 0 0;font:400 24px/1.25 "VT323",monospace;color:var(--muted)}
+/* Learn overview: mastery web, mistake review, topics */
+.side .shome{font-weight:700}
+.wbox{margin-top:20px;padding:14px 10px 16px;background:var(--bg);box-shadow:-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink),0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink)}
+.web{display:block;width:100%;max-width:660px;height:auto;margin:0 auto;overflow:visible}
+.web .wring{fill:none;stroke:var(--ink);stroke-opacity:.18;stroke-width:1.5;stroke-dasharray:4 4}
+.web .wring.out{stroke-opacity:.45;stroke-dasharray:none;stroke-width:2}
+.web .wax{stroke:var(--ink);stroke-opacity:.15;stroke-width:1.5}
+.web .wfill{fill:#ff4d8d;fill-opacity:.32;stroke:#ff4d8d;stroke-width:3;stroke-linejoin:round}
+.web .wdot{fill:#ff4d8d;stroke:var(--ink);stroke-width:2}
+.web .wlab{cursor:pointer;outline:0}
+.web .wn{font:600 16px "Pixelify Sans",sans-serif;fill:var(--ink)}
+.web .wp{font:700 14px "IBM Plex Mono",monospace;fill:#ff4d8d}
+.web .wp.none{fill:var(--muted)}
+.web .wlab:hover .wn,.web .wlab:focus-visible .wn{text-decoration:underline}
+.web .wempty{font:400 24px "VT323",monospace;fill:var(--muted)}
+.web .ws{display:none}
+@media (max-width:640px){.web .wl{display:none}.web .ws{display:inline;font-size:27px}.web .wp{font-size:23px;transform:translateY(8px)}.web .wempty{font-size:30px}.wbox{padding:22px 4px 16px}}
+@media (max-width:520px){.revb{gap:12px;padding:16px}.revb svg{width:34px;height:34px}.revn{min-width:46px;font-size:22px}}
+.wsum{margin:4px 0 0;text-align:center;font:400 21px/1.3 "VT323",monospace;color:var(--muted)}
+.wsum button{border:0;background:none;padding:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer}
+.revb{display:flex;align-items:center;gap:18px;width:100%;margin-top:28px;padding:18px 22px;border:0;background:#ffd23f;color:#160c2a;text-align:left;cursor:pointer;box-shadow:-4px 0 0 0 #160c2a,4px 0 0 0 #160c2a,0 -4px 0 0 #160c2a,0 4px 0 0 #160c2a,8px 8px 0 0 #ff4d8d;transition:transform .08s,box-shadow .08s}
+.revb:hover{transform:translate(-2px,-2px);box-shadow:-4px 0 0 0 #160c2a,4px 0 0 0 #160c2a,0 -4px 0 0 #160c2a,0 4px 0 0 #160c2a,10px 10px 0 0 #ff4d8d}
+.revb:active{transform:translate(5px,5px);box-shadow:-4px 0 0 0 #160c2a,4px 0 0 0 #160c2a,0 -4px 0 0 #160c2a,0 4px 0 0 #160c2a,3px 3px 0 0 #ff4d8d}
+.revb svg{flex:none;width:48px;height:48px}
+.revt{flex:1;display:grid;gap:9px}
+.revt b{font:400 clamp(14px,1.8vw,18px)/1.2 "Press Start 2P",monospace;text-transform:uppercase}
+.revt span{font:500 16px/1.35 "IBM Plex Sans",sans-serif}
+.revn{flex:none;min-width:58px;padding:11px 12px;background:#160c2a;color:#ffd23f;font:700 26px/1 "IBM Plex Mono",monospace;text-align:center}
+.revb.none{background:var(--bg);color:var(--muted);cursor:default;box-shadow:none;outline:3px dashed color-mix(in srgb,var(--ink) 40%,transparent);outline-offset:-3px;transform:none}
+.revb.none svg{opacity:.5;filter:grayscale(1)}
+.revb.none .revn{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--muted)}
+.lth{margin:38px 0 14px;font:400 14px/1.2 "Press Start 2P",monospace;text-transform:uppercase}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;padding:3px}
+.ltl{display:grid;gap:9px;align-content:start;padding:14px 14px 15px;border:0;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;box-shadow:-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink),0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink);transition:transform .1s}
+.ltl:hover{transform:translateY(-3px);background:var(--coin);color:var(--dark)}
+.ltl.lfeat{grid-column:1/-1}
+.ltn{font:700 17px/1.2 "Pixelify Sans",sans-serif}
+.ltb{height:8px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
+.ltb i{display:block;height:100%;background:#ff4d8d}
+.ltp{font:400 18px/1 "VT323",monospace;color:var(--muted)}
+.ltl:hover .ltp{color:var(--dark)}
+.lsec.lhit{outline:5px solid transparent;outline-offset:5px;animation:lhit 2s steps(10) forwards}
+@keyframes lhit{0%,55%{outline-color:#ffd23f}100%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.revb,.ltl{transition:none}.lsec.lhit{animation:none;outline-color:#ffd23f}}
 .ljump{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 8px;padding:2px}
 .ljump .chip{cursor:pointer;border:0}
 .ljump .chip:hover{background:var(--coin)}
@@ -350,6 +420,18 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .pips{display:flex;gap:6px}
   .pips i{width:16px;height:16px;background:#361b4d;box-shadow:0 0 0 2px #572b7e}
   .pips i.on{background:#ff4d8d;box-shadow:0 0 0 2px #ff4d8d,0 0 10px rgba(255,77,141,.6)}
+  .pips.dp i.ok{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a}.pips.dp i.no{background:#ff5a4e;box-shadow:0 0 0 2px #ff5a4e}
+  .fbb{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:22px}
+  .fbb .nbtn{margin-top:0}
+  .lrn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:0;background:none;color:#38d6ff;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #38d6ff}
+  .lrn svg{width:18px;height:18px}
+  .lrn:hover{background:rgba(56,214,255,.14)}
+  .fb .fbsave{font-size:14px;color:#b295c6}
+  .dres{display:flex;gap:12px;justify-content:center;margin:8px 0 20px}
+  .dres i{width:36px;height:36px;box-shadow:0 0 0 3px #f5eafd}
+  .dres i.ok{background:#2fb36b}.dres i.no{background:#ff5a4e}
+  .dnext2{margin:18px 0 0;font:400 21px/1.2 "VT323",monospace;color:#b295c6}
+  .dnext2 b{font:600 17px/1 "IBM Plex Mono",monospace;color:#f5eafd}
   .qn{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#e0cdee;white-space:nowrap}
   .combo{display:inline-block;margin-top:16px;padding:7px 10px;font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.45);animation:cmb 1.2s ease-in-out infinite}
   @keyframes cmb{50%{box-shadow:0 0 0 2px #ffd23f,0 0 26px rgba(255,210,63,.75)}}
@@ -1032,7 +1114,7 @@ const TOPICS = [
 ];
 
 /* pixel icons */
-const C = {n:'#4ee08a', k:'#14122b', w:'#ffffff', g:'#9aa3c7', y:'#ffd23f', r:'#ff6b5b', b:'#5c94fc', e:'#3d3a6b'};
+const C = {n:'#4ee08a', k:'#14122b', w:'#ffffff', g:'#9aa3c7', y:'#ffd23f', r:'#ff6b5b', b:'#5c94fc', e:'#3d3a6b', o:'#ff9a3c', i:'#9fe8ff'};
 const ICONS = {
   book: ['............','.kkkk..kkkk.','kwwwwkkwwwwk','kwggwkkwggwk','kwwwwkkwwwwk','kwggwkkwggwk','kwwwwkkwwwwk','kwggwkkwggwk','kwwwwkkwwwwk','kbbbbkkbbbbk','.kkkk..kkkk.','............'],
   choice: ['kkkkkkkkkkkk','kwwwwwwwwwwk','kwrrwwggggwk','kwrrwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk'],
@@ -1045,6 +1127,9 @@ const ICONS = {
   talk: ['..kkkkkkkkkkkk..','.kwwwwwwwwwwwwk.','kwwwwwwwwwwwwwwk','kwwwwwwwwwwwwwwk','kwwaawwbbwwccwwk','kwwaawwbbwwccwwk','kwwwwwwwwwwwwwwk','kwwwwwwwwwwwwwwk','.kwwwwwwwwwwwwk.','..kkkwwkkkkkkk..','....kwk.........','....kk..........','....k...........'],
   swordB: ['...kk...', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '.kkkkkk.', 'kggggggk', '.kkyykk.', '..kyyk..', '..kyyk..', '..kggk..', '..kkkk..'],
   swordR: ['...kk...', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '..kwgk..', '.kkkkkk.', 'kggggggk', '.kkyykk.', '..kyyk..', '..kyyk..', '..kggk..', '..kkkk..'],
+  flame: ['....k....', '...kok...', '...kook..', '..kooyok.', '.kooyyok.', '.koyyyook', 'kooyyyyok', 'koyywyyok', 'koyywwyok', '.koyyyok.', '..kkkkk..'],
+  ice: ['....i....', '.i..i..i.', '..i.i.i..', '...iii...', 'iiiiwiiii', '...iii...', '..i.i.i..', '.i..i..i.', '....i....'],
+  cards: ['..kkkkkkkkkk', '..kggggggggk', 'kkkkkkkkkkgk', 'kwwwwwwwwkgk', 'kwrwwwwrwkgk', 'kwwrwwrwwkgk', 'kwwwrrwwwkgk', 'kwwwrrwwwkgk', 'kwwrwwrwwkk.', 'kwrwwwwrwk..', 'kwwwwwwwwk..', 'kkkkkkkkkk..'],
   pencil: ['.........kk.','........krrk','.......kyyrk','......kyyyk.','.....kyyyk..','....kyyyk...','...kyyyk....','..kwwyk.....','.kwwwk......','.kkwk.......','kkk.........','............']
 };
 const pix = rows => {
@@ -1716,7 +1801,7 @@ document.querySelectorAll('svg.lg').forEach(s => {
 });
 
 /* topics: home grid, hub tabs, sheet panel */
-let cur = TOPICS[0][0];
+let cur = 'home';
 const grid = document.getElementById('topic-grid');
 const side = document.getElementById('side');
 const sheet = document.getElementById('sheet');
@@ -1725,7 +1810,8 @@ const TSHORT = {mom: 'Mechanics'};
 grid.innerHTML = TOPICS.map((t, i) => `<button class="topic px${i === 0 ? ' tfeat' : ''}" data-t="${t[0]}" aria-label="${esc(t[1])}"><span class="tcube"><span class="tface tn">${esc(TSHORT[t[0]] || t[1])}</span><span class="tface ts">${esc(TSUB[t[0]] || '')}</span></span></button>`).join('');
 
 const renderHub = () => {
-  side.innerHTML = TOPICS.map(t => `<button role="tab" id="tab-${t[0]}" aria-selected="${t[0] === cur}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
+  side.innerHTML = `<button role="tab" id="tab-home" class="shome" aria-selected="${cur === 'home'}" data-t="home">Overview</button>` + TOPICS.map(t => `<button role="tab" id="tab-${t[0]}" aria-selected="${t[0] === cur}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
+  if (cur === 'home') { sheet.setAttribute('aria-labelledby', 'tab-home'); sheet.innerHTML = learnHome(); drawIcons(sheet); sheet.scrollTop = 0; return; }
   const t = TOPICS.find(x => x[0] === cur);
   sheet.setAttribute('aria-labelledby', 'tab-' + t[0]);
   sheet.innerHTML = `<h2>${esc(t[1])}</h2>${learnHTML(t)}`;
@@ -1739,11 +1825,18 @@ grid.addEventListener('click', e => {
   setTimeout(() => { b.classList.remove('press'); cur = b.dataset.t; renderHub(); location.hash = 'cheat-sheets'; }, 190);
 });
 sheet.addEventListener('click', e => {
+  const rv = e.target.closest('[data-rev]');
+  if (rv && !rv.disabled) { start('rev'); goView('multiple-choice'); return; }
+  const lt = e.target.closest('[data-lt]');
+  if (lt) { SND.play('blip'); trail.push({v: 'cheat-sheets', t: lt.dataset.lt}); cur = lt.dataset.lt; renderHub(); window.scrollTo(0, 0); return; }
   const j = e.target.closest('[data-j]');
   if (j) { document.getElementById(j.dataset.j)?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   const pl = e.target.closest('[data-lplay]');
   if (pl) { const m = pl.dataset.lplay; start(m); goView('multiple-choice'); }
 });
+sheet.addEventListener('keydown', e => { const lt = e.target.closest('g[data-lt]'); if (lt && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lt.dispatchEvent(new MouseEvent('click', {bubbles: true})); } });
+// the Learn link in the top bar or footer always opens the overview
+document.addEventListener('click', e => { if (e.target.closest('a[href="#cheat-sheets"]') && cur !== 'home') { cur = 'home'; renderHub(); } });
 side.addEventListener('click', e => {
   const b = e.target.closest('[data-t]');
   if (!b) return;
@@ -2519,11 +2612,200 @@ setInterval(() => {
   if (left <= 0) { const r = gameEl.querySelector('.qc'); const b = r ? r.getBoundingClientRect() : {left: 0, top: 0, width: 0}; answer('timeout', b.left + b.width / 2, b.top + 60); }
 }, 200);
 
+/* ===== study progress (saved in this browser): topic mastery, mistake review, daily challenge ===== */
+const STK = 'gg-study', DAY = 864e5;
+const STUDY = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(STK)); } catch (e) { /* ignore */ } d = d && typeof d === 'object' ? d : {}; return {m: d.m || {}, miss: d.miss || {}, daily: d.daily || {}}; })();
+const stSave = () => { try { localStorage.setItem(STK, JSON.stringify(STUDY)); } catch (e) { /* ignore */ } };
+const qKey = q => TMAP[q.t] ? TMAP[q.t][0] : null;
+const BYN = Object.fromEntries(BANK.map(q => [q.n, q]));
+// mastery: right answers out of the last 20 in a topic, and it takes at least 5 answers to reach full strength
+const mastery = k => { const a = STUDY.m[k] || []; const r = a.reduce((s, x) => s + x, 0); return {v: r / Math.max(a.length, 5), n: a.length, r}; };
+// missed questions come back right away, then after 1 day, then 3; right each time it is due and it is cleared
+const SRS = [0, 1, 3];
+const study = (q, ok, from) => {
+  const k = qKey(q);
+  if (k) { const a = STUDY.m[k] = (STUDY.m[k] || []).concat(ok ? 1 : 0); if (a.length > 20) a.splice(0, a.length - 20); }
+  let out = null;
+  const m = STUDY.miss[q.n], now = Date.now();
+  if (from === 'rev' && m) {
+    if (ok) {
+      const due = now >= m.due;
+      if (due) m.box++;
+      if (m.box >= SRS.length) { delete STUDY.miss[q.n]; out = {cleared: true}; }
+      else { if (due) m.due = now + SRS[m.box] * DAY; out = {early: !due, box: m.box, due: m.due}; }
+    } else { m.box = 0; m.due = now; m.wrong++; out = {reset: true}; }
+  } else if (!ok) { STUDY.miss[q.n] = {box: 0, due: now, at: now, wrong: (m ? m.wrong : 0) + 1, from}; out = {saved: true}; }
+  stSave();
+  return out;
+};
+const missList = () => Object.keys(STUDY.miss).filter(n => BYN[n]).sort((a, b) => STUDY.miss[a].due - STUDY.miss[b].due);
+const missDue = () => missList().filter(n => STUDY.miss[n].due <= Date.now()).length;
+const inDays = t => { const d = Math.max(1, Math.round((t - Date.now()) / DAY)); return d === 1 ? 'tomorrow' : `in ${d} days`; };
+
+/* daily challenge: the same 5 questions for everyone on a given calendar day */
+const DAY0 = new Date(2026, 11, 20);
+const dayN = (d = new Date()) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - DAY0) / DAY) + 1;
+const dayDate = n => { const d = new Date(DAY0); d.setDate(d.getDate() + n - 1); return d; };
+const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const dailyQs = n => {
+  const R = seeded(n * 7919 + 17), used = new Set(), out = [];
+  ['e', 'e', 'n', 'n', 'h'].forEach(d => {
+    const pool = BANK.filter(q => q.d === d && !out.includes(q.id)).sort((a, b) => a.n < b.n ? -1 : 1);
+    const fresh = pool.filter(q => !used.has(qKey(q)));
+    const p = (fresh.length ? fresh : pool)[Math.floor(R() * (fresh.length || pool.length))];
+    out.push(p.id); used.add(qKey(p));
+  });
+  return out;
+};
+const DD = STUDY.daily;
+DD.res = DD.res || {};
+const dailyRes = n => DD.res[n] || null;
+const weekOf = n => Math.floor((n + 6) / 7);
+// one missed day a week is covered by a streak freeze
+const liveStreak = (n = dayN()) => {
+  if (!DD.last) return 0;
+  if (DD.last >= n - 1) return DD.streak || 0;
+  if (DD.last === n - 2 && DD.fz !== weekOf(n - 1)) return DD.streak || 0;
+  return 0;
+};
+const freezeReady = (n = dayN()) => DD.fz !== weekOf(n - 1) && DD.fz !== weekOf(n);
+const dailyFinish = (n, r) => {
+  if (DD.res[n]) return;
+  DD.res[n] = r; DD.part = null;
+  let froze = false;
+  if (DD.last === n - 1) DD.streak = (DD.streak || 0) + 1;
+  else if (DD.last === n - 2 && DD.fz !== weekOf(n - 1)) { DD.streak = (DD.streak || 0) + 1; DD.fz = weekOf(n - 1); froze = true; }
+  else DD.streak = 1;
+  DD.last = n; DD.best = Math.max(DD.best || 0, DD.streak);
+  Object.keys(DD.res).forEach(k => { if (+k < n - 60) delete DD.res[k]; });
+  stSave();
+  return froze;
+};
+const shareText = n => { const r = dailyRes(n) || []; const s = liveStreak(); return `GearGrill Daily #${n} ${r.map(x => x ? '🟩' : '🟥').join('')} ${r.filter(Boolean).length}/5${s > 1 ? ` 🔥${s}` : ''}\nhttps://geargrill.app`; };
+const shareDaily = async (btn, n) => {
+  const t = shareText(n);
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({text: t});
+    else { await navigator.clipboard.writeText(t); if (btn) { const o = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = o; }, 1600); } }
+  } catch (e) { /* cancelled */ }
+};
+const untilTomorrow = () => { const d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d; const h = Math.floor(t / 36e5), m = Math.floor(t / 6e4) % 60, s = Math.floor(t / 1e3) % 60; return [h, m, s].map(x => String(x).padStart(2, '0')).join(':'); };
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const dailyEl = document.getElementById('daily');
+const dailyCard = () => {
+  if (!dailyEl) return;
+  const n = dayN(), r = dailyRes(n), part = DD.part && DD.part.d === n ? DD.part.r : [], s = liveStreak(n), d = new Date();
+  const sq = [0, 1, 2, 3, 4].map(i => { const x = r ? r[i] : part[i]; return `<i class="${x === 1 ? 'ok' : x === 0 ? 'no' : ''}"></i>`; }).join('');
+  const fz = freezeReady(n) ? '<span class="dfz" title="Streak freeze ready: one missed day a week is covered"><svg data-icon="ice" aria-hidden="true"></svg>Freeze ready</span>' : '';
+  dailyEl.innerHTML = `<div class="dhd"><span>Daily challenge</span><span>${MON[d.getMonth()]} ${d.getDate()}</span></div>
+    <div class="dbody"><div class="dnum">#${n}</div><div class="dsq" aria-label="${r ? `${r.filter(Boolean).length} of 5 right` : `${part.length} of 5 answered`}">${sq}</div><div class="dstk${s ? '' : ' cold'}" title="Daily streak"><svg data-icon="flame" aria-hidden="true"></svg>${s}</div></div>
+    ${r ? `<div class="dfoot"><b class="dscr">${r.filter(Boolean).length}/5</b><button class="dgo dshare" data-daily="share">Share</button><span class="dnext">Next in <b id="dcount">${untilTomorrow()}</b></span></div>`
+        : `<div class="dfoot"><button class="dgo" data-daily="play">${part.length ? `Resume · Q${part.length + 1}` : "Play today's 5"}</button><span class="dnext">Same 5 for everyone</span>${fz}</div>`}`;
+  drawIcons(dailyEl);
+};
+dailyEl && dailyEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-daily]'); if (!b) return;
+  if (b.dataset.daily === 'share') { SND.play('blip'); shareDaily(b, dayN()); return; }
+  start('daily'); goView('multiple-choice');
+});
+setInterval(() => { const c = document.getElementById('dcount'); if (c && !document.hidden) { if (!dailyRes(dayN())) dailyCard(); else c.textContent = untilTomorrow(); } }, 1000);
+
+/* "Review this concept": find the Learn section that best matches a question */
+const STOPW = new Set('the a an of to in on at for and or is are be by it its this that with as from what which why how when you your into than then can does do not no more most less any each both same per has have was were will would should could about over under between also only just very much many such'.split(' '));
+const toks = s => String(s || '').toLowerCase().replace(/[{}_^|*`\\[\]()]/g, ' ').split(/[^a-z0-9σετμω]+/).filter(w => w.length > 2 && !STOPW.has(w)).map(w => w.replace(/(ies)$/, 'y').replace(/(?<!s)s$/, ''));
+let SECIX = null;
+const secIndex = () => {
+  if (SECIX) return SECIX;
+  const all = [], df = {};
+  Object.keys(LEARN).forEach(k => (LEARN[k].s || []).forEach((s, i) => {
+    const body = [s.p, (s.f || []).flat(), (s.l || []).flat(), (s.ex || []).flat(), s.trap, s.tip].flat().filter(Boolean).join(' ');
+    const h = new Set(toks(s.h)), b = new Set(toks(body).concat([...h]));
+    all.push({k, i, h, b}); b.forEach(w => { df[w] = (df[w] || 0) + 1; });
+  }));
+  return SECIX = {all, idf: w => Math.log(1 + all.length / (df[w] || 1))};
+};
+const conceptFor = q => {
+  const k = qKey(q); if (!k || !LEARN[k]) return {k: k || 'interview', i: -1};
+  const ix = secIndex(), qt = new Set(toks([q.q, q.a && q.a[0] && q.a[0][0], q.x, q.ans].join(' ')));
+  let best = -1, bs = 0;
+  ix.all.filter(s => s.k === k).forEach(s => { let sc = 0; qt.forEach(w => { if (s.b.has(w)) sc += ix.idf(w) * (s.h.has(w) ? 3 : 1); }); if (sc > bs) { bs = sc; best = s.i; } });
+  return {k, i: bs > 2 ? best : -1};
+};
+const openConcept = q => {
+  const c = conceptFor(q);
+  if (cur !== c.k) trail.push({v: 'cheat-sheets', t: c.k});
+  cur = c.k; renderHub(); goView('cheat-sheets');
+  if (c.i >= 0) setTimeout(() => { const el = document.getElementById(`ls-${c.k}-${c.i}`); if (el) { el.scrollIntoView({block: 'start'}); el.classList.remove('lhit'); void el.offsetWidth; el.classList.add('lhit'); } }, 60);
+};
+
+/* the Learn landing page: mastery web, mistake review, then the topics */
+const WEBT = [['statics', 'Statics', 'Statics'], ['mom', 'Mechanics', 'Mech'], ['materials', 'Materials', 'Matls'], ['design', 'Machine design', 'Design'], ['dynamics', 'Dynamics', 'Dyn'], ['vib', 'Vibrations', 'Vib'], ['thermo', 'Thermo', 'Thermo'], ['fluids', 'Fluids', 'Fluids'], ['heat', 'Heat transfer', 'Heat'], ['mfg', 'Manufacturing', 'Mfg'], ['gdt', 'GD&T', 'GD&T'], ['cad', 'CAD & FEA', 'CAD']];
+const webSVG = () => {
+  const cx = 300, cy = 200, R = 135, N = WEBT.length, M = WEBT.map(([k]) => mastery(k));
+  const at = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const poly = f => WEBT.map((_, i) => at(i, f(i)).map(v => v.toFixed(1)).join(',')).join(' ');
+  let o = '';
+  [.25, .5, .75, 1].forEach(r => { o += `<polygon points="${poly(() => R * r)}" class="wring${r === 1 ? ' out' : ''}"/>`; });
+  WEBT.forEach((_, i) => { const [x, y] = at(i, R); o += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="wax"/>`; });
+  const any = M.some(m => m.n);
+  if (any) {
+    o += `<polygon points="${poly(i => Math.max(4, R * M[i].v))}" class="wfill"/>`;
+    WEBT.forEach((_, i) => { const [x, y] = at(i, Math.max(4, R * M[i].v)); o += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" class="wdot"/>`; });
+  }
+  // long names on wide screens, short ones on phones (CSS picks)
+  WEBT.forEach(([k, nm, sh], i) => {
+    const [x, y] = at(i, R + 26), a = Math.cos(-Math.PI / 2 + i * 2 * Math.PI / N), anc = Math.abs(a) < .2 ? 'middle' : a > 0 ? 'start' : 'end', m = M[i], X = x.toFixed(1);
+    o += `<g class="wlab" data-lt="${k}" role="button" tabindex="0" aria-label="${esc(nm)}: ${m.n ? Math.round(m.v * 100) + '% mastery' : 'not started'}"><text x="${X}" y="${(y - 3).toFixed(1)}" text-anchor="${anc}" class="wn wl">${esc(nm)}</text><text x="${X}" y="${(y - 5).toFixed(1)}" text-anchor="${anc}" class="wn ws">${esc(sh)}</text><text x="${X}" y="${(y + 14).toFixed(1)}" text-anchor="${anc}" class="wp${m.n ? '' : ' none'}">${m.n ? Math.round(m.v * 100) + '%' : '—'}</text></g>`;
+  });
+  if (!any) o += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" class="wempty">Answer questions to grow your web</text>`;
+  return `<svg class="web" viewBox="0 0 600 400" role="img" aria-label="Topic mastery web">${o}</svg>`;
+};
+const learnHome = () => {
+  const L = missList(), due = missDue(), ms = WEBT.map(([k, nm]) => ({k, nm, ...mastery(k)})).filter(x => x.n);
+  const strong = ms.slice().sort((a, b) => b.v - a.v)[0], weak = ms.slice().sort((a, b) => a.v - b.v)[0];
+  const tiles = TOPICS.map(([k, nm]) => { const m = k === 'interview' ? null : mastery(k); return `<button class="ltl${k === 'interview' ? ' lfeat' : ''}" data-lt="${k}"><span class="ltn">${esc(nm)}</span>${m ? `<span class="ltb"><i style="width:${Math.round(m.v * 100)}%"></i></span><span class="ltp">${m.n ? `${Math.round(m.v * 100)}% · ${m.n} answered` : 'Not started'}</span>` : '<span class="ltp">Start here</span>'}</button>`; }).join('');
+  return `<h2>Your study map</h2>
+  <p class="lhook">Leans toward the topics you're strong in. Built from your last 20 answers per topic in Classic, Endless, For You and the daily.</p>
+  <div class="wbox">${webSVG()}${ms.length > 1 && strong.k !== weak.k ? `<p class="wsum">Strongest: <button data-lt="${strong.k}">${esc(strong.nm)}</button> · Needs work: <button data-lt="${weak.k}">${esc(weak.nm)}</button></p>` : ''}</div>
+  <button class="revb${L.length ? '' : ' none'}" data-rev${L.length ? '' : ' disabled'}><svg data-icon="cards" aria-hidden="true"></svg><span class="revt"><b>Review mistakes</b><span>${L.length ? `${due ? `${due} due now` : 'Nothing due yet, practise anyway'} · comes back after 1 day, then 3` : 'Questions you get wrong in Classic, Endless, For You and the daily land here.'}</span></span><span class="revn">${L.length}</span></button>
+  <h3 class="lth">Topics</h3>
+  <div class="ltiles">${tiles}</div>`;
+};
+const studyHud = A => {
+  if (S.mode === 'daily') {
+    const ok = S.dres.filter(Boolean).length;
+    return `<div class="hud2"><div class="pan"><span class="pl">Daily</span><span class="big">#${S.dn}</span></div><div class="mid"><span class="pips dp">${[0, 1, 2, 3, 4].map(i => `<i class="${S.dres[i] === 1 ? 'ok' : S.dres[i] === 0 ? 'no' : i < S.n ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Q ${S.n} / 5</span></div><div class="pan r"><span class="pl">Correct</span><span class="big cyan">${ok}</span></div></div>`;
+  }
+  return `<div class="hud2"><div class="pan"><span class="pl">In your deck</span><span class="big">${missList().length}</span></div><div class="mid"><span class="qn">Q ${S.n} / ${S.rq.length}</span></div><div class="pan r"><span class="pl">Cleared</span><span class="big cyan">${S.rcl}</span></div></div>`;
+};
+const studySub = A => {
+  const r = A.srs || {};
+  if (S.mode === 'daily') return A.ok ? 'Nice' : 'Saved to your mistakes';
+  if (A.ok) return r.cleared ? 'Cleared from your mistakes!' : r.early ? `Right. It locks in when it's due ${inDays(r.due)}` : `Right. Back ${inDays(r.due)} to lock it in`;
+  return 'Back to the start of the deck';
+};
+const studyOverHTML = () => {
+  if (S.mode === 'daily') {
+    const r = dailyRes(S.dn) || S.dres, ok = r.filter(Boolean).length, s = liveStreak();
+    return `<div class="tbar"><span></span><span class="mtag">Daily #${S.dn}</span>${sndBtn()}</div><div class="over2"><p class="go ${ok >= 4 ? 'hs' : 'end'}">${['Ouch', 'Rough one', 'Getting there', 'Solid', 'So close', 'Perfect day!'][ok]}</p>
+      <div class="dres">${r.map(x => `<i class="${x ? 'ok' : 'no'}"></i>`).join('')}</div>
+      <div class="stats2"><div class="stat"><span>Score</span><b class="pink">${ok}/5</b></div><div class="stat"><span>Streak</span><b class="cyan">${s}</b></div><div class="stat"><span>Best</span><b>${DD.best || s}</b></div></div>
+      ${S.froze ? '<p class="newhi">Streak freeze used for yesterday</p>' : ''}<p class="dnext2">Next daily in <b id="dcount">${untilTomorrow()}</b></p>
+      <div class="obtns"><button class="nbtn" data-act="share">Share result</button>${ok < 5 ? '<button class="nbtn gd" data-act="tolearn">Review mistakes</button>' : ''}<button class="nbtn cy" data-act="menu">Home</button></div></div>`;
+  }
+  const left = missList().length, tot = S.n;
+  return `<div class="tbar"><span></span><span class="mtag">Review mistakes</span>${sndBtn()}</div><div class="over2"><p class="go ${left ? 'end' : 'hs'}">${left ? 'Review done' : 'Deck cleared!'}</p>
+    <div class="stats2"><div class="stat"><span>Right</span><b class="pink">${S.rok}/${tot}</b></div><div class="stat"><span>Cleared</span><b class="cyan">${S.rcl}</b></div><div class="stat"><span>Still in deck</span><b>${left}</b></div></div>
+    ${left ? `<p class="dnext2">${missDue() ? `${missDue()} still due now` : 'Come back tomorrow to lock in the ones you got right'}</p>` : ''}
+    <div class="obtns">${left ? '<button class="nbtn" data-act="mode" data-v="rev">Review again</button>' : ''}<button class="nbtn cy" data-act="tolearn">Back to Learn</button><button class="nbtn gd" data-act="menu">Home</button></div></div>`;
+};
+
 /* run logic */
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = () => {
   if (S.devRun) { const id = S.devRun.list[S.devRun.pos++]; return id == null ? null : BANK[id]; }
   if (S.mode === 'fy') { const id = S.fy.qs[S.n]; return id == null ? null : BANK[id]; }
+  if (S.mode === 'rev' || S.mode === 'daily') { const id = S.rq[S.n]; return id == null ? null : BANK[id]; }
   if (S.mode === 'normal' || S.mode === 'inf') {
     let un = BANK.filter(q => !S.seen.includes(q.id) && q.id !== S.cur);
     if (!un.length && S.mode === 'inf') { S.seen = []; un = BANK.filter(q => q.id !== S.cur); }
@@ -2551,6 +2833,19 @@ const nextQ = first => {
   if (S.mode === 'normal' && S.n > 1 && lvl(S.n) !== lvl(S.n - 1)) { SND.play('level'); lock(1200); banner('LEVEL ' + lvl(S.n), 'Harder questions incoming', 'lvl'); }
 };
 const start = (mode, keep) => {
+  if (mode === 'rev' || mode === 'daily') {
+    const dn = dayN();
+    let qs, res = [];
+    if (mode === 'rev') { qs = missList().map(n => BYN[n].id); if (!qs.length) return; }
+    else { if (dailyRes(dn)) return; qs = dailyQs(dn); if (DD.part && DD.part.d === dn) res = DD.part.r.slice(); }
+    Object.assign(S, {mode, score: 0, prev: 0, lives: 3, lost: -1, n: res.length, streak: 0, best: 0, seen: [], cur: null, ans: null, newHi: false, cleared: false, rq: qs, dres: res, rcl: 0, rok: 0, dn, froze: false});
+    SND.play('coin');
+    nextQ(true);
+    lock(1400);
+    banner(mode === 'rev' ? 'REVIEW' : 'DAILY #' + dn, mode === 'rev' ? `${qs.length} mistake${qs.length > 1 ? 's' : ''} to fix` : res.length ? `Picking up at Q${res.length + 1}` : '5 questions. Same for everyone.', 'lvl', 820);
+    setTimeout(() => { banner('GO!', '', 'ok', 620); SND.play('go'); }, 780);
+    return;
+  }
   if (mode === 'fy' && !keep) { Object.assign(S, {mode, screen: 'fypick', fy: {sel: (S.fy && S.fy.sel) || [], fmt: S.fy && S.fy.fmt}, n: 0, cur: null, ans: null}); SND.play('coin'); render(); toTop(); return; }
   Object.assign(S, {mode, score:0, prev:0, lives:3, lost:-1, n:0, streak:0, best:0, hiStart:hiS, seen:[], cur:null, ans:null, newHi:false, cleared:false});
   SND.play('coin');
@@ -2575,6 +2870,8 @@ const fyToDI = count => {
   SND.play(count ? 'level' : 'coin');
 };
 const endRun = (cleared, quit) => {
+  if (S.mode === 'daily' && S.dres.length >= 5) S.froze = !!dailyFinish(S.dn, S.dres.slice(0, 5));
+  if (S.mode === 'rev' || S.mode === 'daily') { S.screen = 'over'; render(); toTop(); SND.play(S.mode === 'daily' && S.dres.filter(Boolean).length === 5 ? 'fanfare' : 'level'); dailyCard(); return; }
   S.cleared = cleared;
   S.quit = !!quit;
   S.newHi = saveHi();
@@ -2602,6 +2899,9 @@ const answer = (p, cx, cy) => {
   } else ok = p === 0;
   S.prev = S.score;
   S.ans = {pick:p, ok, note, timeout: p === 'timeout'};
+  if (!S.devRun) S.ans.srs = study(q, ok, S.mode);
+  if (S.mode === 'daily') { S.dres.push(ok ? 1 : 0); DD.part = {d: S.dn, r: S.dres.slice()}; stSave(); }
+  if (S.mode === 'rev') { if (ok) S.rok++; if (S.ans.srs && S.ans.srs.cleared) S.rcl++; }
   if (S.mode === 'fy') S.fy.res.push({id: q.id, t: S.fy.tmap[q.id], ok, timeout: p === 'timeout', time: Math.round(S.fy.total - fyLeft())});
   if (ok) {
     S.streak++;
@@ -2652,9 +2952,9 @@ const menuHTML = () => `<div class="mhead"><h2 class="chroma">Select mode</h2>${
 const playHTML = () => {
   const q = BANK[S.cur], A = S.ans, nm = S.mode === 'normal', L = lvl(S.n);
   const fy = S.mode === 'fy';
-  const top = `<div class="tbar"><button class="ib" data-act="quit"><i class="bk"></i>${fy && S.fy.fmt === 'mc' && S.fy.res && S.fy.res.length ? 'Finish' : 'Quit'}</button><span class="mtag">${S.devRun ? `Dev · ${S.devRun.pos} / ${S.devRun.list.length}` : nm ? 'Classic run' : fy ? 'For You' : 'Endless'}</span>${sndBtn()}</div>`;
+  const top = `<div class="tbar"><button class="ib" data-act="quit"><i class="bk"></i>${fy && S.fy.fmt === 'mc' && S.fy.res && S.fy.res.length ? 'Finish' : 'Quit'}</button><span class="mtag">${S.devRun ? `Dev · ${S.devRun.pos} / ${S.devRun.list.length}` : nm ? 'Classic run' : fy ? 'For You' : S.mode === 'rev' ? 'Review mistakes' : S.mode === 'daily' ? 'Daily #' + S.dn : 'Endless'}</span>${sndBtn()}</div>`;
   const fyc = fy ? S.fy.res.filter(x => x.ok).length : 0, fyl = fy ? (A ? 0 : fyLeft()) : 0;
-  const hud = fy ? `<div class="hud2"><div class="pan"><span class="pl">Time</span><span class="fyt"><span class="fytb"><i id="fyb" style="width:${A ? 0 : (100 * fyl / S.fy.total).toFixed(1)}%"></i></span><b id="fyn">${A ? (A.timeout ? '0s' : 'done') : Math.ceil(fyl) + 's'}</b></span></div><div class="mid"><span class="pips">${S.fy.qs.map((_, i) => `<i class="${i < S.n ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Q ${S.n} / ${S.fy.qs.length}</span></div><div class="pan r"><span class="pl">Correct</span><span class="big cyan">${fyc}</span></div></div>` : `<div class="hud2"><div class="pan"><span class="pl">${nm ? 'Lives' : 'Mode'}</span><span class="hearts">${nm ? hearts() : '<svg class="infs" data-icon="inf" aria-hidden="true"></svg>'}</span></div><div class="mid">${nm ? `<span class="pips">${[1, 2, 3].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Level ${L}</span>` : ''}<span class="qn">Q ${pad2(S.n)}</span></div><div class="pan r"><span class="pl">${nm ? 'Score' : 'Streak'}</span><span class="big ${nm ? 'pink' : 'cyan'}" id="scv">${nm ? pad(A && A.ok ? S.prev : S.score) : S.streak}</span><span class="hil">${nm ? 'HI ' + pad(hi) : 'BEST ' + pad2(hiS)}</span></div></div>`;
+  const hud = S.mode === 'rev' || S.mode === 'daily' ? studyHud(A) : fy ? `<div class="hud2"><div class="pan"><span class="pl">Time</span><span class="fyt"><span class="fytb"><i id="fyb" style="width:${A ? 0 : (100 * fyl / S.fy.total).toFixed(1)}%"></i></span><b id="fyn">${A ? (A.timeout ? '0s' : 'done') : Math.ceil(fyl) + 's'}</b></span></div><div class="mid"><span class="pips">${S.fy.qs.map((_, i) => `<i class="${i < S.n ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Q ${S.n} / ${S.fy.qs.length}</span></div><div class="pan r"><span class="pl">Correct</span><span class="big cyan">${fyc}</span></div></div>` : `<div class="hud2"><div class="pan"><span class="pl">${nm ? 'Lives' : 'Mode'}</span><span class="hearts">${nm ? hearts() : '<svg class="infs" data-icon="inf" aria-hidden="true"></svg>'}</span></div><div class="mid">${nm ? `<span class="pips">${[1, 2, 3].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span><span class="qn">Level ${L}</span>` : ''}<span class="qn">Q ${pad2(S.n)}</span></div><div class="pan r"><span class="pl">${nm ? 'Score' : 'Streak'}</span><span class="big ${nm ? 'pink' : 'cyan'}" id="scv">${nm ? pad(A && A.ok ? S.prev : S.score) : S.streak}</span><span class="hil">${nm ? 'HI ' + pad(hi) : 'BEST ' + pad2(hiS)}</span></div></div>`;
   const combo = S.streak >= 3 && S.mode !== 'inf' ? `<div class="combo">Combo ×${S.streak}</div>` : '';
   let body;
   if (q.type === 'draw') {
@@ -2682,8 +2982,8 @@ const playHTML = () => {
     const ansTxt = q.type === 'draw' ? q.ans + ' (dashed green)' : q.type === 'spot' ? 'the green zone' : q.type === 'graph' ? `graph ${Lt(0)}` : `${Lt(0)}. ${fmt(q.a[0][0])}`;
     const last = nm && S.lives <= 0;
     const fyLast = fy && S.n >= S.fy.qs.length;
-    const sub = fy ? (A.ok ? `Answered in ${S.fy.res[S.fy.res.length - 1].time}s` : A.timeout ? 'Time\'s up' : 'Keep going') : A.ok ? (nm ? `+${PTS[q.d]} pts` : `Streak ${S.streak}`) : (nm ? (last ? 'No lives left' : `−1 life, ${S.lives} left`) : 'Streak reset');
-    fb = `<div class="fb ${A.ok ? 'ok' : 'bad'}"><p class="verdict">${A.ok ? 'Correct!' : 'Wrong!'}</p><p class="pts">${sub}</p>${A.ok ? '' : `<p><b>Answer:</b> ${ansTxt}</p><p><b>Your ${q.type === 'draw' ? 'drawing' : 'pick'}:</b> ${A.timeout ? 'Out of time.' : fmt(q.type === 'draw' ? A.note : q.type === 'spot' ? (A.note || q.miss) : q.a[A.pick][1])}</p>`}<p><b>Why:</b> ${fmt(q.x)}</p><button class="nbtn" data-act="next">${last ? 'Continue' : fyLast ? 'Design round' : 'Next'}</button></div>`;
+    const sub = S.mode === 'rev' || S.mode === 'daily' ? studySub(A) : fy ? (A.ok ? `Answered in ${S.fy.res[S.fy.res.length - 1].time}s` : A.timeout ? 'Time\'s up' : 'Keep going') : A.ok ? (nm ? `+${PTS[q.d]} pts` : `Streak ${S.streak}`) : (nm ? (last ? 'No lives left' : `−1 life, ${S.lives} left`) : 'Streak reset');
+    fb = `<div class="fb ${A.ok ? 'ok' : 'bad'}"><p class="verdict">${A.ok ? 'Correct!' : 'Wrong!'}</p><p class="pts">${sub}</p>${A.ok ? '' : `<p><b>Answer:</b> ${ansTxt}</p><p><b>Your ${q.type === 'draw' ? 'drawing' : 'pick'}:</b> ${A.timeout ? 'Out of time.' : fmt(q.type === 'draw' ? A.note : q.type === 'spot' ? (A.note || q.miss) : q.a[A.pick][1])}</p>`}<p><b>Why:</b> ${fmt(q.x)}</p>${!A.ok && !S.devRun && S.mode !== 'rev' && S.mode !== 'daily' ? '<p class="fbsave">Saved to <b>Review mistakes</b> in Learn.</p>' : ''}<div class="fbb"><button class="nbtn" data-act="next">${last ? 'Continue' : fyLast ? 'Design round' : S.mode === 'daily' && S.n >= 5 ? 'See results' : S.mode === 'rev' && S.n >= S.rq.length ? 'Finish' : 'Next'}</button><button class="lrn" data-act="learn"><svg data-icon="book" aria-hidden="true"></svg>Review this concept</button></div></div>`;
   }
   return `${top}${hud}${combo}<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${nm ? ' +' + PTS[q.d] : ''} · ${esc(topicLabel(q.t))}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p>${body}</div>${fb}`;
 };
@@ -2692,6 +2992,7 @@ const BALLG = ['....wwww....', '..wwgwwwgw..', '.wwgwwwwwgw.', '.wgwwwgwwwww', '
 const BALL = `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${BALLG.map((r, y) => [...r].map((ch, x) => ch === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${ch === 'w' ? '#f6f7ff' : '#9aa3c7'}"/>`).join('')).join('')}</svg>`;
 const CAN = `<svg viewBox="0 0 22 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="20" height="3" fill="#c5cee6"/><rect x="3" y="5" width="16" height="1" fill="#14122b"/><polygon points="2,7 20,7 18,26 4,26" fill="#7f8bb0"/><rect x="6" y="9" width="1" height="15" fill="#9aa3c7"/><rect x="10" y="9" width="1" height="15" fill="#9aa3c7"/><rect x="14" y="9" width="1" height="15" fill="#9aa3c7"/></svg>`;
 const overHTML = () => {
+  if (S.mode === 'rev' || S.mode === 'daily') return studyOverHTML();
   const nm = S.mode === 'normal';
   const kind = S.cleared ? 'clear' : !nm ? (S.newHi ? 'hs' : 'end') : S.newHi ? 'hs' : S.quit ? 'quit' : 'grill';
   const title = {clear:'Bank cleared!', end:'Run ended', hs: nm ? 'New high score!' : 'New best streak!', quit:'QUITTER', grill:'GRILLED'}[kind];
@@ -2752,7 +3053,7 @@ gameEl.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const act = b.dataset.act, v = b.dataset.v;
-  if (S.screen === 'over' && (act === 'mode' || act === 'menu')) SND.stop();
+  if (S.screen === 'over' && (act === 'mode' || act === 'menu' || act === 'tolearn')) SND.stop();
   if (act === 'mode') start(v);
   else if (act === 'opt') { const r = b.getBoundingClientRect(); answer(+v, r.left + r.width / 2, r.top + r.height / 2); }
   else if (act === 'next') { S.draw = []; nextQ(); }
@@ -2763,6 +3064,10 @@ gameEl.addEventListener('click', e => {
   else if (act === 'fyback') { S.screen = 'fypick'; render(); toTop(); }
   else if (act === 'fyfmt') { S.fy.fmt = v; render(); }
   else if (act === 'fygo') { if (!S.fy.sel.length) return; fyGo(); }
+  else if (act === 'learn') { SND.play('blip'); openConcept(BANK[S.cur]); }
+  else if (act === 'tolearn') { SND.play('blip'); SND.stop(); S.screen = 'menu'; render(); cur = 'home'; renderHub(); goView('cheat-sheets'); }
+  else if (act === 'share') { SND.play('blip'); shareDaily(b, S.dn); }
+  else if (act === 'quit' && S.mode === 'rev') { SND.play('blip'); if (S.n > 1 || S.ans) endRun(false); else { S.screen = 'menu'; render(); cur = 'home'; renderHub(); goView('cheat-sheets'); } }
   else if (act === 'quit' && S.mode === 'normal' && S.n > 0) { SND.play('blip'); endRun(false, true); }
   else if (act === 'quit' && S.devRun) { SND.play('blip'); S.devRun = null; S.screen = 'menu'; goView('dev'); }
   else if (act === 'quit' && S.mode === 'inf' && S.n > 0) { SND.play('blip'); endRun(false); }
@@ -4656,6 +4961,8 @@ const route = () => {
   else if (MP) mpLeave(true);
   const top = trail[trail.length - 1];
   if (v === 'friends') renderFriends();
+  if (v === 'cheat-sheets' && cur === 'home') renderHub();
+  if (v === 'home') dailyCard();
   if (backing) backing = false;
   else if (!top || top.v !== v) trail.push({v, t: v === 'cheat-sheets' ? cur : null});
   VIEWS.forEach(id => { document.getElementById('view-' + id).hidden = id !== v; });

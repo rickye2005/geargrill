@@ -2616,33 +2616,52 @@ setInterval(() => {
   if (left <= 0) { const r = gameEl.querySelector('.qc'); const b = r ? r.getBoundingClientRect() : {left: 0, top: 0, width: 0}; answer('timeout', b.left + b.width / 2, b.top + 60); }
 }, 200);
 
-/* ===== study progress (saved in this browser): topic mastery, mistake review, daily challenge ===== */
+/* ===== study progress: topic mastery, mistake review, daily challenge =====
+   Each account has its own store. It is cached in this browser under gg-study:<account id> and synced to the
+   account (AUTH.loadStudy / saveStudy), so it follows you to other devices. Logged out, it lives under gg-study.
+   Every entry carries a time so two devices can be merged: answers are unioned, the newer version of a mistake
+   wins (cleared mistakes leave a dated tombstone so they don't come back), and daily results are unioned with the
+   streak recomputed from them. */
 const STK = 'gg-study', DAY = 864e5;
-const STUDY = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(STK)); } catch (e) { /* ignore */ } d = d && typeof d === 'object' ? d : {}; return {m: d.m || {}, miss: d.miss || {}, daily: d.daily || {}}; })();
-const stSave = () => { try { localStorage.setItem(STK, JSON.stringify(STUDY)); } catch (e) { /* ignore */ } };
+const stNorm = d => {
+  d = d && typeof d === 'object' ? d : {};
+  const m = {}, now = Date.now();
+  // answers used to be stored as bare 0/1: give them made-up times in the past, in order
+  Object.entries(d.m || {}).forEach(([k, a]) => { if (Array.isArray(a)) m[k] = a.map((x, i) => Array.isArray(x) ? x : [now - (a.length - i) * 1000, x ? 1 : 0]); });
+  const miss = {};
+  Object.entries(d.miss || {}).forEach(([n, x]) => { if (x && typeof x === 'object') miss[n] = {...x, u: x.u || x.at || now}; });
+  const daily = d.daily && typeof d.daily === 'object' ? {...d.daily} : {};
+  daily.res = daily.res || {};
+  return {m, miss, daily};
+};
+const stRead = key => { try { return stNorm(JSON.parse(localStorage.getItem(key))); } catch (e) { return stNorm(null); } };
+let stKey = STK;
+const STUDY = stRead(STK);
+const stSave = () => { try { localStorage.setItem(stKey, JSON.stringify(STUDY)); } catch (e) { /* ignore */ } stPush(); };
 const qKey = q => TMAP[q.t] ? TMAP[q.t][0] : null;
 const BYN = Object.fromEntries(BANK.map(q => [q.n, q]));
 // mastery: right answers out of the last 20 in a topic, and it takes at least 5 answers to reach full strength
-const mastery = k => { const a = STUDY.m[k] || []; const r = a.reduce((s, x) => s + x, 0); return {v: r / Math.max(a.length, 5), n: a.length, r}; };
+const mastery = k => { const a = STUDY.m[k] || []; const r = a.reduce((s, x) => s + x[1], 0); return {v: r / Math.max(a.length, 5), n: a.length, r}; };
 // missed questions come back right away, then after 1 day, then 3; right each time it is due and it is cleared
 const SRS = [0, 1, 3];
 const study = (q, ok, from) => {
   const k = qKey(q);
-  if (k) { const a = STUDY.m[k] = (STUDY.m[k] || []).concat(ok ? 1 : 0); if (a.length > 20) a.splice(0, a.length - 20); }
+  const now = Date.now();
+  if (k) { const a = STUDY.m[k] = (STUDY.m[k] || []).concat([[now, ok ? 1 : 0]]); if (a.length > 20) a.splice(0, a.length - 20); }
   let out = null;
-  const m = STUDY.miss[q.n], now = Date.now();
+  const m0 = STUDY.miss[q.n], m = m0 && !m0.gone ? m0 : null;
   if (from === 'rev' && m) {
     if (ok) {
       const due = now >= m.due;
       if (due) m.box++;
-      if (m.box >= SRS.length) { delete STUDY.miss[q.n]; out = {cleared: true}; }
-      else { if (due) m.due = now + SRS[m.box] * DAY; out = {early: !due, box: m.box, due: m.due}; }
-    } else { m.box = 0; m.due = now; m.wrong++; out = {reset: true}; }
-  } else if (!ok) { STUDY.miss[q.n] = {box: 0, due: now, at: now, wrong: (m ? m.wrong : 0) + 1, from}; out = {saved: true}; }
+      if (m.box >= SRS.length) { STUDY.miss[q.n] = {gone: now, u: now}; out = {cleared: true}; }
+      else { if (due) m.due = now + SRS[m.box] * DAY; m.u = now; out = {early: !due, box: m.box, due: m.due}; }
+    } else { m.box = 0; m.due = now; m.wrong++; m.u = now; out = {reset: true}; }
+  } else if (!ok) { STUDY.miss[q.n] = {box: 0, due: now, at: now, wrong: (m ? m.wrong : 0) + 1, from, u: now}; out = {saved: true}; }
   stSave();
   return out;
 };
-const missList = () => Object.keys(STUDY.miss).filter(n => BYN[n]).sort((a, b) => STUDY.miss[a].due - STUDY.miss[b].due);
+const missList = () => Object.keys(STUDY.miss).filter(n => BYN[n] && !STUDY.miss[n].gone).sort((a, b) => STUDY.miss[a].due - STUDY.miss[b].due);
 const missDue = () => missList().filter(n => STUDY.miss[n].due <= Date.now()).length;
 const inDays = t => { const d = Math.max(1, Math.round((t - Date.now()) / DAY)); return d === 1 ? 'tomorrow' : `in ${d} days`; };
 
@@ -2673,18 +2692,85 @@ const liveStreak = (n = dayN()) => {
   return 0;
 };
 const freezeReady = (n = dayN()) => DD.fz !== weekOf(n - 1) && DD.fz !== weekOf(n);
+const dailyStreak = () => {
+  let streak = 0, last = 0, fz = 0, best = DD.best || 0, froze = 0;
+  Object.keys(DD.res).map(Number).sort((a, b) => a - b).forEach(n => {
+    if (last && n === last + 1) streak++;
+    else if (last && n === last + 2 && fz !== weekOf(n - 1)) { streak++; fz = weekOf(n - 1); froze = n; }
+    else streak = 1;
+    last = n; best = Math.max(best, streak);
+  });
+  Object.assign(DD, {streak, last, fz, best});
+  return froze;
+};
 const dailyFinish = (n, r) => {
   if (DD.res[n]) return;
   DD.res[n] = r; DD.part = null;
-  let froze = false;
-  if (DD.last === n - 1) DD.streak = (DD.streak || 0) + 1;
-  else if (DD.last === n - 2 && DD.fz !== weekOf(n - 1)) { DD.streak = (DD.streak || 0) + 1; DD.fz = weekOf(n - 1); froze = true; }
-  else DD.streak = 1;
-  DD.last = n; DD.best = Math.max(DD.best || 0, DD.streak);
-  Object.keys(DD.res).forEach(k => { if (+k < n - 60) delete DD.res[k]; });
+  const froze = dailyStreak() === n;
   stSave();
   return froze;
 };
+const stMerge = (a, b) => {
+  a = stNorm(a); b = stNorm(b);
+  const m = {};
+  new Set([...Object.keys(a.m), ...Object.keys(b.m)]).forEach(k => {
+    const seen = new Set(), all = [...(a.m[k] || []), ...(b.m[k] || [])].filter(x => { const id = x[0] + ':' + x[1]; if (seen.has(id)) return false; seen.add(id); return true; });
+    m[k] = all.sort((x, y) => x[0] - y[0]).slice(-20);
+  });
+  const miss = {}, old = Date.now() - 60 * DAY;
+  new Set([...Object.keys(a.miss), ...Object.keys(b.miss)]).forEach(n => {
+    const x = a.miss[n], y = b.miss[n], w = !x ? y : !y ? x : (y.u || 0) > (x.u || 0) ? y : x;
+    if (w && !(w.gone && w.gone < old)) miss[n] = w;
+  });
+  const da = a.daily, db = b.daily, res = {...db.res, ...da.res};
+  const pa = da.part, pb = db.part, part = !pa ? pb : !pb ? pa : (pb.u || 0) > (pa.u || 0) ? pb : pa;
+  const daily = {res, part: part && !res[part.d] ? part : null, best: Math.max(da.best || 0, db.best || 0)};
+  const keep = Object.keys(res).map(Number), top = keep.length ? Math.max(...keep) : 0;
+  keep.forEach(k => { if (k < top - 60) delete res[k]; });
+  return {m, miss, daily};
+};
+const stInto = d => {
+  STUDY.m = d.m; STUDY.miss = d.miss;
+  Object.keys(DD).forEach(k => delete DD[k]); Object.assign(DD, d.daily); DD.res = DD.res || {};
+  dailyStreak();
+};
+const stRefresh = () => {
+  dailyCard();
+  if (!document.getElementById('view-cheat-sheets').hidden && cur === 'home') renderHub();
+};
+// sync: pull, merge, push. Pushes are batched a couple of seconds after the last change.
+let stOwner = null, stTimer = 0, stBusy = false;
+const stSync = async () => {
+  const own = stOwner; if (!own || !AUTH.user() || !AUTH.loadStudy || stBusy) return;
+  stBusy = true;
+  try {
+    const remote = await AUTH.loadStudy();
+    if (stOwner !== own) return;
+    const merged = stMerge(STUDY, remote);
+    const before = JSON.stringify({m: STUDY.m, miss: STUDY.miss, res: DD.res, part: DD.part});
+    stInto(merged);
+    try { localStorage.setItem(stKey, JSON.stringify(STUDY)); } catch (e) { /* ignore */ }
+    if (JSON.stringify(stMerge(remote, {})) !== JSON.stringify(stMerge(STUDY, {}))) await AUTH.saveStudy(JSON.parse(JSON.stringify(STUDY)));
+    if (JSON.stringify({m: STUDY.m, miss: STUDY.miss, res: DD.res, part: DD.part}) !== before) stRefresh();
+  } catch (e) { console.warn('study sync failed', e && e.message); } finally { stBusy = false; }
+};
+const stPush = () => { if (!stOwner) return; clearTimeout(stTimer); stTimer = setTimeout(stSync, 2000); };
+// called whenever the signed-in account changes: switch to that account's store, then sync it
+const studyAccount = () => {
+  const u = AUTH.user(), id = u ? u.id || u.email || u.username : null;
+  if (id === stOwner && (id || stKey === STK)) return;
+  stOwner = id; stKey = id ? STK + ':' + id : STK;
+  let d = stRead(stKey);
+  if (id) {
+    // progress made while logged out on this device joins the first account that logs in here
+    let guest = null; try { guest = localStorage.getItem(STK); } catch (e) { /* ignore */ }
+    if (guest) { d = stMerge(d, JSON.parse(guest)); try { localStorage.removeItem(STK); localStorage.setItem(stKey, JSON.stringify(d)); } catch (e) { /* ignore */ } }
+  }
+  stInto(d);
+  stRefresh();
+  if (id) stSync();
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && stOwner) stSync(); });
 const shareText = n => { const r = dailyRes(n) || []; const s = liveStreak(); return `GearGrill Daily #${n} ${r.map(x => x ? '🟩' : '🟥').join('')} ${r.filter(Boolean).length}/5${s > 1 ? ` 🔥${s}` : ''}\nhttps://geargrill.app`; };
 const shareDaily = async (btn, n) => {
   const t = shareText(n);
@@ -2904,7 +2990,7 @@ const answer = (p, cx, cy) => {
   S.prev = S.score;
   S.ans = {pick:p, ok, note, timeout: p === 'timeout'};
   if (!S.devRun) S.ans.srs = study(q, ok, S.mode);
-  if (S.mode === 'daily') { S.dres.push(ok ? 1 : 0); DD.part = {d: S.dn, r: S.dres.slice()}; stSave(); }
+  if (S.mode === 'daily') { S.dres.push(ok ? 1 : 0); DD.part = {d: S.dn, r: S.dres.slice(), u: Date.now()}; stSave(); }
   if (S.mode === 'rev') { if (ok) S.rok++; if (S.ans.srs && S.ans.srs.cleared) S.rcl++; }
   if (S.mode === 'fy') S.fy.res.push({id: q.id, t: S.fy.tmap[q.id], ok, timeout: p === 'timeout', time: Math.round(S.fy.total - fyLeft())});
   if (ok) {
@@ -3958,6 +4044,8 @@ const DEMO_AUTH = (() => {
       if (!me) return; const d = load(), u = d.users[me.email]; if (!u) return;
       if (score > (u.best || 0)) { u.best = score; save(d); }
     },
+    loadStudy() { const u = me && load().users[me.email]; return (u && u.study) || null; },
+    saveStudy(d) { const all = load(), u = me && all.users[me.email]; if (!u) return; u.study = d; save(all); },
     // everyone's best scores, top 50, plus where you rank
     leaderboard() {
       const rows = Object.values(load().users).map(u => ({username: u.username, best: u.best || 0, pfp: u.pfp || 'gear', streak: u.streak || 0})).filter(r => r.best > 0).sort((a, b) => b.best - a.best || b.streak - a.streak);
@@ -4017,7 +4105,7 @@ const DEMO_AUTH = (() => {
    Setup steps and the SQL live in SETUP.md / supabase_setup.sql. */
 const GG_SUPABASE = {url: 'https://svilircjctqafxgosviv.supabase.co', anonKey: 'sb_publishable_dPcrC8m4L469aPnq0cfn-w_U139_kcO'};
 const LIVE_AUTH = (sb) => {
-  let me = null, EXT = true;
+  let me = null, EXT = true, NOSTUDY = false;
   const COLS = () => EXT ? 'id,username,best,pfp,best_streak' : 'id,username,best';
   // older databases don't have the pfp / best_streak columns yet: fall back quietly
   const q = async f => { let r = await f(COLS()); if (r.error && EXT && /column|pfp|best_streak/i.test(r.error.message || '')) { EXT = false; r = await f(COLS()); } return r; };
@@ -4124,6 +4212,18 @@ const LIVE_AUTH = (sb) => {
       if (!EXT) return;
       await sb.from('profiles').update({best_streak: n}).eq('id', me.id).lt('best_streak', n);
     },
+    // study progress lives in its own table, readable and writable only by its owner (supabase_study.sql)
+    async loadStudy() {
+      if (!me || NOSTUDY) return null;
+      const {data, error} = await sb.from('study').select('data').eq('id', me.id).maybeSingle();
+      if (error) { if (/study|relation|schema cache|does not exist/i.test(error.message || '')) { NOSTUDY = true; console.warn('Study sync is off until supabase_study.sql is run', error.message); return null; } throw error; }
+      return data ? data.data : null;
+    },
+    async saveStudy(d) {
+      if (!me || NOSTUDY) return;
+      const {error} = await sb.from('study').upsert({id: me.id, data: d, updated_at: new Date().toISOString()});
+      if (error) { if (/study|relation|schema cache|does not exist/i.test(error.message || '')) NOSTUDY = true; console.warn('study save failed', error.message); }
+    },
     async leaderboard() {
       const {data, error} = await q(c => sb.from('profiles').select(c).gt('best', 0).order('best', {ascending: false}).limit(50));
       if (error) throw clean(error);
@@ -4183,6 +4283,7 @@ const amod = document.getElementById('amod'), abody = document.getElementById('a
 let aTab = 'signup', aEmail = '', aDemo = '';
 const authChanged = () => {
   const u = AUTH.user();
+  studyAccount();
   pchip.hidden = !u;
   const dt = document.getElementById('devtab');
   if (isDev() && !dt) { const a = document.createElement('a'); a.href = '#dev'; a.dataset.v = 'dev'; a.id = 'devtab'; a.textContent = 'Dev'; a.setAttribute('aria-current', location.hash === '#dev' ? 'page' : 'false'); document.getElementById('lchip').before(a); }

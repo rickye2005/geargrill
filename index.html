@@ -189,10 +189,10 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .cart{--k:#0b0512;--e:8px;position:relative;height:100%;background:var(--c);color:#1f122b;box-shadow:0 var(--e) 0 0 var(--cd),0 0 0 3px var(--k),0 calc(var(--e) + 3px) 0 3px var(--k);transition:transform .07s,box-shadow .07s}
   .hm .cart:hover,.hm .cart:focus-visible,.hm .cart.sel{--e:10px;transform:translateY(-3px)}
   .hm .cart.kp{--e:2px;transform:translateY(5px)}
-  .hm .cart.pick{animation:pickb .38s steps(6),pickbl .3s steps(1) .38s var(--blinks,5)}
+  .hm .cart.pick{animation:pickb .38s steps(6),pickbl .25s steps(1) .38s var(--blinks,3)}
   @keyframes pickbl{0%{filter:brightness(1.55) saturate(.8)}50%{filter:none}}
   @keyframes pickb{0%{transform:translateY(5px);filter:brightness(2.2) saturate(.4)}30%{transform:translateY(-8px);filter:brightness(1.5)}60%{filter:brightness(1.15)}100%{transform:translateY(-3px);filter:none}}
-  .dgo.pick{animation:pickd .38s steps(5),pickbl .3s steps(1) .38s var(--blinks,5)}
+  .dgo.pick{animation:pickd .38s steps(5),pickbl .25s steps(1) .38s var(--blinks,3)}
   @keyframes pickd{0%{filter:brightness(1.8)}50%{transform:translateY(-3px)}100%{filter:none}}
   .pfx{position:fixed;inset:0;z-index:60;pointer-events:none}
   .pfx i,.pfx b{position:absolute;display:block}
@@ -211,7 +211,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .ctitle{padding:0;font:400 13px/1.5 "Press Start 2P",monospace}
   .hm .csub{margin:0;padding:0;font:600 16px/1.25 "Pixelify Sans",sans-serif;color:#2a1438}
   .hm .win .hrow svg{width:42px;height:37px}
-  .hm .win .infi{width:124px;height:66px}
+  .hm .win .infi{width:124px;height:62px}
   .hm .win svg[data-icon=target]{width:84px;height:84px}
   @media (max-width:1000px){.hm .menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){
@@ -223,7 +223,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
     .hm .ctitle{font-size:10px}
     .hm .csub{font-size:14px}
     .hm .win .hrow{gap:4px}.hm .win .hrow svg{width:28px;height:25px}
-    .hm .win .infi{width:88px;height:47px}
+    .hm .win .infi{width:88px;height:44px}
     .hm .win svg[data-icon=target]{width:62px;height:62px}
     .hm .vsx{scale:.72}
   }
@@ -626,7 +626,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .csub{margin-top:-12px;padding:0 20px 22px;font:500 18px/1.2 "Pixelify Sans",sans-serif}
   .hrow{display:flex;align-items:center;gap:8px}
   .win .hrow svg{width:46px;height:40px}
-  .win .infi{width:120px;height:64px}
+  .win .infi{width:120px;height:60px}
   .legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
   .badge{display:inline-block;padding:8px 10px;font:400 13px/1 "Press Start 2P",monospace;color:#1f122b;white-space:nowrap}
   .badge.e{background:#6fdc8c}.badge.n{background:#ffd23f}.badge.h{background:#ff6b5b}
@@ -1149,7 +1149,7 @@ const ICONS = {
   choice: ['kkkkkkkkkkkk','kwwwwwwwwwwk','kwrrwwggggwk','kwrrwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk'],
   heart: ['.kk.kk.','kwrkrrk','krrrrrk','.krrrk.','..krk..','...k...'],
   heartE: ['.kk.kk.','keekeek','keeeeek','.keeek.','..kek..','...k...'],
-  inf: ['...kkk.....kkk...', '..kbbbk...kbbbk..', '.kb...bk.kb...bk.', 'kb.....bkb.....bk', 'kb......b......bk', 'kb.....bkb.....bk', '.kb...bk.kb...bk.', '..kbbbk...kbbbk..', '...kkk.....kkk...'],
+  inf: ['....kkkkkkkk........kkkkkkkk....', '....kbbbbbbk........kbbbbbbk....', '..kkkbbbbbbkkk....kkkbbbbbbkkk..', '..kbb......bbk....kbb......bbk..', 'kkkbb......bbkkkkkkbb......bbkkk', 'kbb..........bbkkbb..........bbk', 'kbb..........bbkkbb..........bbk', 'kbb............bb............bbk', 'kbb............bb............bbk', 'kbb..........bbkkbb..........bbk', 'kbb..........bbkkbb..........bbk', 'kkkbb......bbkkkkkkbb......bbkkk', '..kbb......bbk....kbb......bbk..', '..kkkbbbbbbkkk....kkkbbbbbbkkk..', '....kbbbbbbk........kbbbbbbk....', '....kkkkkkkk........kkkkkkkk....'],
   spk: ['....w.....','...ww..w..','wwwww...w.','wwwww.w.w.','wwwww.w.w.','wwwww...w.','...ww..w..','....w.....'],
   spkx: ['....w.....','...ww.....','wwwww.w.w.','wwwww..w..','wwwww.w.w.','wwwww.....','...ww.....','....w.....'],
   target: ['....kkkk....','..kknnnnkk..','.knnwwwwnnk.','.knwwnnwwnk.','knwwnnnnwwnk','knwnnkknnwnk','knwnnkknnwnk','knwwnnnnwwnk','.knwwnnwwnk.','.knnwwwwnnk.','..kknnnnkk..','....kkkk....'],
@@ -3232,7 +3232,7 @@ document.addEventListener('keydown', e => {
 });
 // picking a mode: chime, the button flashes, a pixel burst pops out of it, then the mode opens
 let picking = false;
-const pickFx = (b, go, hold = 1500) => {
+const pickFx = (b, go, hold = 750) => {
   if (!b || picking) return; picking = true;
   SND.play('chime');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3252,7 +3252,7 @@ const pickFx = (b, go, hold = 1500) => {
     }
     document.body.appendChild(fx); setTimeout(() => fx.remove(), 650);
   }
-  b.style.setProperty('--blinks', Math.max(1, Math.round(hold / 300)));
+  b.style.setProperty('--blinks', Math.max(1, Math.round(hold / 250)));
   setTimeout(() => { b.classList.remove('pick'); picking = false; go(); }, calm ? 150 + hold / 3 : 380 + hold);
 };
 document.getElementById('mpcard').addEventListener('click', e => pickFx(e.currentTarget, () => { if (!window.__auth || !window.__auth.user()) { openAuth(); return; } if (!MP) mpOpen(); goView('multiplayer'); }, 300));

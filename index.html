@@ -207,9 +207,12 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .win::after{display:none}
   .hm .win>svg,.hm .win .hrow,.hm .win .vsx{filter:drop-shadow(3px 3px 0 rgba(8,3,14,.55))}
   .hm .win .hi{top:12px;right:12px;font:400 20px/1 "VT323",monospace;color:#ffffff;text-transform:uppercase;text-shadow:2px 2px 0 rgba(8,3,14,.6)}
-  .hm .cplate{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;padding:16px 14px 14px;text-align:center;color:#1f122b}
+  .hm .cplate{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:62px;padding:14px 12px 12px;text-align:center;color:#1f122b}
   .hm .ctitle{padding:0;font:400 13px/1.5 "Press Start 2P",monospace}
-  .hm .csub{margin:0;padding:0;font:600 16px/1.25 "Pixelify Sans",sans-serif;color:#2a1438}
+  /* the one-liner stays hidden until the button is hovered, arrow-selected or picked, then slides up over the bottom of the screen */
+  .hm .win{overflow:hidden}
+  .hm .win .csub{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:9px 10px 10px;background:rgba(11,5,18,.9);color:#ffffff;font:600 16px/1.25 "Pixelify Sans",sans-serif;text-align:center;transform:translateY(100%);transition:transform .12s steps(3)}
+  .hm .cart:hover .csub,.hm .cart.sel .csub,.hm .cart:focus-visible .csub,.hm .cart.pick .csub{transform:none}
   .hm .win .hrow svg{width:42px;height:37px}
   .hm .win .infi{width:124px;height:62px}
   .hm .win svg[data-icon=target]{width:84px;height:84px}
@@ -219,9 +222,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
     .hm .menu{gap:22px 16px}
     .hm .win{height:116px}
     .hm .win .hi{top:8px;right:8px;font-size:16px}
-    .hm .cplate{gap:6px;padding:11px 8px 10px}
+    .hm .cplate{min-height:52px;padding:10px 8px 9px}
     .hm .ctitle{font-size:10px}
-    .hm .csub{font-size:14px}
+    .hm .win .csub{padding:6px 6px 7px;font-size:13px}
     .hm .win .hrow{gap:4px}.hm .win .hrow svg{width:28px;height:25px}
     .hm .win .infi{width:88px;height:44px}
     .hm .win svg[data-icon=target]{width:62px;height:62px}
@@ -235,10 +238,10 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
         <div class="daily" id="daily"></div>
       </div>
       <div class="menu">
-        <button class="cart mc mbtn" data-home="normal" id="classiccard"><span class="cshine" aria-hidden="true"></span><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="cplate"><span class="ctitle">Classic</span><span class="csub">3 lives. Chase the hi-score.</span></span></button>
-        <button class="cart di mbtn" data-home="inf"><span class="win"><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="cplate"><span class="ctitle">Endless</span><span class="csub">No lives. How long can you last?</span></span></button>
-        <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg></span><span class="cplate"><span class="ctitle">Interview simulator</span><span class="csub">Long answers, graded like the real thing.</span></span></button>
-        <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="cplate"><span class="ctitle">Multiplayer</span><span class="csub">Live battles. Crush your friends.</span></span></button>
+        <button class="cart mc mbtn" data-home="normal" id="classiccard"><span class="cshine" aria-hidden="true"></span><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span><span class="csub">3 lives. Each miss costs one.</span></span><span class="cplate"><span class="ctitle">Classic</span></span></button>
+        <button class="cart di mbtn" data-home="inf"><span class="win"><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg><span class="csub">Build your longest streak.</span></span><span class="cplate"><span class="ctitle">Endless</span></span></button>
+        <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg><span class="csub">Long answers, graded like the real thing.</span></span><span class="cplate"><span class="ctitle">Interview simulator</span></span></button>
+        <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span><span class="csub">Head to head with friends, live.</span></span><span class="cplate"><span class="ctitle">Multiplayer</span></span></button>
       </div>
     </div>
   </div>

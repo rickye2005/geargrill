@@ -189,9 +189,10 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .cart{--k:#0b0512;--e:8px;position:relative;height:100%;background:var(--c);color:#1f122b;box-shadow:0 var(--e) 0 0 var(--cd),0 0 0 3px var(--k),0 calc(var(--e) + 3px) 0 3px var(--k);transition:transform .07s,box-shadow .07s}
   .hm .cart:hover,.hm .cart:focus-visible,.hm .cart.sel{--e:10px;transform:translateY(-3px)}
   .hm .cart.kp{--e:2px;transform:translateY(5px)}
-  .hm .cart.pick{animation:pickb .38s steps(6)}
+  .hm .cart.pick{animation:pickb .38s steps(6),pickbl .3s steps(1) .38s var(--blinks,5)}
+  @keyframes pickbl{0%{filter:brightness(1.55) saturate(.8)}50%{filter:none}}
   @keyframes pickb{0%{transform:translateY(5px);filter:brightness(2.2) saturate(.4)}30%{transform:translateY(-8px);filter:brightness(1.5)}60%{filter:brightness(1.15)}100%{transform:translateY(-3px);filter:none}}
-  .dgo.pick{animation:pickd .38s steps(5)}
+  .dgo.pick{animation:pickd .38s steps(5),pickbl .3s steps(1) .38s var(--blinks,5)}
   @keyframes pickd{0%{filter:brightness(1.8)}50%{transform:translateY(-3px)}100%{filter:none}}
   .pfx{position:fixed;inset:0;z-index:60;pointer-events:none}
   .pfx i,.pfx b{position:absolute;display:block}
@@ -210,7 +211,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .ctitle{padding:0;font:400 13px/1.5 "Press Start 2P",monospace}
   .hm .csub{margin:0;padding:0;font:600 16px/1.25 "Pixelify Sans",sans-serif;color:#2a1438}
   .hm .win .hrow svg{width:42px;height:37px}
-  .hm .win .infi{width:124px;height:67px}
+  .hm .win .infi{width:124px;height:66px}
   .hm .win svg[data-icon=target]{width:84px;height:84px}
   @media (max-width:1000px){.hm .menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){
@@ -222,7 +223,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
     .hm .ctitle{font-size:10px}
     .hm .csub{font-size:14px}
     .hm .win .hrow{gap:4px}.hm .win .hrow svg{width:28px;height:25px}
-    .hm .win .infi{width:88px;height:48px}
+    .hm .win .infi{width:88px;height:47px}
     .hm .win svg[data-icon=target]{width:62px;height:62px}
     .hm .vsx{scale:.72}
   }
@@ -625,7 +626,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .csub{margin-top:-12px;padding:0 20px 22px;font:500 18px/1.2 "Pixelify Sans",sans-serif}
   .hrow{display:flex;align-items:center;gap:8px}
   .win .hrow svg{width:46px;height:40px}
-  .win .infi{width:120px;height:66px}
+  .win .infi{width:120px;height:64px}
   .legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
   .badge{display:inline-block;padding:8px 10px;font:400 13px/1 "Press Start 2P",monospace;color:#1f122b;white-space:nowrap}
   .badge.e{background:#6fdc8c}.badge.n{background:#ffd23f}.badge.h{background:#ff6b5b}
@@ -1148,7 +1149,7 @@ const ICONS = {
   choice: ['kkkkkkkkkkkk','kwwwwwwwwwwk','kwrrwwggggwk','kwrrwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk'],
   heart: ['.kk.kk.','kwrkrrk','krrrrrk','.krrrk.','..krk..','...k...'],
   heartE: ['.kk.kk.','keekeek','keeeeek','.keeek.','..kek..','...k...'],
-  inf: ['..kkiiikkk....kkkiiikk..', '.kkibbbiikk..kkiibbbikk.', 'kkibb..bbikkkkibb..bbikk', 'kibb....bbikkibb....bbik', 'kbb......bbiibb......bbk', 'kbb.......bbbb.......bbk', 'kbb........bb........bbk', 'kbb.......bbbb.......bbk', 'kbb......bbbbbb......bbk', 'kbbb....bbbkkbbb....bbbk', 'kkbbb..bbbkkkkbbb..bbbkk', '.kkbbbbbbkk..kkbbbbbbkk.', '..kkbbbkkk....kkkbbbkk..'],
+  inf: ['...kkk.....kkk...', '..kbbbk...kbbbk..', '.kb...bk.kb...bk.', 'kb.....bkb.....bk', 'kb......b......bk', 'kb.....bkb.....bk', '.kb...bk.kb...bk.', '..kbbbk...kbbbk..', '...kkk.....kkk...'],
   spk: ['....w.....','...ww..w..','wwwww...w.','wwwww.w.w.','wwwww.w.w.','wwwww...w.','...ww..w..','....w.....'],
   spkx: ['....w.....','...ww.....','wwwww.w.w.','wwwww..w..','wwwww.w.w.','wwwww.....','...ww.....','....w.....'],
   target: ['....kkkk....','..kknnnnkk..','.knnwwwwnnk.','.knwwnnwwnk.','knwwnnnnwwnk','knwnnkknnwnk','knwnnkknnwnk','knwwnnnnwwnk','.knwwnnwwnk.','.knnwwwwnnk.','..kknnnnkk..','....kkkk....'],
@@ -2540,11 +2541,11 @@ const SND = (() => {
   };
   const fx = {
     blip: () => tone(1320, 0, .05, 'square', .035),
-    hop: () => tone(392, 0, .11, 'square', .035, 1047),
     chime: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .05, i === 3 ? .34 : .09, 'square', .04)); tone(2637, .2, .32, 'triangle', .05); tone(3136, .26, .26, 'sine', .03); },
     squawk: () => { tone(1500, 0, .09, 'sawtooth', .05, 720); tone(1300, .1, .15, 'sawtooth', .055, 520); tone(1800, .1, .06, 'square', .02, 1100); noise(.02, .08, .03); },
     coin: () => { tone(988, 0, .08); tone(1319, .08, .32); },
-    go: () => { tone(784, 0, .09); tone(1568, .09, .22); },
+    go: () => { tone(784, 0, .08, 'triangle', .07); tone(1175, .08, .2, 'triangle', .06); },
+    ready: () => tone(587, 0, .14, 'triangle', .06),
     right: s => { const k = Math.pow(2, Math.min(s, 9) / 12); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f * k, i * .055, i === 3 ? .24 : .08, 'square', .055)); },
     wrong: () => { tone(196, 0, .2, 'square', .07, 165); tone(147, .2, .42, 'square', .07, 73); tone(98, 0, .62, 'triangle', .14, 49); },
     hurt: () => { tone(165, 0, .2, 'square', .08, 139); tone(110, .2, .5, 'square', .08, 55); tone(82, 0, .7, 'triangle', .18, 36); tone(55, .02, .6, 'sine', .2, 30); },
@@ -2954,16 +2955,16 @@ const start = (mode, keep) => {
     if (mode === 'rev') { qs = missList().map(n => BYN[n].id); if (!qs.length) return; }
     else { if (dailyRes(dn)) return; qs = dailyQs(dn); if (DD.part && DD.part.d === dn) res = DD.part.r.slice(); }
     Object.assign(S, {mode, score: 0, prev: 0, lives: 3, lost: -1, n: res.length, streak: 0, best: 0, seen: [], cur: null, ans: null, newHi: false, cleared: false, rq: qs, dres: res, rcl: 0, rok: 0, dn, froze: false});
-    SND.play('coin');
+    SND.play('ready');
     nextQ(true);
     lock(1400);
     banner(mode === 'rev' ? 'REVIEW' : 'DAILY #' + dn, mode === 'rev' ? `${qs.length} mistake${qs.length > 1 ? 's' : ''} to fix` : res.length ? `Picking up at Q${res.length + 1}` : '5 questions. Same for everyone.', 'lvl', 820);
     setTimeout(() => { banner('GO!', '', 'ok', 620); SND.play('go'); }, 780);
     return;
   }
-  if (mode === 'fy' && !keep) { Object.assign(S, {mode, screen: 'fypick', fy: {sel: (S.fy && S.fy.sel) || [], fmt: S.fy && S.fy.fmt}, n: 0, cur: null, ans: null}); SND.play('coin'); render(); toTop(); return; }
+  if (mode === 'fy' && !keep) { Object.assign(S, {mode, screen: 'fypick', fy: {sel: (S.fy && S.fy.sel) || [], fmt: S.fy && S.fy.fmt}, n: 0, cur: null, ans: null}); SND.play('ready'); render(); toTop(); return; }
   Object.assign(S, {mode, score:0, prev:0, lives:3, lost:-1, n:0, streak:0, best:0, hiStart:hiS, seen:[], cur:null, ans:null, newHi:false, cleared:false});
-  SND.play('coin');
+  SND.play('ready');
   nextQ(true);
   lock(1400);
   banner('READY?', mode === 'normal' ? '3 lives. Make them count.' : mode === 'fy' ? (S.fy.fmt === 'mc' ? 'Finish whenever you want' : S.fy.qs.length + ' timed questions') : 'Endless mode', 'lvl', 820);
@@ -3230,8 +3231,9 @@ document.addEventListener('keydown', e => {
   answer(S.order[k], r.left + r.width / 2, r.top + r.height / 2);
 });
 // picking a mode: chime, the button flashes, a pixel burst pops out of it, then the mode opens
-const pickFx = (b, go) => {
-  if (!b || b.dataset.busy) return; b.dataset.busy = '1';
+let picking = false;
+const pickFx = (b, go, hold = 1500) => {
+  if (!b || picking) return; picking = true;
   SND.play('chime');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   b.classList.add('pick');
@@ -3250,9 +3252,10 @@ const pickFx = (b, go) => {
     }
     document.body.appendChild(fx); setTimeout(() => fx.remove(), 650);
   }
-  setTimeout(() => { b.classList.remove('pick'); delete b.dataset.busy; go(); }, calm ? 150 : 380);
+  b.style.setProperty('--blinks', Math.max(1, Math.round(hold / 300)));
+  setTimeout(() => { b.classList.remove('pick'); picking = false; go(); }, calm ? 150 + hold / 3 : 380 + hold);
 };
-document.getElementById('mpcard').addEventListener('click', e => pickFx(e.currentTarget, () => { if (!window.__auth || !window.__auth.user()) { openAuth(); return; } if (!MP) mpOpen(); goView('multiplayer'); }));
+document.getElementById('mpcard').addEventListener('click', e => pickFx(e.currentTarget, () => { if (!window.__auth || !window.__auth.user()) { openAuth(); return; } if (!MP) mpOpen(); goView('multiplayer'); }, 300));
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => pickFx(b, () => { start(b.dataset.home); goView('multiple-choice'); })));
 showHi();
 window.claude?.hot?.snapshot?.(() => S);
@@ -5056,9 +5059,8 @@ const TESTI = [
   const cards = [...menu.querySelectorAll('.cart')]; if (!head || !cards.length) return;
   const cur = document.createElement('span'); cur.className = 'hcur'; cur.setAttribute('aria-hidden', 'true');
   cur.innerHTML = head.outerHTML; wrap.appendChild(cur); band.classList.add('curon');
-  let sel = -1, byMouse = false, mvT = 0;
+  let sel = -1, mvT = 0;
   const cols = () => getComputedStyle(menu).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-  let pos = null;
   const spot = () => {
     const w = wrap.getBoundingClientRect();
     if (sel < 0) { const r = head.getBoundingClientRect(); return [r.left - w.left, r.top - w.top]; }
@@ -5066,33 +5068,20 @@ const TESTI = [
     const gap = parseFloat(getComputedStyle(menu).columnGap) || 20;
     return [cr.left - w.left - 10 - Math.max(2, Math.min(8, (gap - 10) / 2)), pr.top - w.top + pr.height / 2 - 9];
   };
-  // hop along an arc, stretch on take-off, squash on landing
-  const place = jump => {
+  // the cursor teleports: no travel, it just shows up at the new spot
+  const place = () => {
     if (home.hidden) return;
     const [x, y] = spot().map(Math.round);
-    if (jump && pos && !matchMedia('(prefers-reduced-motion: reduce)').matches && cur.animate) {
-      const [x0, y0] = pos, dx = x - x0, dy = y - y0, h = 24 + Math.min(36, Math.hypot(dx, dy) * .1), fr = [];
-      for (let i = 0; i <= 12; i++) { const t = i / 12; fr.push({translate: `${Math.round(x0 + dx * t)}px ${Math.round(y0 + dy * t - h * 4 * t * (1 - t))}px`}); }
-      cur.getAnimations().forEach(a => a.cancel());
-      cur.animate(fr, {duration: 300, easing: 'linear'});
-      const sv = cur.firstElementChild;
-      if (sv && sv.animate) sv.animate([{transform: 'none'}, {transform: 'scale(.7,1.3)', offset: .12}, {transform: 'none', offset: .55}, {transform: 'none', offset: .8}, {transform: 'scale(1.45,.6)', offset: .88}, {transform: 'none'}], {duration: 380});
-    }
-    pos = [x, y]; cur.style.translate = `${x}px ${y}px`;
+    cur.style.translate = `${x}px ${y}px`;
   };
   const set = (i, how) => {
     if (i === sel) return;
-    sel = i; byMouse = how === 'mouse';
+    sel = i;
     cards.forEach((c, j) => c.classList.toggle('sel', j === i));
     cur.classList.add('mv'); clearTimeout(mvT); mvT = setTimeout(() => cur.classList.remove('mv'), 800);
-    place(true);
-    if (how === 'key') { SND.play('hop'); if (i >= 0) cards[i].scrollIntoView({block: 'nearest'}); }
+    place();
+    if (how === 'key') { SND.play('blip'); if (i >= 0) cards[i].scrollIntoView({block: 'nearest'}); }
   };
-  cards.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => set(i, 'mouse'));
-    c.addEventListener('focusin', () => set(i, 'focus'));
-  });
-  menu.addEventListener('mouseleave', () => { if (byMouse) set(-1, 'mouse'); });
   addEventListener('keydown', e => {
     if (home.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return;
@@ -5115,7 +5104,7 @@ const TESTI = [
     if (cards.includes(a)) cards[i] ? cards[i].focus({preventScroll: true}) : a.blur();
     set(i, 'key');
   });
-  const snap = () => place(false);
+  const snap = () => place();
   addEventListener('resize', snap);
   if (window.ResizeObserver) new ResizeObserver(snap).observe(wrap);
   if (document.fonts) document.fonts.ready.then(snap);

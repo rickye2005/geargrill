@@ -182,18 +182,24 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   /* the blinking arrow is a menu cursor: arrow keys walk it onto the mode buttons, Enter picks one */
   .hm .wrap{position:relative}
   .hm.curon .hmt svg{visibility:hidden}
-  .hcur{position:absolute;left:0;top:0;z-index:3;width:10px;height:18px;pointer-events:none;transition:translate .15s steps(3)}
-  .hcur svg{display:block;width:10px;height:18px;animation:coin 1.2s steps(1) infinite}
+  .hcur{position:absolute;left:0;top:0;z-index:3;width:10px;height:18px;pointer-events:none}
+  .hcur svg{display:block;width:10px;height:18px;transform-origin:50% 100%;animation:coin 1.2s steps(1) infinite}
   .hcur.mv svg{animation:none}
   .hm .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:3px 3px 16px}
   .hm .cart{--k:#0b0512;--e:8px;position:relative;height:100%;background:var(--c);color:#1f122b;box-shadow:0 var(--e) 0 0 var(--cd),0 0 0 3px var(--k),0 calc(var(--e) + 3px) 0 3px var(--k);transition:transform .07s,box-shadow .07s}
   .hm .cart:hover,.hm .cart:focus-visible,.hm .cart.sel{--e:10px;transform:translateY(-3px)}
   .hm .cart.kp{--e:2px;transform:translateY(5px)}
+  .hm .cart.pick{animation:pickb .38s steps(6)}
+  @keyframes pickb{0%{transform:translateY(5px);filter:brightness(2.2) saturate(.4)}30%{transform:translateY(-8px);filter:brightness(1.5)}60%{filter:brightness(1.15)}100%{transform:translateY(-3px);filter:none}}
+  .dgo.pick{animation:pickd .38s steps(5)}
+  @keyframes pickd{0%{filter:brightness(1.8)}50%{transform:translateY(-3px)}100%{filter:none}}
+  .pfx{position:fixed;inset:0;z-index:60;pointer-events:none}
+  .pfx i,.pfx b{position:absolute;display:block}
+  .pfx b{box-shadow:0 0 0 4px var(--rc),0 0 0 8px rgba(255,255,255,.5)}
   .hm .cart:active{--e:2px;transform:translateY(5px)}
   .hm .cart:focus-visible{outline:3px dashed #ffffff;outline-offset:8px}
   .hm .mc{--cd:#a8322a;--w:#6b1f33}
   .hm .di{--cd:#2647b8;--w:#17205a}
-  .hm .di .infi{filter:brightness(1.3) drop-shadow(3px 3px 0 rgba(8,3,14,.55))}
   .hm .fy{--cd:#1f9452;--w:#145238}
   .hm .vs{--cd:#b8890b;--w:#5e4314}
   .hm .win{height:156px;margin:0;background:var(--w);box-shadow:0 3px 0 0 var(--k)}
@@ -204,7 +210,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm .ctitle{padding:0;font:400 13px/1.5 "Press Start 2P",monospace}
   .hm .csub{margin:0;padding:0;font:600 16px/1.25 "Pixelify Sans",sans-serif;color:#2a1438}
   .hm .win .hrow svg{width:42px;height:37px}
-  .hm .win .infi{width:116px;height:54px}
+  .hm .win .infi{width:124px;height:67px}
   .hm .win svg[data-icon=target]{width:84px;height:84px}
   @media (max-width:1000px){.hm .menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){
@@ -216,7 +222,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
     .hm .ctitle{font-size:10px}
     .hm .csub{font-size:14px}
     .hm .win .hrow{gap:4px}.hm .win .hrow svg{width:28px;height:25px}
-    .hm .win .infi{width:84px;height:39px}
+    .hm .win .infi{width:88px;height:48px}
     .hm .win svg[data-icon=target]{width:62px;height:62px}
     .hm .vsx{scale:.72}
   }
@@ -545,7 +551,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .cart.mc:hover .hrow svg:nth-child(2),.cart.mc.sel .hrow svg:nth-child(2){animation-delay:.06s}
   .cart.mc:hover .hrow svg:nth-child(3),.cart.mc.sel .hrow svg:nth-child(3){animation-delay:.12s}
   @keyframes hjig{0%{transform:translateY(-6px)}4%{transform:translateY(3px)}8%{transform:translateY(-4px)}12%{transform:translateY(2px)}16%{transform:translateY(-2px)}20%,100%{transform:translateY(0)}}
-  .cart.di:hover svg[data-icon=inf] rect,.cart.di.sel svg[data-icon=inf] rect{animation:shine 1.6s linear infinite;animation-delay:var(--d)}
+  .cart.di:hover svg[data-icon=inf] rect:not(.ol),.cart.di.sel svg[data-icon=inf] rect:not(.ol){animation:shine 1.6s linear infinite;animation-delay:var(--d)}
   @keyframes shine{0%{fill:#ffffff}5%{fill:#ffffff}12%{fill:#ff9ad0}20%{fill:#ff4d8d}30%{fill:#ffd23f}42%{fill:#7fe6ff}56%{fill:#5c94fc}100%{fill:#5c94fc}}
   .cart.di:hover svg[data-icon=inf],.cart.di.sel svg[data-icon=inf]{animation:alive 1.4s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(56,214,255,.7)) drop-shadow(0 0 3px rgba(255,77,141,.7))}
   @keyframes alive{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.12,.92) rotate(-3deg)}50%{transform:scale(.94,1.1) rotate(0)}75%{transform:scale(1.12,.92) rotate(3deg)}}
@@ -619,7 +625,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .csub{margin-top:-12px;padding:0 20px 22px;font:500 18px/1.2 "Pixelify Sans",sans-serif}
   .hrow{display:flex;align-items:center;gap:8px}
   .win .hrow svg{width:46px;height:40px}
-  .win .infi{width:120px;height:56px}
+  .win .infi{width:120px;height:66px}
   .legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
   .badge{display:inline-block;padding:8px 10px;font:400 13px/1 "Press Start 2P",monospace;color:#1f122b;white-space:nowrap}
   .badge.e{background:#6fdc8c}.badge.n{background:#ffd23f}.badge.h{background:#ff6b5b}
@@ -1142,7 +1148,7 @@ const ICONS = {
   choice: ['kkkkkkkkkkkk','kwwwwwwwwwwk','kwrrwwggggwk','kwrrwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk'],
   heart: ['.kk.kk.','kwrkrrk','krrrrrk','.krrrk.','..krk..','...k...'],
   heartE: ['.kk.kk.','keekeek','keeeeek','.keeek.','..kek..','...k...'],
-  inf: ['..bbb.....bbb..','.b...b...b...b.','b.....b.b.....b','b......b......b','b.....b.b.....b','.b...b...b...b.','..bbb.....bbb..'],
+  inf: ['..kkiiikkk....kkkiiikk..', '.kkibbbiikk..kkiibbbikk.', 'kkibb..bbikkkkibb..bbikk', 'kibb....bbikkibb....bbik', 'kbb......bbiibb......bbk', 'kbb.......bbbb.......bbk', 'kbb........bb........bbk', 'kbb.......bbbb.......bbk', 'kbb......bbbbbb......bbk', 'kbbb....bbbkkbbb....bbbk', 'kkbbb..bbbkkkkbbb..bbbkk', '.kkbbbbbbkk..kkbbbbbbkk.', '..kkbbbkkk....kkkbbbkk..'],
   spk: ['....w.....','...ww..w..','wwwww...w.','wwwww.w.w.','wwwww.w.w.','wwwww...w.','...ww..w..','....w.....'],
   spkx: ['....w.....','...ww.....','wwwww.w.w.','wwwww..w..','wwwww.w.w.','wwwww.....','...ww.....','....w.....'],
   target: ['....kkkk....','..kknnnnkk..','.knnwwwwnnk.','.knwwnnwwnk.','knwwnnnnwwnk','knwnnkknnwnk','knwnnkknnwnk','knwwnnnnwwnk','.knwwnnwwnk.','.knnwwwwnnk.','..kknnnnkk..','....kkkk....'],
@@ -1179,6 +1185,7 @@ const cartFX = root => {
     let h = '';
     r.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch === '.') return;
+      if (ch === 'k') { h += `<rect class="ol" x="${x}" y="${y}" width="1" height="1" fill="${C.k}"/>`; return; }
       h += `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[ch]}" style="--d:${(frac(x, y) * 1.6 - 1.6).toFixed(3)}s"/>`;
     }));
     sv.innerHTML = h;
@@ -2533,6 +2540,8 @@ const SND = (() => {
   };
   const fx = {
     blip: () => tone(1320, 0, .05, 'square', .035),
+    hop: () => tone(392, 0, .11, 'square', .035, 1047),
+    chime: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .05, i === 3 ? .34 : .09, 'square', .04)); tone(2637, .2, .32, 'triangle', .05); tone(3136, .26, .26, 'sine', .03); },
     squawk: () => { tone(1500, 0, .09, 'sawtooth', .05, 720); tone(1300, .1, .15, 'sawtooth', .055, 520); tone(1800, .1, .06, 'square', .02, 1100); noise(.02, .08, .03); },
     coin: () => { tone(988, 0, .08); tone(1319, .08, .32); },
     go: () => { tone(784, 0, .09); tone(1568, .09, .22); },
@@ -2812,7 +2821,7 @@ const dailyCard = () => {
 dailyEl && dailyEl.addEventListener('click', e => {
   const b = e.target.closest('[data-daily]'); if (!b) return;
   if (b.dataset.daily === 'share') { SND.play('blip'); shareDaily(b, dayN()); return; }
-  start('daily'); goView('multiple-choice');
+  pickFx(b, () => { start('daily'); goView('multiple-choice'); });
 });
 setInterval(() => { const c = document.getElementById('dcount'); if (c && !document.hidden) { if (!dailyRes(dayN())) dailyCard(); else c.textContent = untilTomorrow(); } }, 1000);
 
@@ -3220,8 +3229,31 @@ document.addEventListener('keydown', e => {
   const r = btn ? btn.getBoundingClientRect() : {left:0, top:0, width:0, height:0};
   answer(S.order[k], r.left + r.width / 2, r.top + r.height / 2);
 });
-document.getElementById('mpcard').addEventListener('click', () => { if (!window.__auth || !window.__auth.user()) { openAuth(); return; } SND.play('coin'); if (!MP) mpOpen(); goView('multiplayer'); });
-document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { start(b.dataset.home); goView('multiple-choice'); }));
+// picking a mode: chime, the button flashes, a pixel burst pops out of it, then the mode opens
+const pickFx = (b, go) => {
+  if (!b || b.dataset.busy) return; b.dataset.busy = '1';
+  SND.play('chime');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  b.classList.add('pick');
+  if (!calm && document.body.animate) {
+    const r = b.getBoundingClientRect(), col = getComputedStyle(b).getPropertyValue('--c').trim() || '#ffd23f';
+    const w = b.querySelector('.win'), wr = w ? w.getBoundingClientRect() : r, cx = wr.left + wr.width / 2, cy = wr.top + wr.height / 2;
+    const fx = document.createElement('div'); fx.className = 'pfx'; fx.setAttribute('aria-hidden', 'true');
+    const ring = document.createElement('b'); ring.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--rc:${col}`; fx.appendChild(ring);
+    ring.animate([{transform: 'scale(1)', opacity: 1}, {transform: 'scale(1.12,1.08)', opacity: 0}], {duration: 420, easing: 'steps(6)', fill: 'forwards'});
+    const pal = [col, '#ffffff', '#ffd23f'], n = 18;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'), a = i / n * Math.PI * 2 + Math.random() * .3, d = 70 + Math.random() * 70, z = [6, 9, 12][i % 3];
+      p.style.cssText = `left:${cx - z / 2}px;top:${cy - z / 2}px;width:${z}px;height:${z}px;background:${pal[i % 3]}`;
+      fx.appendChild(p);
+      p.animate([{transform: 'translate(0,0) scale(1)', opacity: 1}, {transform: `translate(${Math.round(Math.cos(a) * d)}px,${Math.round(Math.sin(a) * d - 20)}px) scale(.4)`, opacity: 0}], {duration: 520, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards'});
+    }
+    document.body.appendChild(fx); setTimeout(() => fx.remove(), 650);
+  }
+  setTimeout(() => { b.classList.remove('pick'); delete b.dataset.busy; go(); }, calm ? 150 : 380);
+};
+document.getElementById('mpcard').addEventListener('click', e => pickFx(e.currentTarget, () => { if (!window.__auth || !window.__auth.user()) { openAuth(); return; } if (!MP) mpOpen(); goView('multiplayer'); }));
+document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => pickFx(b, () => { start(b.dataset.home); goView('multiple-choice'); })));
 showHi();
 window.claude?.hot?.snapshot?.(() => S);
 const bootGame = d => {
@@ -5026,24 +5058,35 @@ const TESTI = [
   cur.innerHTML = head.outerHTML; wrap.appendChild(cur); band.classList.add('curon');
   let sel = -1, byMouse = false, mvT = 0;
   const cols = () => getComputedStyle(menu).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-  const place = () => {
+  let pos = null;
+  const spot = () => {
+    const w = wrap.getBoundingClientRect();
+    if (sel < 0) { const r = head.getBoundingClientRect(); return [r.left - w.left, r.top - w.top]; }
+    const c = cards[sel], cr = c.getBoundingClientRect(), pr = (c.querySelector('.cplate') || c).getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(menu).columnGap) || 20;
+    return [cr.left - w.left - 10 - Math.max(2, Math.min(8, (gap - 10) / 2)), pr.top - w.top + pr.height / 2 - 9];
+  };
+  // hop along an arc, stretch on take-off, squash on landing
+  const place = jump => {
     if (home.hidden) return;
-    const w = wrap.getBoundingClientRect(); let x, y;
-    if (sel < 0) { const r = head.getBoundingClientRect(); x = r.left - w.left; y = r.top - w.top; }
-    else {
-      const c = cards[sel], cr = c.getBoundingClientRect(), pr = (c.querySelector('.cplate') || c).getBoundingClientRect();
-      const gap = parseFloat(getComputedStyle(menu).columnGap) || 20;
-      x = cr.left - w.left - 10 - Math.max(2, Math.min(8, (gap - 10) / 2)); y = pr.top - w.top + pr.height / 2 - 9;
+    const [x, y] = spot().map(Math.round);
+    if (jump && pos && !matchMedia('(prefers-reduced-motion: reduce)').matches && cur.animate) {
+      const [x0, y0] = pos, dx = x - x0, dy = y - y0, h = 24 + Math.min(36, Math.hypot(dx, dy) * .1), fr = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; fr.push({translate: `${Math.round(x0 + dx * t)}px ${Math.round(y0 + dy * t - h * 4 * t * (1 - t))}px`}); }
+      cur.getAnimations().forEach(a => a.cancel());
+      cur.animate(fr, {duration: 300, easing: 'linear'});
+      const sv = cur.firstElementChild;
+      if (sv && sv.animate) sv.animate([{transform: 'none'}, {transform: 'scale(.7,1.3)', offset: .12}, {transform: 'none', offset: .55}, {transform: 'none', offset: .8}, {transform: 'scale(1.45,.6)', offset: .88}, {transform: 'none'}], {duration: 380});
     }
-    cur.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+    pos = [x, y]; cur.style.translate = `${x}px ${y}px`;
   };
   const set = (i, how) => {
     if (i === sel) return;
     sel = i; byMouse = how === 'mouse';
     cards.forEach((c, j) => c.classList.toggle('sel', j === i));
-    cur.classList.add('mv'); clearTimeout(mvT); mvT = setTimeout(() => cur.classList.remove('mv'), 700);
-    place();
-    if (how === 'key') { SND.play('blip'); if (i >= 0) cards[i].scrollIntoView({block: 'nearest'}); }
+    cur.classList.add('mv'); clearTimeout(mvT); mvT = setTimeout(() => cur.classList.remove('mv'), 800);
+    place(true);
+    if (how === 'key') { SND.play('hop'); if (i >= 0) cards[i].scrollIntoView({block: 'nearest'}); }
   };
   cards.forEach((c, i) => {
     c.addEventListener('mouseenter', () => set(i, 'mouse'));
@@ -5058,7 +5101,7 @@ const TESTI = [
     if (e.key === 'Enter' || e.key === ' ') {
       if (sel < 0 || !idle) return;   // a focused button handles its own Enter
       e.preventDefault(); const c = cards[sel]; c.classList.add('kp');
-      setTimeout(() => { c.classList.remove('kp'); c.click(); }, 110); return;
+      setTimeout(() => { c.classList.remove('kp'); c.click(); }, 70); return;
     }
     const n = cards.length, k = cols(); let i = sel;
     if (e.key === 'ArrowDown') i = sel < 0 ? 0 : sel + k < n ? sel + k : sel;
@@ -5072,11 +5115,12 @@ const TESTI = [
     if (cards.includes(a)) cards[i] ? cards[i].focus({preventScroll: true}) : a.blur();
     set(i, 'key');
   });
-  addEventListener('resize', place);
-  if (window.ResizeObserver) new ResizeObserver(place).observe(wrap);
-  if (document.fonts) document.fonts.ready.then(place);
-  addEventListener('hashchange', () => setTimeout(place, 50));
-  place();
+  const snap = () => place(false);
+  addEventListener('resize', snap);
+  if (window.ResizeObserver) new ResizeObserver(snap).observe(wrap);
+  if (document.fonts) document.fonts.ready.then(snap);
+  addEventListener('hashchange', () => setTimeout(snap, 50));
+  snap();
 })();
 
 // clouds and birds share one clock, so they don't jump when you switch pages

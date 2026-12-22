@@ -111,30 +111,29 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .belt{animation:belt .9s steps(2) infinite}
 @keyframes belt{to{transform:translateX(-8px)}}
 .h-title{grid-area:title;align-self:center}
-/* daily challenge: a tear-off ticket under the title, not another mode button */
-.daily{max-width:410px;margin-top:30px;background:#fff7dc;color:#1f122b;transform:rotate(-1.2deg);box-shadow:-4px 0 0 0 #160c2a,4px 0 0 0 #160c2a,0 -4px 0 0 #160c2a,0 4px 0 0 #160c2a,10px 10px 0 0 rgba(22,12,42,.35)}
+/* daily challenge: a small arcade panel under the title, styled like the hero screen (not another mode button) */
+.daily{position:relative;display:grid;gap:12px;width:min(100%,370px);margin-top:28px;padding:14px 16px 15px;background:var(--screen);color:#f5eafd;box-shadow:0 0 0 4px #160c2a,8px 8px 0 rgba(22,12,42,.35)}
+.daily::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
 .daily:empty{display:none}
-.dhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#ff4d5e;color:#ffffff;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;border-bottom:4px solid #160c2a}
-.dhd span:last-child{color:#ffe0e3}
-.dbody{display:flex;align-items:center;gap:16px;padding:16px 16px 4px}
-.dnum{font:700 30px/1 "IBM Plex Mono",monospace}
+.drow{display:flex;align-items:center;gap:12px;min-width:0}
+.dlab{font:400 12px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;letter-spacing:.02em}
+.dlab b{font-weight:400;color:#f5eafd}
+.dstk{display:flex;align-items:center;gap:7px;margin-left:auto;font:400 24px/1 "VT323",monospace;color:#ff9a3c}
+.dstk svg{width:17px;height:21px}
+.dstk.cold{color:#7e5f9a}.dstk.cold svg{filter:grayscale(1);opacity:.5}
+.dstk .dfz{width:15px;height:15px;margin-left:2px}
 .dsq{display:flex;gap:6px}
-.dsq i{width:22px;height:22px;background:#efe3bd;box-shadow:inset 0 0 0 3px #160c2a}
-.dsq i.ok{background:#2fb36b}.dsq i.no{background:#ff5a4e}
-.dstk{display:flex;align-items:center;gap:6px;margin-left:auto;font:700 22px/1 "IBM Plex Mono",monospace;color:#d9480f}
-.dstk svg{width:20px;height:24px}
-.dstk.cold{color:#9a8c6a}.dstk.cold svg{filter:grayscale(1);opacity:.55}
-.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px 16px}
-.dgo{min-height:42px;padding:0 16px;border:0;background:#ffd23f;color:#160c2a;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #160c2a,5px 5px 0 0 #160c2a;transition:transform .08s,box-shadow .08s}
-.dgo:hover{transform:translate(-1px,-1px);box-shadow:0 0 0 3px #160c2a,6px 6px 0 0 #160c2a}
-.dgo:active{transform:translate(4px,4px);box-shadow:0 0 0 3px #160c2a,1px 1px 0 0 #160c2a}
+.dsq i{width:18px;height:18px;background:#1d0f2c;box-shadow:inset 0 0 0 2px #572b7e}
+.dsq i.ok{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a,0 0 10px rgba(78,224,138,.55)}
+.dsq i.no{background:#ff5a4e;box-shadow:0 0 0 2px #ff5a4e,0 0 10px rgba(255,90,78,.5)}
+.dscr{font:400 22px/1 "VT323",monospace;color:#f5eafd}
+.dgo{position:relative;z-index:1;margin-left:auto;min-height:36px;padding:0 14px;border:0;background:#ffd23f;color:#160c2a;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #160c2a,4px 4px 0 0 #ff4d8d;transition:transform .08s,box-shadow .08s}
+.dgo:hover{transform:translate(-1px,-1px);box-shadow:0 0 0 3px #160c2a,5px 5px 0 0 #ff4d8d}
+.dgo:active{transform:translate(3px,3px);box-shadow:0 0 0 3px #160c2a,1px 1px 0 0 #ff4d8d}
 .dgo.dshare{background:#38d6ff}
-.dscr{font:700 22px/1 "IBM Plex Mono",monospace}
-.dnext{font:400 18px/1 "VT323",monospace;color:#6b5a3a}
-.dnext b{font:600 15px/1 "IBM Plex Mono",monospace;color:#1f122b}
-.dfz{display:inline-flex;align-items:center;gap:6px;font:400 17px/1 "VT323",monospace;color:#1f7aa8}
-.dfz svg{width:14px;height:14px}
-@media (max-width:760px){.daily{max-width:none;transform:none}}
+.dnext{font:400 17px/1 "VT323",monospace;color:#b295c6}
+.dnext b{font-weight:400;color:#f5eafd}
+@media (max-width:760px){.daily{width:100%}}
 @media (prefers-reduced-motion:reduce){.dgo{transition:none}}
 .h-title h1{font-size:clamp(24px,3.6vw,42px)}
 .lede{font-size:18px;max-width:34em;margin:18px 0 0}
@@ -2703,6 +2702,7 @@ const dailyStreak = () => {
   Object.assign(DD, {streak, last, fz, best});
   return froze;
 };
+dailyStreak();
 const dailyFinish = (n, r) => {
   if (DD.res[n]) return;
   DD.res[n] = r; DD.part = null;
@@ -2786,11 +2786,11 @@ const dailyCard = () => {
   if (!dailyEl) return;
   const n = dayN(), r = dailyRes(n), part = DD.part && DD.part.d === n ? DD.part.r : [], s = liveStreak(n), d = new Date();
   const sq = [0, 1, 2, 3, 4].map(i => { const x = r ? r[i] : part[i]; return `<i class="${x === 1 ? 'ok' : x === 0 ? 'no' : ''}"></i>`; }).join('');
-  const fz = freezeReady(n) ? '<span class="dfz" title="Streak freeze ready: one missed day a week is covered"><svg data-icon="ice" aria-hidden="true"></svg>Freeze ready</span>' : '';
-  dailyEl.innerHTML = `<div class="dhd"><span>Daily challenge</span><span>${MON[d.getMonth()]} ${d.getDate()}</span></div>
-    <div class="dbody"><div class="dnum">#${n}</div><div class="dsq" aria-label="${r ? `${r.filter(Boolean).length} of 5 right` : `${part.length} of 5 answered`}">${sq}</div><div class="dstk${s ? '' : ' cold'}" title="Daily streak"><svg data-icon="flame" aria-hidden="true"></svg>${s}</div></div>
-    ${r ? `<div class="dfoot"><b class="dscr">${r.filter(Boolean).length}/5</b><button class="dgo dshare" data-daily="share">Share</button><span class="dnext">Next in <b id="dcount">${untilTomorrow()}</b></span></div>`
-        : `<div class="dfoot"><button class="dgo" data-daily="play">${part.length ? `Resume · Q${part.length + 1}` : "Play today's 5"}</button><span class="dnext">Same 5 for everyone</span>${fz}</div>`}`;
+  const fzI = freezeReady(n) ? '<svg class="dfz" data-icon="ice" aria-label="Streak freeze ready"></svg>' : '';
+  const tip = freezeReady(n) ? 'Daily streak. Freeze ready: one missed day a week won\'t break it.' : 'Daily streak';
+  dailyEl.innerHTML = `<div class="drow"><span class="dlab">Daily <b>#${n}</b></span><span class="dnext">${MON[d.getMonth()]} ${d.getDate()}</span><span class="dstk${s ? '' : ' cold'}" title="${tip}"><svg data-icon="flame" aria-hidden="true"></svg>${s}${fzI}</span></div>
+    <div class="drow"><div class="dsq" aria-label="${r ? `${r.filter(Boolean).length} of 5 right` : `${part.length} of 5 answered`}">${sq}</div>${r ? `<span class="dscr">${r.filter(Boolean).length}/5</span><button class="dgo dshare" data-daily="share">Share</button>` : `<button class="dgo" data-daily="play" title="Same 5 questions for everyone today">${part.length ? `Resume Q${part.length + 1}` : 'Play ▶'}</button>`}</div>
+    ${r ? `<span class="dnext">Next one in <b id="dcount">${untilTomorrow()}</b></span>` : ''}`;
   drawIcons(dailyEl);
 };
 dailyEl && dailyEl.addEventListener('click', e => {

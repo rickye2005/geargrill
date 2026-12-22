@@ -184,7 +184,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .hm.curon .hmt svg{visibility:hidden}
   .hcur{position:absolute;left:0;top:0;z-index:3;width:10px;height:18px;pointer-events:none}
   .hcur svg{display:block;width:10px;height:18px;transform-origin:50% 100%;animation:coin 1.2s steps(1) infinite}
-  .hcur.mv svg{animation:none}
   .hm .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:3px 3px 16px}
   .hm .cart{--k:#0b0512;--e:8px;position:relative;height:100%;background:var(--c);color:#1f122b;box-shadow:0 var(--e) 0 0 var(--cd),0 0 0 3px var(--k),0 calc(var(--e) + 3px) 0 3px var(--k);transition:transform .07s,box-shadow .07s}
   .hm .cart:hover,.hm .cart:focus-visible,.hm .cart.sel{--e:10px;transform:translateY(-3px)}
@@ -557,7 +556,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   @keyframes hjig{0%{transform:translateY(-6px)}4%{transform:translateY(3px)}8%{transform:translateY(-4px)}12%{transform:translateY(2px)}16%{transform:translateY(-2px)}20%,100%{transform:translateY(0)}}
   .cart.di:hover svg[data-icon=inf] rect:not(.ol),.cart.di.sel svg[data-icon=inf] rect:not(.ol){animation:shine 1.6s linear infinite;animation-delay:var(--d)}
   @keyframes shine{0%{fill:#ffffff}5%{fill:#ffffff}12%{fill:#ff9ad0}20%{fill:#ff4d8d}30%{fill:#ffd23f}42%{fill:#7fe6ff}56%{fill:#5c94fc}100%{fill:#5c94fc}}
-  .cart.di:hover svg[data-icon=inf],.cart.di.sel svg[data-icon=inf]{animation:alive 1.4s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(56,214,255,.7)) drop-shadow(0 0 3px rgba(255,77,141,.7))}
+  .cart.di:hover svg[data-icon=inf],.cart.di.sel svg[data-icon=inf]{animation:alive 1.4s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(8,3,14,.55))}
   @keyframes alive{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.12,.92) rotate(-3deg)}50%{transform:scale(.94,1.1) rotate(0)}75%{transform:scale(1.12,.92) rotate(3deg)}}
   .cart.dz:hover .bub{animation:bob 1.2s steps(4) infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
@@ -1152,10 +1151,10 @@ const ICONS = {
   choice: ['kkkkkkkkkkkk','kwwwwwwwwwwk','kwrrwwggggwk','kwrrwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kwkkwwggggwk','kwkkwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk'],
   heart: ['.kk.kk.','kwrkrrk','krrrrrk','.krrrk.','..krk..','...k...'],
   heartE: ['.kk.kk.','keekeek','keeeeek','.keeek.','..kek..','...k...'],
-  inf: ['....kkkkkkkk........kkkkkkkk....', '....kiiiiiik........kiiiiiik....', '..kkkibbbbikkk....kkkibbbbikkk..', '..kii......bbk....kii......bbk..', 'kkkib......bbkkkkkkib......bbkkk', 'kii..........Bbkkbi..........BBk', 'kib..........bbkkbb..........bBk', 'kib............bb............bBk', 'kib............bb............bBk', 'kib..........bbkkbb..........bBk', 'kii..........Bbkkbi..........BBk', 'kkkbb......bBkkkkkkbb......bBkkk', '..kbb......BBk....kbb......BBk..', '..kkkBbbbbBkkk....kkkBbbbbBkkk..', '....kBBBBBBk........kBBBBBBk....', '....kkkkkkkk........kkkkkkkk....'],
+  inf: ['...kkkiiiikkk........kkkiiiikkk...', '..kkiibbbbibkk......kkiibbbbiikk..', '..kibbi..bbbbkk....kkibbb..ibbik..', '.kkib......bbbkk..kkibb......bbkk.', '.kib........bbbkkkkbbb........bbk.', '.kib.........bbbkkbbb.........bbk.', 'kkib..........bbbbbb..........bbkk', 'kib............bbbb............bBk', 'kib.............bb.............bBk', 'kib............bbbb............bBk', 'kkib..........bbbbbb..........bBkk', '.kbb.........bbbkkbbb.........bBk.', '.kbb........bbbkkkkbbb........bBk.', '.kkbb......bbBkk..kkbbb......bBkk.', '..kbbbB..bbbBkk....kkbbbb..BbbBk..', '..kkBBbbbbBBkk......kkbbbbbbBBkk..', '...kkkBBBBkkk........kkkBBBBkkk...'],
   spk: ['....w.....','...ww..w..','wwwww...w.','wwwww.w.w.','wwwww.w.w.','wwwww...w.','...ww..w..','....w.....'],
   spkx: ['....w.....','...ww.....','wwwww.w.w.','wwwww..w..','wwwww.w.w.','wwwww.....','...ww.....','....w.....'],
-  target: ['....kkkkkkkkkk....', '...kkLLLLLLnnkk...', '..kkLLnnnnnnnnkk..', '.kkLnnwwwwwwnnnkk.', 'kkLnnwwwwwwwwnnnkk', 'kLLnwwwnnnnwwwnnnk', 'kLnwwwnnnnnnwwwnnk', 'kLnwwnnnyynnnwwnNk', 'kLnwwnnwyyynnwwnNk', 'kLnwwnnyyyynnwwnNk', 'kLnwwnnnyunnnwwnNk', 'knnwwwnnnnnnwwwnNk', 'knnnwwwnnnnwwwnNNk', 'kknnnwwwwwwwwnnNkk', '.kknnnwwwwwwnnNkk.', '..kknnnnnnnnNNkk..', '...kknnNNNNNNkk...', '....kkkkkkkkkk....'],
+  target: ['........kkkkkkkk........', '......kkknnnnnnkkk......', '....kkknnnnnnnnnnkkk....', '...kknnnnnnnnnnnnnnkk...', '..kknnnnnwwwwwwnnnnnkk..', '..knnnnwwwwwwwwwwnnnnk..', '.kknnnwwwwwwwwwwwwnnnkk.', '.knnnwwwwnnnnnnwwwwnnnk.', 'kknnnwwwnnnnnnnnwwwnnnkk', 'knnnwwwnnnnyynnnnwwwnnNk', 'knnnwwwnnnyyyynnnwwwnnNk', 'knnnwwwnnyyyyyynnwwwnnNk', 'knnnwwwnnyyyyyynnwwwnnNk', 'knnnwwwnnnyyyynnnwwwnnNk', 'knnnwwwnnnnyynnnnwwwnnNk', 'kknnnwwwnnnnnnnnwwwnnNkk', '.knnnwwwwnnnnnnwwwwnnNk.', '.kknnnwwwwwwwwwwwwnnNkk.', '..knnnnwwwwwwwwwwnnNNk..', '..kknnnnnwwwwwwnnnNNkk..', '...kknnnnnnnnnnnnNNkk...', '....kkknnnnnnnnNNkkk....', '......kkkNNNNNNkkk......', '........kkkkkkkk........'],
   talk: ['..kkkkkkkkkkkk..','.kwwwwwwwwwwwwk.','kwwwwwwwwwwwwwwk','kwwwwwwwwwwwwwwk','kwwaawwbbwwccwwk','kwwaawwbbwwccwwk','kwwwwwwwwwwwwwwk','kwwwwwwwwwwwwwwk','.kwwwwwwwwwwwwk.','..kkkwwkkkkkkk..','....kwk.........','....kk..........','....k...........'],
   swordB: ['....k....', '...kwk...', '...kwk...', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', 'kkkkkkkkk', 'kuyywyyuk', 'kkkuuukkk', '...kuk...', '...kyk...', '...kuk...', '..kyyyk..', '..kywyk..', '..kuuuk..', '...kkk...'],
   swordR: ['....k....', '...kwk...', '...kwk...', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', '..kwsgk..', 'kkkkkkkkk', 'kuyywyyuk', 'kkkuuukkk', '...kuk...', '...kyk...', '...kuk...', '..kyyyk..', '..kywyk..', '..kuuuk..', '...kkk...'],
@@ -5062,7 +5061,7 @@ const TESTI = [
   const cards = [...menu.querySelectorAll('.cart')]; if (!head || !cards.length) return;
   const cur = document.createElement('span'); cur.className = 'hcur'; cur.setAttribute('aria-hidden', 'true');
   cur.innerHTML = head.outerHTML; wrap.appendChild(cur); band.classList.add('curon');
-  let sel = -1, mvT = 0;
+  let sel = -1;
   const cols = () => getComputedStyle(menu).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
   const spot = () => {
     const w = wrap.getBoundingClientRect();
@@ -5081,7 +5080,8 @@ const TESTI = [
     if (i === sel) return;
     sel = i;
     cards.forEach((c, j) => c.classList.toggle('sel', j === i));
-    cur.classList.add('mv'); clearTimeout(mvT); mvT = setTimeout(() => cur.classList.remove('mv'), 800);
+    const sv = cur.firstElementChild;   // restart the blink so the arrow shows the moment it lands, then keeps blinking
+    if (sv && sv.getAnimations) sv.getAnimations().forEach(a => { a.currentTime = 0; });
     place();
     if (how === 'key') { SND.play('blip'); if (i >= 0) cards[i].scrollIntoView({block: 'nearest'}); }
   };

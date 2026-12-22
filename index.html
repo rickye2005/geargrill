@@ -5407,8 +5407,8 @@ const COG = (() => {
   })();
 
   /* ---------------- music (original compositions) ---------------- */
-  const chordTones = {Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], C: ['C', 'E', 'G'], G: ['G', 'B', 'D'], E: ['E', 'G#', 'B'], Em: ['E', 'G', 'B'], A: ['A', 'C#', 'E'], Dm: ['D', 'F', 'A']};
-  const bassRoot = {Am: 'A', F: 'F', C: 'C', G: 'G', E: 'E', Em: 'E', A: 'A', Dm: 'D'};
+  const chordTones = {Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], C: ['C', 'E', 'G'], G: ['G', 'B', 'D'], E: ['E', 'G#', 'B'], Em: ['E', 'G', 'B'], A: ['A', 'C#', 'E'], Dm: ['D', 'F', 'A'], Bb: ['Bb', 'D', 'F'], Gm: ['G', 'Bb', 'D']};
+  const bassRoot = {Am: 'A', F: 'F', C: 'C', G: 'G', E: 'E', Em: 'E', A: 'A', Dm: 'D', Bb: 'Bb', Gm: 'G'};
   const bassOct = r => (['C', 'D'].includes(r) ? 3 : 2);
   const bassBars = (chords, style) => chords.map(c => {
     const r = bassRoot[c], o = bassOct(r), lo = r + o, hi = r + (o + 1);
@@ -5420,30 +5420,27 @@ const COG = (() => {
     for (let i = 0; i < 16; i++) out.push(i % every === 0 ? seq[(i / every) % 4] : (every > 1 ? '-' : '.'));
     return out.join(' ');
   }).join(' ');
-  const GAME_CH = ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'E', 'F', 'G', 'Em', 'Am', 'F', 'G', 'A', 'E'];
+  // boss-fight track: D minor, driving 16th-note octave bass, syncopated chord stabs, big leaping lead
+  const BOSS_CH = ['Dm', 'Bb', 'C', 'A', 'Dm', 'Bb', 'Gm', 'A', 'Bb', 'C', 'Dm', 'Dm', 'Gm', 'A', 'Dm', 'A'];
+  const driveBass = (chords, oct) => chords.map(c => { const r = bassRoot[c]; return Array.from({length: 16}, (_, i) => r + (oct + (i % 2))).join(' '); }).join(' ');
+  const stabs = (chords, idx, oct, pat) => chords.map(c => [...pat].map(ch => ch === 'x' ? chordTones[c][idx] + oct : '.').join(' ')).join(' ');
+  const STAB = 'x..x..x...x.x...';
   const SONGS = {
-    title: AU.compile({bpm: 116, loop: true, tracks: [
-      {w: 'p50', v: .07, n: `
-        E5 - - - - - D5 - C5 - - - D5 - E5 -   C5 - - - A4 - - - - - - - . . . .
-        G4 - - - C5 - E5 - G5 - - - E5 - - -   D5 - - - - - - - . . . . B4 - D5 -
-        E5 - - - - - D5 - C5 - - - D5 - E5 -   A5 - - - G5 - F5 - E5 - - - C5 - - -
-        D5 - - - E5 - D5 - B4 - - - G4 - - -   B4 - - - - - - - . . . . . . . .`},
-      {w: 'p12', v: .03, n: arpBars(['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'G'], 4, 2)},
-      {w: 'triangle', v: .2, n: bassBars(['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'G'], 'long')}],
-      drums: Array(8).fill('K . h . . . h . K . h . . . h .').join(' ')}),
-    game: AU.compile({bpm: 150, loop: true, tracks: [
-      {w: 'p50', v: .055, st: false, n: `
-        A4 - C5 - E5 - A5 - G5 - E5 - C5 - D5 -   E5 - - - C5 - A4 - F4 - A4 - C5 - - -
-        G4 - C5 - E5 - G5 - F5 - E5 - D5 - E5 -   D5 - - - B4 - G4 - B4 - D5 - G5 - - -
-        A5 - G5 - E5 - A5 - G5 - E5 - D5 - C5 -   A4 - C5 - F5 - - - E5 - C5 - A4 - - -
-        B4 - D5 - G5 - - - F5 - D5 - B4 - G4 -   G#4 - B4 - E5 - - - G#5 - - - E5 - D5 -
-        C5 - - - A4 - C5 - F5 - - - E5 - C5 -    D5 - - - B4 - D5 - G5 - - - F5 - D5 -
-        E5 - - - B4 - E5 - G5 - - - F#5 - E5 -   C5 - - - A4 - C5 - E5 - - - D5 - C5 -
-        A5 - - - G5 - F5 - E5 - - - C5 - - -     B4 - - - D5 - G5 - B5 - - - A5 - G5 -
-        A5 - - - E5 - C#5 - A4 - C#5 - E5 - A5 - G#5 - - - - - - - E5 - - - . . . .`},
-      {w: 'p12', v: .022, n: arpBars(GAME_CH, 4, 1)},
-      {w: 'triangle', v: .22, n: bassBars(GAME_CH, 'pump')}],
-      drums: Array(16).fill('K . h . S . h . K . K . S . h h').join(' ')}),
+    game: AU.compile({bpm: 176, loop: true, tracks: [
+      {w: 'p25', v: .06, n: `
+        D5 - - - A4 - D5 - F5 - - - E5 - D5 -     F5 - - - D5 - F5 - Bb5 - - - A5 - F5 -
+        G5 - - - E5 - C5 - E5 - G5 - C6 - - -     A5 - - - - - G5 - F5 - E5 - C#5 - E5 -
+        D5 - - - A4 - D5 - F5 - - - A5 - - -      Bb5 - - - A5 - F5 - D5 - F5 - Bb5 - A5 -
+        G5 - - - F5 - E5 - D5 - - - Bb4 - D5 -    C#5 - - - E5 - A5 - C#6 - - - - - - -
+        D6 - - - C6 - Bb5 - F5 - - - Bb5 - D6 -   E6 - - - D6 - C6 - G5 - - - C6 - E6 -
+        F6 - - - E6 - D6 - A5 - - - D6 - F6 -     A6 - - - - - - - G6 - F6 - E6 - D6 -
+        D6 - Bb5 - G5 - Bb5 - D6 - - - C6 - Bb5 - A5 - C#6 - E6 - A6 - G6 - - - E6 - C#6 -
+        D6 - - - - - A5 - F5 - - - D5 - F5 -      E5 - - - A5 - - - C#6 - - - E6 - - -`},
+      {w: 'p12', v: .026, st: true, n: stabs(BOSS_CH, 1, 4, STAB)},
+      {w: 'p12', v: .022, st: true, n: stabs(BOSS_CH, 2, 4, STAB)},
+      {w: 'triangle', v: .2, st: true, n: driveBass(BOSS_CH, 2)},
+      {w: 'sawtooth', v: .028, st: true, n: driveBass(BOSS_CH, 2)}],
+      drums: Array.from({length: 16}, (_, b) => b % 4 === 3 ? 'K . h K S . h K K . S S S S S S' : 'K . h . S . h K . K h . S . h h').join(' ')}),
     stage: AU.compile({bpm: 168, loop: false, tracks: [
       {w: 'p50', v: .08, n: 'A4 C#5 E5 A5 - E5 A5 - C#6 - - - - - - - D5 F#5 A5 D6 - A5 D6 - F#6 - - - E6 - - - A5 - - - - - - - . . . .'},
       {w: 'p25', v: .045, n: 'E4 - - - - - - - A4 - - - - - - - F#4 - - - - - - - A4 - - - G#4 - - - A4 - - - - - - - . . . .'},
@@ -5663,7 +5660,7 @@ const COG = (() => {
   const keys = {L: false, R: false, F: false};
   let fireTapQ = false, touch = null;
   let best = 0; try { best = +(localStorage.getItem('gg-cogstorm-best') || 0) || 0; } catch (e) {}
-  let mode = 'title', mt = 0, frameN = 0;
+  let mode = 'over', mt = 0, frameN = 0;
   let G = null, P = null, stars = [];
   let shots = [], eshots = [], foes = [], parts = [], pops = [], caps = [], rings = [];
 
@@ -5780,19 +5777,17 @@ const COG = (() => {
     frameN++; mt++;
     // stars
     if (G) { const tgt = (mode === 'intro' && mt < 70) || (mode === 'bres' && mt > 200) ? 5 : 1; G.starSp += (tgt - G.starSp) * .06; }
-    stars.forEach(s => { s.y += s.s * (G && mode !== 'title' ? G.starSp : 1); if (s.y > H) { s.y -= H; s.x = rnd(0, W); } });
+    stars.forEach(s => { s.y += s.s * (G ? G.starSp : 1); if (s.y > H) { s.y -= H; s.x = rnd(0, W); } });
     parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life--; }); parts = parts.filter(p => p.life > 0);
     rings.forEach(r => { r.r += 1.6; r.life--; }); rings = rings.filter(r => r.life > 0);
     pops.forEach(p => { p.y -= .25; p.life--; }); pops = pops.filter(p => p.life > 0);
-    if (mode === 'title') return;
     if (!G) return;
     G.f++;
     if (G.shake > 0) G.shake--;
 
-    if (mode === 'intro') { if (mt > (G.stage === 1 ? 170 : 130)) { mode = 'play'; mt = 0; } }
+    if (mode === 'intro') { if (mt > (G.stage === 1 ? 70 : 120)) { mode = 'play'; mt = 0; } }
     if (mode === 'ready') { if (mt > 100) { mode = 'play'; mt = 0; P.alive = true; P.inv = 120; P.x = W / 2; } }
-    if (mode === 'over') { if (mt > 200) { mode = 'res'; mt = 0; try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} } }
-    if (mode === 'res' || mode === 'over') { foesUpdate(); return; }
+    if (mode === 'over') { foesUpdate(); return; }
     if (mode === 'clear') { if (mt > 110) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
     if (mode === 'bres') { if (mt > 260) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
 
@@ -5886,7 +5881,7 @@ const COG = (() => {
     if (mode === 'dead') {
       if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part') || mt > 360)) {
         if (G.lives > 0) { mode = 'ready'; mt = 0; eshots = []; }
-        else { mode = 'over'; mt = 0; AU.play(SONGS.over); }
+        else { mode = 'over'; mt = 0; AU.play(SONGS.over); try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} }
       }
     }
     // stage clear
@@ -5972,7 +5967,7 @@ const COG = (() => {
     P.alive = false; G.lives--; P.twin = 0; G.shake = 22; mode = 'dead'; mt = 0; shots = [];
     AU.fx('die'); AU.stop();
     burst(P.x, P.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4d8d', '#ff4f45'], 46, 2.6);
-    if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over' && mode !== 'res' && mode !== 'title') AU.play(SONGS.game); }, 2600);
+    if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over') AU.play(SONGS.game); }, 2600);
   };
 
   /* ---------------- draw ---------------- */
@@ -5994,61 +5989,28 @@ const COG = (() => {
     if (e.t === 'boss') return (e.hp < 2 ? SPR.bossH : SPR.boss)[fr];
     return SPR[e.t][fr];
   };
-  const drawLogo = (y) => {
-    const t = frameN;
-    ctx.save();
-    ctx.font = '16px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const lines = ['COG', 'STORM'];
-    lines.forEach((s, i) => {
-      const yy = y + i * 22;
-      for (let d = 3; d >= 1; d--) { ctx.fillStyle = d === 3 ? '#3a2152' : d === 2 ? '#b8236a' : '#ff4d8d'; ctx.fillText(s, W / 2 + d, yy + d); }
-      const gr = ctx.createLinearGradient(0, yy, 0, yy + 16); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(.5, '#ffd23f'); gr.addColorStop(1, '#ff9a3c');
-      ctx.fillStyle = gr; ctx.fillText(s, W / 2, yy);
-    });
-    ctx.restore();
-    // twin spinning gears flanking the logo
-    spr(SPR.gear[(t >> 3) & 1], 40, y + 18); spr(SPR.gear[((t >> 3) + 1) & 1], W - 40, y + 18);
-  };
   const draw = () => {
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#05020a'; ctx.fillRect(0, 0, W, H);
     if (G && G.shake) ctx.translate(Math.round(rnd(-2, 2)), Math.round(rnd(-2, 2)));
     // stars
-    const streak = G && G.starSp > 2.2 && mode !== 'title';
+    const streak = G && G.starSp > 2.2;
     for (const s of stars) {
       if (((frameN + s.ph) % s.per) > s.per * .72) continue;
       ctx.fillStyle = s.c;
       if (streak) ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, Math.max(1, Math.round(s.s * G.starSp * .9)));
       else ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
     }
-    if (mode === 'title') drawTitle();
-    else if (G) drawGame();
+    if (G) drawGame();
     // bloom copy
     bctx.globalCompositeOperation = 'copy'; bctx.drawImage(cv, 0, 0, bl.width, bl.height);
-  };
-  const drawTitle = () => {
-    drawLogo(30);
-    txt('A GEARGRILL BREAK', W / 2, 80, '#b295c6', 'center');
-    txt('- SCORE TABLE -', W / 2, 106, '#38d6ff', 'center');
-    txt('FORM  DIVE', 186, 122, '#7d86a8', 'right');
-    const rows = [['nut', 'HEX NUT', PTS.nut], ['gear', 'SPUR GEAR', PTS.gear], ['boss', 'GEARBOX', PTS.boss]];
-    rows.forEach(([t, n, p], i) => {
-      const y = 140 + i * 24, img = t === 'boss' ? SPR.boss[(frameN >> 4) & 1] : SPR[t][(frameN >> 3) & 1];
-      spr(img, 34, y + 3);
-      txt(n, 52, y, '#f5eafd');
-      txt(String(p[0]), 152, y, '#ffd23f', 'right'); txt(t === 'boss' ? '400+' : String(p[1]), 192, y, '#ff4d8d', 'right');
-    });
-    spr(SPR.cap.twin, 34, 215); txt('TWIN CANNON', 52, 212, '#ffd23f');
-    spr(SPR.cap.shield, 34, 231); txt('SHIELD', 52, 228, '#38d6ff');
-    if ((frameN >> 5) & 1) txt(isTouch() ? 'TAP TO START' : 'PRESS SPACE', W / 2, 252, '#ffffff', 'center');
-    txt('BEST ' + pad(best, 6), W / 2, 272, '#ff4d8d', 'center');
   };
   const drawGame = () => {
     // capsules
     caps.forEach(c => { if ((c.t >> 2) & 1 || c.y < 240) spr(SPR.cap[c.k], c.x, c.y); });
     // foes
-    if (mode !== 'res') for (const e of foes) {
+    if (mode !== 'over') for (const e of foes) {
       const img = foeImg(e);
       const rot = e.st === 'form' ? 0 : e.a - Math.PI / 2;
       spr(e.flash ? flashOf(img) : img, e.x, e.y, (e.t === 'boss' && e.st === 'form') ? 0 : rot);
@@ -6058,7 +6020,7 @@ const COG = (() => {
     // player shots
     shots.forEach(s => ctx.drawImage(SPR.shot, Math.round(s.x) - 0, Math.round(s.y)));
     // player
-    if (P.alive && mode !== 'over' && mode !== 'res') {
+    if (P.alive && mode !== 'over') {
       const blink = P.inv > 0 && (frameN >> 2) & 1;
       if (!blink) {
         spr(SPR.ship, P.x, P.y);
@@ -6085,6 +6047,7 @@ const COG = (() => {
     if (paused) { ctx.fillStyle = 'rgba(5,2,10,.7)'; ctx.fillRect(0, 0, W, H); txt('PAUSED', c, 136, '#ffd23f', 'center'); txt(isTouch() ? 'TAP TO RESUME' : 'P TO RESUME', c, 154, '#b295c6', 'center'); return; }
     if (mode === 'intro') {
       if (G.bonus) { txt('STRESS TEST', c, 132, '#ff4d8d', 'center'); if (mt > 40) txt('HIT EVERY PART!', c, 150, '#ffd23f', 'center'); }
+      else if (G.stage === 1) txt('READY!', c, 144, '#ffd23f', 'center');
       else { txt('STAGE ' + G.stage, c, 132, '#38d6ff', 'center'); if (mt > 50) txt('READY!', c, 150, '#ffd23f', 'center'); }
     }
     if (mode === 'ready') txt('READY!', c, 150, '#ffd23f', 'center');
@@ -6095,75 +6058,62 @@ const COG = (() => {
       if (mt > 80) txt(G.bRes.n === 40 ? 'FLAWLESS!' : 'BONUS', c, 156, '#ffd23f', 'center');
       if (mt > 110) txt(String(G.bRes.bonus), c, 172, '#ffd23f', 'center');
     }
-    if (mode === 'over') txt('GAME OVER', c, 140, (frameN >> 4) & 1 ? '#ff4d8d' : '#ffffff', 'center');
-    if (mode === 'res') {
-      ctx.fillStyle = 'rgba(5,2,10,.82)'; ctx.fillRect(14, 84, W - 28, 164);
-      ctx.fillStyle = '#572b7e'; ctx.fillRect(14, 84, W - 28, 1); ctx.fillRect(14, 247, W - 28, 1);
-      txt('- RESULTS -', c, 96, '#ff4d8d', 'center');
-      txt('SHOTS FIRED', 30, 124, '#38d6ff'); txt(String(G.fired), 196, 124, '#ffffff', 'right');
-      txt('PARTS HIT', 30, 142, '#38d6ff'); txt(String(G.hits), 196, 142, '#ffffff', 'right');
-      const accu = G.fired ? (G.hits / G.fired * 100) : 0;
-      txt('ACCURACY', 30, 160, '#ffd23f'); txt(accu.toFixed(1) + ' %', 196, 160, '#ffd23f', 'right');
-      txt('STAGE', 30, 178, '#b295c6'); txt(String(G.stage), 196, 178, '#ffffff', 'right');
-      if (G.score >= best && G.score > 0 && (frameN >> 4) & 1) txt('NEW BEST!', c, 202, '#4ee08a', 'center');
-      if (mt > 90 && (frameN >> 5) & 1) txt(isTouch() ? 'TAP TO PLAY AGAIN' : 'PRESS SPACE', c, 230, '#ffffff', 'center');
+    if (mode === 'over') {
+      txt('GAME OVER', c, 120, '#ff4d8d', 'center');
+      if (mt > 30) { txt('SCORE ' + pad(G.score, 6), c, 142, '#ffffff', 'center'); txt('BEST  ' + pad(best, 6), c, 156, '#ffd23f', 'center'); }
+      if (mt > 30 && G.score >= best && G.score > 0 && (frameN >> 4) & 1) txt('NEW BEST!', c, 176, '#4ee08a', 'center');
+      if (mt > 50 && (frameN >> 5) & 1) txt(isTouch() ? 'TAP TO RETRY' : 'SPACE TO RETRY', c, 200, '#b295c6', 'center');
     }
+    // first-run hint, gone as soon as you shoot
+    if (G.stage === 1 && G.fired === 0 && (mode === 'play' || mode === 'intro') && (frameN >> 5) & 1) txt(isTouch() ? 'DRAG + HOLD TO FIRE' : '\u2190 \u2192 MOVE  SPACE FIRE', c, 236, '#b295c6', 'center');
   };
 
   /* ---------------- flow ---------------- */
   const isTouch = () => matchMedia('(hover: none)').matches;
   const startGame = () => {
-    newGame(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 5;
-    AU.fx('start'); AU.play(SONGS.stage, () => { if (opened && G && mode !== 'over' && mode !== 'res') AU.play(SONGS.game); });
+    newGame(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false;
+    AU.fx('start'); AU.play(SONGS.game);
   };
-  const toTitle = () => { mode = 'title'; mt = 0; G = null; AU.play(SONGS.title); };
   const press = () => {
     AU.init();
-    if (mode === 'title') startGame();
-    else if (mode === 'res' && mt > 90) toTitle();
+    if (mode === 'over') { if (mt > 40) startGame(); }
     else fireTapQ = true;
   };
 
   /* ---------------- DOM / lifecycle ---------------- */
   const css = `
-  .cog{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:radial-gradient(120% 90% at 50% 40%,#1d0b33 0%,#0a0412 60%,#030106 100%);overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
+  .cog{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(8,3,14,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
   .cog[hidden]{display:none}
-  .cog-marq{font:400 clamp(14px,2.4vw,22px)/1 "Press Start 2P",monospace;letter-spacing:.06em;color:#ffd23f;text-shadow:2px 2px 0 #ff4d8d,4px 4px 0 #3a2152,0 0 18px rgba(255,210,63,.45)}
-  .cog-scr{position:relative;background:#05020a;box-shadow:0 0 0 4px #2a1640,0 0 0 7px #120a1c,0 0 0 9px #572b7e,0 18px 60px rgba(0,0,0,.7),0 0 80px rgba(176,124,255,.18)}
+  .cog-scr{position:relative;background:#05020a;box-shadow:0 0 0 3px #3a2152,0 16px 50px rgba(0,0,0,.6)}
   .cog-scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .cog-scr .cog-bloom{filter:blur(5px) brightness(1.35) saturate(1.2);mix-blend-mode:screen;opacity:.55;pointer-events:none}
-  .cog-crt{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) calc(var(--px) * .34),transparent calc(var(--px) * .34),transparent var(--px)),radial-gradient(120% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.55) 100%)}
-  .cog-crt::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.06),transparent 35%);}
-  .cog-help{font:400 clamp(8px,1.1vw,10px)/1.6 "Press Start 2P",monospace;color:#8f72a8;text-align:center;letter-spacing:.04em}
-  .cog-help b{font-weight:400;color:#ffd23f}
-  .cog-x{position:absolute;top:12px;right:12px;padding:10px 12px;border:0;background:#2a1640;color:#f5eafd;font:400 10px/1 "Press Start 2P",monospace;cursor:pointer;box-shadow:0 0 0 3px #572b7e}
-  .cog-x:hover{background:#ff4d8d;color:#120a1c}
-  .cog-mute{position:absolute;top:12px;left:12px;padding:10px 12px;border:0;background:#2a1640;color:#f5eafd;font:400 10px/1 "Press Start 2P",monospace;cursor:pointer;box-shadow:0 0 0 3px #572b7e}
-  @media (hover:none){.cog-help .kb{display:none}}
-  @media (hover:hover){.cog-help .tp{display:none}}
+  .cog-scr .cog-bloom{filter:blur(5px) brightness(1.35) saturate(1.2);mix-blend-mode:screen;opacity:.5;pointer-events:none}
+  .cog-crt{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.26) 0,rgba(0,0,0,.26) calc(var(--px) * .34),transparent calc(var(--px) * .34),transparent var(--px)),radial-gradient(120% 100% at 50% 50%,transparent 64%,rgba(0,0,0,.5) 100%)}
+  .cog-bar{display:flex;align-items:center;justify-content:flex-end;gap:14px;font:400 18px/1 "VT323",monospace;color:#7e5f9a}
+  .cog-bar button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .cog-bar button:hover{color:#ffd23f}
+  @media (hover:none){.cog-bar .kb{display:none}}
   `;
+
   const build = () => {
     if (root) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     root = document.createElement('div'); root.className = 'cog'; root.hidden = true;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Cog Storm arcade game');
-    root.innerHTML = `<button class="cog-mute" type="button">SOUND ON</button><button class="cog-x" type="button" aria-label="Close the game">✕ EXIT</button>
-      <div class="cog-marq" aria-hidden="true">COG STORM</div>
-      <div class="cog-scr"><canvas class="cog-main" aria-label="Game screen"></canvas><canvas class="cog-bloom" aria-hidden="true"></canvas><i class="cog-crt"></i></div>
-      <div class="cog-help"><span class="kb"><b>← →</b> MOVE &nbsp; <b>SPACE</b> FIRE &nbsp; <b>P</b> PAUSE &nbsp; <b>M</b> MUTE &nbsp; <b>ESC</b> EXIT</span><span class="tp">DRAG TO MOVE &nbsp;·&nbsp; HOLD TO FIRE</span></div>`;
+    root.innerHTML = `<div class="cog-scr"><canvas class="cog-main" aria-label="Game screen"></canvas><canvas class="cog-bloom" aria-hidden="true"></canvas><i class="cog-crt"></i></div>
+      <div class="cog-bar"><span class="kb">esc to close</span><button class="cog-mute" type="button"></button><button class="cog-x" type="button" aria-label="Close the game">close ✕</button></div>`;
     document.body.appendChild(root);
     scr = root.querySelector('.cog-scr'); cv = root.querySelector('.cog-main'); bl = root.querySelector('.cog-bloom');
     ctx = cv.getContext('2d'); bctx = bl.getContext('2d'); bl.width = 112; bl.height = 144;
     root.querySelector('.cog-x').addEventListener('click', close);
     const mb = root.querySelector('.cog-mute');
-    const syncMute = () => { mb.textContent = AU.isMuted() ? 'SOUND OFF' : 'SOUND ON'; };
+    const syncMute = () => { mb.textContent = AU.isMuted() ? 'sound off' : 'sound on'; };
     mb.addEventListener('click', () => { AU.init(); AU.toggle(); syncMute(); }); syncMute();
     root.__sync = syncMute;
     // touch / pointer: drag to steer (relative), hold to auto-fire, tap to start
     scr.addEventListener('pointerdown', e => {
       e.preventDefault(); scr.setPointerCapture && scr.setPointerCapture(e.pointerId);
       if (paused) { paused = false; AU.pause(false); return; }
-      if (mode === 'title' || mode === 'res') { press(); return; }
+      if (mode === 'over') { press(); return; }
       touch = {id: e.pointerId, sx: e.clientX, px: P ? P.x : W / 2, fire: true};
       if (P) P.tx = P.x;
     });
@@ -6171,11 +6121,11 @@ const COG = (() => {
     const end = e => { if (touch && e.pointerId === touch.id) { touch = null; if (P) P.tx = null; } };
     scr.addEventListener('pointerup', end); scr.addEventListener('pointercancel', end);
     addEventListener('resize', () => opened && fit());
-    document.addEventListener('visibilitychange', () => { if (document.hidden && opened && G && mode !== 'title') { paused = true; AU.pause(true); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && opened && G && mode !== 'over') { paused = true; AU.pause(true); } });
     addEventListener('hashchange', () => opened && close());
   };
   const fit = () => {
-    const help = isTouch() ? 70 : 96;
+    const help = 52;
     const s = Math.max(1, Math.min((innerWidth - 24) / W, (innerHeight - help) / H));
     scale = s >= 2 ? Math.floor(s * 4) / 4 : s;
     K = Math.min(4, Math.max(2, Math.ceil(scale)));
@@ -6196,7 +6146,7 @@ const COG = (() => {
     if (!down) return;
     if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); press(); return; }
-    if (k === 'p' || k === 'P') { e.preventDefault(); e.stopPropagation(); if (G && mode !== 'title') { paused = !paused; AU.pause(paused); if (!paused) AU.fx('tick'); } return; }
+    if (k === 'p' || k === 'P') { e.preventDefault(); e.stopPropagation(); if (G && mode !== 'over') { paused = !paused; AU.pause(paused); if (!paused) AU.fx('tick'); } return; }
     if (k === 'm' || k === 'M') { e.preventDefault(); e.stopPropagation(); AU.init(); AU.toggle(); root.__sync(); return; }
     if (k === 'ArrowDown' || k === 'Tab') { e.preventDefault(); e.stopPropagation(); }
   };
@@ -6215,9 +6165,9 @@ const COG = (() => {
     opened = true; root.hidden = false; prevFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     fit(); paused = false;
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true);
-    const go = () => { mode = 'title'; mt = 0; G = null; running = true; last = performance.now(); acc = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); AU.init(); AU.play(SONGS.title); };
+    const go = () => { running = true; last = performance.now(); acc = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); AU.init(); startGame(); };
     if (document.fonts && document.fonts.load) document.fonts.load('8px "Press Start 2P"').then(go, go); else go();
-    root.querySelector('.cog-x').focus({preventScroll: true});
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   };
   const close = () => {
     if (!opened) return;
@@ -6230,7 +6180,6 @@ const COG = (() => {
   };
   return {open, close, _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS})};
 })();
-
 { const b = document.getElementById('brkgo');
   if (b) { b.addEventListener('click', () => COG.open()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); } }
 </script>

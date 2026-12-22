@@ -111,29 +111,27 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .belt{animation:belt .9s steps(2) infinite}
 @keyframes belt{to{transform:translateX(-8px)}}
 .h-title{grid-area:title;align-self:center}
-/* daily challenge: a small arcade panel under the title, styled like the hero screen (not another mode button) */
-.daily{position:relative;display:grid;gap:12px;width:min(100%,370px);margin-top:28px;padding:14px 16px 15px;background:var(--screen);color:#f5eafd;box-shadow:0 0 0 4px #160c2a,8px 8px 0 rgba(22,12,42,.35)}
-.daily::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
+/* daily challenge: one slim strip beside the "Select mode" heading (not another mode card) */
+.daily{--bd:#3d2358;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:9px 9px 9px 16px;background:#1c0e2c;color:#f5eafd;box-shadow:-3px 0 0 0 var(--bd),3px 0 0 0 var(--bd),0 -3px 0 0 var(--bd),0 3px 0 0 var(--bd)}
 .daily:empty{display:none}
-.drow{display:flex;align-items:center;gap:12px;min-width:0}
-.dlab{font:400 12px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;letter-spacing:.02em}
+.dlab{font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#ffd23f;white-space:nowrap}
 .dlab b{font-weight:400;color:#f5eafd}
-.dstk{display:flex;align-items:center;gap:7px;margin-left:auto;font:400 24px/1 "VT323",monospace;color:#ff9a3c}
-.dstk svg{width:17px;height:21px}
+.ddate{font:400 20px/1 "VT323",monospace;color:#b295c6;white-space:nowrap}
+.dstk{display:flex;align-items:center;gap:6px;font:400 22px/1 "VT323",monospace;color:#ff9a3c}
+.dstk svg{width:15px;height:19px}
 .dstk.cold{color:#7e5f9a}.dstk.cold svg{filter:grayscale(1);opacity:.5}
-.dstk .dfz{width:15px;height:15px;margin-left:2px}
-.dsq{display:flex;gap:6px}
-.dsq i{width:18px;height:18px;background:#1d0f2c;box-shadow:inset 0 0 0 2px #572b7e}
-.dsq i.ok{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a,0 0 10px rgba(78,224,138,.55)}
-.dsq i.no{background:#ff5a4e;box-shadow:0 0 0 2px #ff5a4e,0 0 10px rgba(255,90,78,.5)}
+.dstk .dfz{width:14px;height:14px;margin-left:2px}
+.dsq{display:flex;gap:5px}
+.dsq i{width:14px;height:14px;background:#120919;box-shadow:inset 0 0 0 2px #572b7e}
+.dsq i.ok{background:#4ee08a;box-shadow:0 0 0 2px #4ee08a,0 0 8px rgba(78,224,138,.5)}
+.dsq i.no{background:#ff5a4e;box-shadow:0 0 0 2px #ff5a4e,0 0 8px rgba(255,90,78,.45)}
 .dscr{font:400 22px/1 "VT323",monospace;color:#f5eafd}
-.dgo{position:relative;z-index:1;margin-left:auto;min-height:36px;padding:0 14px;border:0;background:#ffd23f;color:#160c2a;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #160c2a,4px 4px 0 0 #ff4d8d;transition:transform .08s,box-shadow .08s}
-.dgo:hover{transform:translate(-1px,-1px);box-shadow:0 0 0 3px #160c2a,5px 5px 0 0 #ff4d8d}
-.dgo:active{transform:translate(3px,3px);box-shadow:0 0 0 3px #160c2a,1px 1px 0 0 #ff4d8d}
-.dgo.dshare{background:#38d6ff}
-.dnext{font:400 17px/1 "VT323",monospace;color:#b295c6}
+.dgo{margin-left:auto;min-height:36px;padding:0 14px;border:0;background:#ffd23f;color:#160c2a;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 3px #160c2a;transition:transform .08s,background .08s}
+.dgo:hover{background:#ffe066;transform:translateY(-2px)}
+.dgo:active{transform:translateY(2px)}
+.dgo.dshare{background:#38d6ff}.dgo.dshare:hover{background:#7fe6ff}
+.dnext{font:400 18px/1 "VT323",monospace;color:#b295c6;white-space:nowrap}
 .dnext b{font-weight:400;color:#f5eafd}
-@media (max-width:760px){.daily{width:100%}}
 @media (prefers-reduced-motion:reduce){.dgo{transition:none}}
 .h-title h1{font-size:clamp(24px,3.6vw,42px)}
 .lede{font-size:18px;max-width:34em;margin:18px 0 0}
@@ -150,7 +148,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       <div class="h-title">
         <h1>Mech Eng Interview Prep</h1>
         <p class="lede">Don't get grilled in your mech technical.</p>
-        <div class="daily" id="daily"></div>
       </div>
       <div class="screen px"><svg id="scene" viewBox="0 0 100 64" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" role="img" aria-label="Pixel-art engineering animation"></svg></div>
     </div>
@@ -176,45 +173,57 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .ctitle{padding:20px 20px 22px;font:400 clamp(16px,1.9vw,22px)/1.4 "Press Start 2P",monospace}
   .chip{display:inline-block;font:500 15px/1 "Pixelify Sans",sans-serif;padding:8px 10px;background:var(--bg);color:var(--ink);box-shadow:-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink),0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink);white-space:nowrap}
   @media (max-width:640px){.modes{grid-template-columns:minmax(0,1fr);gap:34px}.win{height:140px}}
+  /* home: Select mode. Quiet dark cartridges, colour only as an accent; lights up in its own colour on hover */
+  .hm{padding-block:clamp(40px,5vw,72px) clamp(56px,7vw,104px)}
+  .hmhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px;margin-bottom:30px;padding:3px}
+  .hmt{display:flex;align-items:center;gap:14px;margin:0;font:400 clamp(16px,1.7vw,20px)/1.2 "Press Start 2P",monospace;color:#ffffff;text-transform:uppercase;white-space:nowrap}
+  .hmt svg{width:10px;height:18px;flex:none;animation:coin 1.2s steps(1) infinite}
+  .hm .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:3px}
+  .hm .cart{--bd:#3d2358;--t:var(--c);position:relative;height:100%;background:#1c0e2c;color:#f5eafd;box-shadow:-3px 0 0 0 var(--bd),3px 0 0 0 var(--bd),0 -3px 0 0 var(--bd),0 3px 0 0 var(--bd);transition:transform .08s,box-shadow .08s}
+  .hm .cart:hover,.hm .cart:focus-visible{--bd:var(--c);transform:translate(-3px,-3px);box-shadow:-3px 0 0 0 var(--bd),3px 0 0 0 var(--bd),0 -3px 0 0 var(--bd),0 3px 0 0 var(--bd),6px 6px 0 3px #07030c}
+  .hm .cart:active{transform:translate(1px,1px);box-shadow:-3px 0 0 0 var(--bd),3px 0 0 0 var(--bd),0 -3px 0 0 var(--bd),0 3px 0 0 var(--bd)}
+  .hm .cart:focus-visible{outline:0}
+  .hm .mc{--t:#ff8a7d}.hm .di{--t:#86a6ff}
+  .hm .win{height:150px;margin:0;background:color-mix(in srgb,var(--c) 7%,#130a1f);box-shadow:0 3px 0 0 var(--bd);transition:background .15s}
+  .hm .cart:hover .win{background:color-mix(in srgb,var(--c) 14%,#130a1f)}
+  .hm .win::after{display:none}
+  .hm .ctitle{padding:22px 18px 0;font:400 13px/1.55 "Press Start 2P",monospace;color:#ffffff}
+  .hm .csub{margin:8px 0 0;padding:0 18px;font:500 16px/1.3 "Pixelify Sans",sans-serif;color:#b295c6}
+  .hm .cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding:18px 18px 16px;color:var(--t)}
+  .hm .cfoot .hi{position:static;font:400 20px/1 "VT323",monospace;color:inherit;text-transform:uppercase}
+  .hm .carr{width:8px;height:14px;flex:none;color:#5d3a7c;transition:transform .12s,color .12s}
+  .hm .cart:hover .carr{color:var(--t);transform:translateX(4px)}
+  .hm .win .hrow svg{width:42px;height:37px}
+  .hm .win .infi{width:112px;height:52px}
+  .hm .win svg[data-icon=target]{width:80px;height:80px}
+  @media (max-width:1000px){.hm .menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){
+    .hmhead{gap:16px;margin-bottom:22px}.hmhead .daily{width:100%}
+    .hm .menu{grid-template-columns:minmax(0,1fr);gap:16px}
+    .hm .cart{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start}
+    .hm .win{grid-row:1/4;height:auto;min-height:104px;align-self:stretch;box-shadow:3px 0 0 0 var(--bd)}
+    .hm .ctitle{padding:16px 14px 0;font-size:12px}
+    .hm .csub{margin-top:6px;padding:0 14px;font-size:15px}
+    .hm .cfoot{padding:10px 14px 12px;align-self:end}
+    .hm .cfoot .hi{font-size:18px}
+    .hm .win .hrow{gap:3px}.hm .win .hrow svg{width:22px;height:19px}
+    .hm .win .infi{width:70px;height:33px}
+    .hm .win svg[data-icon=target]{width:54px;height:54px}
+    .hm .vsx{transform:scale(.6)}
+  }
   </style>
-  <div class="band night">
+  <div class="band night hm">
     <div class="wrap">
-      <div class="arcwrap"><div class="arc homearc"><i class="arcglow g1" aria-hidden="true"></i><i class="arcglow g2" aria-hidden="true"></i>
-        <div class="mhead"><h2 class="chroma">Select mode</h2></div>
-        <div class="menu">
-          <button class="cart mc mbtn" data-home="normal" id="classiccard"><span class="cshine" aria-hidden="true"></span><span class="win"><span class="hi" id="home-hi">Hi-score 0000</span><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
-          <button class="cart di mbtn" data-home="inf"><span class="win"><span class="hi" id="home-his">Best streak 00</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
-          <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg></span><span class="ctitle">Interview simulator</span><span class="csub">Talk it out: long answers, scored</span></button>
-          <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="ctitle">Multiplayer</span><span class="csub">Destroy your friends</span></button>
-        </div>
-      </div></div>
-    </div>
-  </div>
-
-  <style>
-  .tband{background:var(--panel);border-block:3px solid var(--ink)}
-  .topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px;padding:3px}
-  .topic{--h:62px;position:relative;display:block;height:var(--h);padding:0;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;perspective:700px;overflow:hidden;transition:transform .1s}
-  .topic:hover{transform:translateY(-3px);background:var(--coin)}
-  .topic{transition:transform .1s,background .2s}
-  .topic:active{transform:translateY(3px) scale(.97)}
-  .tcube{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--h) / -2));transition:transform .45s cubic-bezier(.45,.05,.25,1)}
-  .tface{position:absolute;inset:0;display:grid;place-items:center;padding:6px 14px;text-align:center;backface-visibility:hidden}
-  .topic .tn{transform:translateZ(calc(var(--h) / 2));color:var(--ink);font:700 18px/1.15 "Pixelify Sans",sans-serif}
-  .topic .ts{transform:rotateX(-90deg) translateZ(calc(var(--h) / 2));color:var(--dark);font:600 14px/1.3 "IBM Plex Sans",sans-serif}
-  .topic:hover .tn{color:var(--dark)}
-  .topic:hover .tcube,.topic:focus-visible .tcube{transform:translateZ(calc(var(--h) / -2)) rotateX(90deg)}
-  @media (prefers-reduced-motion:reduce){.tcube{transition:none}}
-  .tfeat{grid-column:1/-1}
-  .tfeat .tn{font-size:21px}.tfeat .ts{font-size:15px}
-  @media (max-width:1000px){.topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media (max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
-  @media (max-width:440px){.topics{grid-template-columns:minmax(0,1fr);gap:12px}.topic{--h:54px}}
-  </style>
-  <div class="band tband">
-    <div class="wrap">
-      <div class="sec-head"><h2>Topics</h2></div>
-      <div class="topics" id="topic-grid"></div>
+      <div class="hmhead">
+        <h2 class="hmt"><svg viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffd23f" d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg>Select mode</h2>
+        <div class="daily" id="daily"></div>
+      </div>
+      <div class="menu">
+        <button class="cart mc mbtn" data-home="normal" id="classiccard"><span class="cshine" aria-hidden="true"></span><span class="win"><span class="hrow"><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg><svg data-icon="heart" aria-hidden="true"></svg></span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span><span class="cfoot"><span class="hi" id="home-hi">Hi-score 0000</span><svg class="carr" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg></span></button>
+        <button class="cart di mbtn" data-home="inf"><span class="win"><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span><span class="cfoot"><span class="hi" id="home-his">Best streak 00</span><svg class="carr" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg></span></button>
+        <button class="cart fy mbtn" data-home="fy"><span class="win"><svg data-icon="target" aria-hidden="true"></svg></span><span class="ctitle">Interview simulator</span><span class="csub">Talk it out: long answers, scored</span><span class="cfoot"><span class="hi" id="home-fyn">Long answers</span><svg class="carr" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg></span></button>
+        <button class="cart vs mbtn" id="mpcard"><span class="win"><span class="vsx" aria-hidden="true"><svg class="s1" data-icon="swordB"></svg><svg class="s2" data-icon="swordR"></svg><i class="vspk"></i></span></span><span class="ctitle">Multiplayer</span><span class="csub">Destroy your friends</span><span class="cfoot"><span class="hi">Vs friends</span><svg class="carr" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg></span></button>
+      </div>
     </div>
   </div>
 </section>
@@ -494,7 +503,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .chroma{margin:0;font:400 clamp(23px,4.1vw,42px)/1.15 "Press Start 2P",monospace;color:#ffffff;text-shadow:-2px 0 #160c2a,2px 0 #160c2a,0 -2px #160c2a,0 3px 0 #ff7a3d,0 6px 0 #a8245e,0 9px 0 #160c2a}
   .mbtn{width:100%;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
   .arc .cart{--sh:#000000}
-  .homearc{min-height:0}
   #classiccard{position:relative}
   .cshine{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
   .cshine::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08) 25%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.08) 75%,transparent);transform:translateX(-160%) skewX(-18deg)}
@@ -503,13 +511,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   @keyframes cshine{to{transform:translateX(330%) skewX(-18deg)}}
   @keyframes cpop{40%{translate:0 -6px}}
   @media (prefers-reduced-motion:reduce){#classiccard.shine,#classiccard.shine .cshine::before{animation:none}}
-  .homearc>*:not(.arcglow){position:relative;z-index:1}
-  .arcglow{position:absolute;z-index:0;width:70%;aspect-ratio:1;border-radius:50%;pointer-events:none;filter:blur(10px)}
-  .arcglow.g1{left:-10%;top:-30%;background:radial-gradient(closest-side,rgba(255,130,90,.42),rgba(255,130,90,.14) 55%,transparent);animation:glow1 22s ease-in-out infinite alternate}
-  .arcglow.g2{right:-15%;bottom:-35%;background:radial-gradient(closest-side,rgba(192,110,255,.36),rgba(192,110,255,.12) 55%,transparent);animation:glow2 27s ease-in-out infinite alternate}
-  @keyframes glow1{0%{translate:0 0}25%{translate:55% 20%}50%{translate:40% 70%}75%{translate:-5% 45%}100%{translate:25% 5%}}
-  @keyframes glow2{0%{translate:0 0}30%{translate:-50% -25%}60%{translate:-20% -70%}100%{translate:-60% -10%}}
-  @media (prefers-reduced-motion:reduce){.arcglow{animation:none}}
   .dz{--c:#ffd23f}
   .fy{--c:#4ee08a}
   .vs{--c:#ffd23f}
@@ -1812,14 +1813,10 @@ document.querySelectorAll('svg.lg').forEach(s => {
   s.innerHTML = fireball + gearPaths(10, 8, 3, 3, 0, PAL.steel);
 });
 
-/* topics: home grid, hub tabs, sheet panel */
+/* topics: hub tabs, sheet panel */
 let cur = 'home';
-const grid = document.getElementById('topic-grid');
 const side = document.getElementById('side');
 const sheet = document.getElementById('sheet');
-const TSUB = {interview: 'Start here. How the technical runs and how to sound sharp.', statics: 'FBDs, supports, trusses', mom: 'Stress, beams, torsion', materials: 'Stress-strain, metals, fatigue', design: 'Bolts, gears, shafts', dynamics: 'Motion, energy, momentum', vib: 'Springs, damping, resonance', thermo: 'Laws, cycles, efficiency', fluids: 'Pressure, flow, Bernoulli', heat: 'Conduction, convection, fins', mfg: 'Molding, machining, sheet metal', gdt: 'Datums, tolerances, MMC', cad: 'Modeling, meshing, test rigs'};
-const TSHORT = {mom: 'Mechanics'};
-grid.innerHTML = TOPICS.map((t, i) => `<button class="topic px${i === 0 ? ' tfeat' : ''}" data-t="${t[0]}" aria-label="${esc(t[1])}"><span class="tcube"><span class="tface tn">${esc(TSHORT[t[0]] || t[1])}</span><span class="tface ts">${esc(TSUB[t[0]] || '')}</span></span></button>`).join('');
 
 const renderHub = () => {
   side.innerHTML = `<button role="tab" id="tab-home" class="shome" aria-selected="${cur === 'home'}" data-t="home">Overview</button>` + TOPICS.map(t => `<button role="tab" id="tab-${t[0]}" aria-selected="${t[0] === cur}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
@@ -1830,12 +1827,6 @@ const renderHub = () => {
   sheet.scrollTop = 0;
 };
 
-grid.addEventListener('click', e => {
-  const b = e.target.closest('[data-t]');
-  if (!b || b.classList.contains('press')) return;
-  SND.play('blip'); b.classList.add('press');
-  setTimeout(() => { b.classList.remove('press'); cur = b.dataset.t; renderHub(); location.hash = 'cheat-sheets'; }, 190);
-});
 sheet.addEventListener('click', e => {
   const rv = e.target.closest('[data-rev]');
   if (rv && !rv.disabled) { start('rev'); goView('multiple-choice'); return; }
@@ -2801,9 +2792,12 @@ const dailyCard = () => {
   const sq = [0, 1, 2, 3, 4].map(i => { const x = r ? r[i] : part[i]; return `<i class="${x === 1 ? 'ok' : x === 0 ? 'no' : ''}"></i>`; }).join('');
   const fzI = freezeReady(n) ? '<svg class="dfz" data-icon="ice" aria-label="Streak freeze ready"></svg>' : '';
   const tip = freezeReady(n) ? 'Daily streak. Freeze ready: one missed day a week won\'t break it.' : 'Daily streak';
-  dailyEl.innerHTML = `<div class="drow"><span class="dlab">Daily <b>#${n}</b></span><span class="dnext">${MON[d.getMonth()]} ${d.getDate()}</span><span class="dstk${s ? '' : ' cold'}" title="${tip}"><svg data-icon="flame" aria-hidden="true"></svg>${s}${fzI}</span></div>
-    <div class="drow"><div class="dsq" aria-label="${r ? `${r.filter(Boolean).length} of 5 right` : `${part.length} of 5 answered`}">${sq}</div>${r ? `<span class="dscr">${r.filter(Boolean).length}/5</span><button class="dgo dshare" data-daily="share">Share</button>` : `<button class="dgo" data-daily="play" title="Same 5 questions for everyone today">${part.length ? `Resume Q${part.length + 1}` : 'Play ▶'}</button>`}</div>
-    ${r ? `<span class="dnext">Next one in <b id="dcount">${untilTomorrow()}</b></span>` : ''}`;
+  const lab = `<span class="dlab">Daily <b>#${n}</b></span><span class="ddate">${MON[d.getMonth()]} ${d.getDate()}</span>`;
+  const box = `<div class="dsq" aria-label="${r ? `${r.filter(Boolean).length} of 5 right` : `${part.length} of 5 answered`}">${sq}</div>`;
+  const stk = `<span class="dstk${s ? '' : ' cold'}" title="${tip}"><svg data-icon="flame" aria-hidden="true"></svg>${s}${fzI}</span>`;
+  dailyEl.innerHTML = r
+    ? `${lab}${box}<span class="dscr">${r.filter(Boolean).length}/5</span>${stk}<span class="dnext">Next in <b id="dcount">${untilTomorrow()}</b></span><button class="dgo dshare" data-daily="share">Share</button>`
+    : `${lab}${box}${stk}<button class="dgo" data-daily="play" title="Same 5 questions for everyone today">${part.length ? `Resume Q${part.length + 1}` : 'Play ▶'}</button>`;
   drawIcons(dailyEl);
 };
 dailyEl && dailyEl.addEventListener('click', e => {
@@ -3766,6 +3760,7 @@ var DIQ = [
     a: 'Start with requirements and loads: 10 kg ≈ 100 N at 400 mm gives a 40 N·m moment at the wall, plus dynamic loads from people bumping or pulling it (use ~2–3× for a FOS). Draw the FBD: the top fastener is in **tension** pulling out of the wall, the bottom edge pushes in, so size the fastener for pull-out using the bolt spacing (F ≈ M/d). Check the arm in bending (σ = Mc/I) and **deflection** (δ = PL³/3EI): a monitor that sags or wobbles feels cheap. Material: steel or aluminum sheet, bent or laser cut, with a gusset/flange to raise I. Fillet the inside corner (stress concentration). Pick the mounting for the wall type (stud vs drywall anchors). Then think manufacturing, cost and finish, and validate with a hand calc, FEA and a load test.',
     k: [['Loads / moment at wall (M = F × L ≈ 40 N·m)', 'moment|torque|40|n.?m|f ?× ?l|f\\*l', 3], ['FBD and fastener tension / pull-out', 'fbd|free.?body|tension|pull.?out|fastener|bolt|screw|anchor', 3], ['Check stress and deflection', 'stress|deflect|stiff|sag|mc\\/i|pl\\^?3', 2], ['Factor of safety / dynamic loads', 'factor of safety|fos|safety factor|dynamic|bump', 2], ['Material + manufacturing choice', 'steel|alumin|sheet|bend|laser|machin|manufactur|cost', 2], ['Gusset / fillet / validate with FEA or test', 'gusset|fillet|rib|fea|test|prototype|valid', 1]]}
 ];
+{ const f = document.getElementById('home-fyn'); if (f) f.textContent = DIQ.length + ' questions'; }
 
 var DI = {i: -1, order: [], n: 0, total: 0, busy: false, res: null, ans: ''};
 var diEl = null, diDict = null, diSpeech = null, diAI = null;

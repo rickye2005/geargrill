@@ -426,9 +426,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .lrn svg{width:18px;height:18px}
   .lrn:hover{background:rgba(56,214,255,.14)}
   .fb .fbsave{font-size:14px;color:#b295c6}
-  .dres{display:flex;gap:12px;justify-content:center;margin:8px 0 20px}
-  .dres i{width:36px;height:36px;box-shadow:0 0 0 3px #f5eafd}
-  .dres i.ok{background:#2fb36b}.dres i.no{background:#ff5a4e}
+  .dgrid{display:flex;gap:12px;justify-content:center;margin:8px 0 20px}
+  .dgrid i{width:36px;height:36px;box-shadow:0 0 0 3px #f5eafd}
+  .dgrid i.ok{background:#2fb36b}.dgrid i.no{background:#ff5a4e}
   .dnext2{margin:18px 0 0;font:400 21px/1.2 "VT323",monospace;color:#b295c6}
   .dnext2 b{font:600 17px/1 "IBM Plex Mono",monospace;color:#f5eafd}
   .qn{font:400 13px/1 "Press Start 2P",monospace;text-transform:uppercase;color:#e0cdee;white-space:nowrap}
@@ -724,6 +724,19 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .dl.ok{box-shadow:inset 4px 0 0 #4ee08a}.dl.ok .dlh{color:#4ee08a}
 .dl.miss{box-shadow:inset 4px 0 0 #ffd23f}.dl.miss .dlh{color:#ffd23f}
 .dl.bad{box-shadow:inset 4px 0 0 #ff4d8d}.dl.bad .dlh{color:#ff4d8d}
+.drub{margin-top:20px;padding:14px 16px 10px;background:#220f33}
+.drub ol{margin:0;padding:0;list-style:none}
+.drub li{display:grid;grid-template-columns:22px auto 1fr auto;align-items:center;gap:10px 12px;padding:9px 0;border-top:2px solid #3a1d55;color:#f5eafd}
+.drub li:first-child{border-top:0}
+.drub li>i{font-style:normal;font:700 16px/1 "IBM Plex Mono",monospace;text-align:center}
+.drub li.ok>i{color:#4ee08a}.drub li.half>i{color:#ffd23f}.drub li.no>i{color:#ff4d8d}
+.drub li.no .drl{color:#b295c6}
+.dtr{padding:4px 6px;font:400 8px/1 "Press Start 2P",monospace;text-transform:uppercase;white-space:nowrap}
+.dtr.main{background:#ff4d8d;color:#160c2a}.dtr.back{background:#38d6ff;color:#160c2a}.dtr.nice{background:#ffd23f;color:#160c2a}.dtr.bad{background:#572b7e;color:#f5eafd}
+.drl{font-size:15px;line-height:1.35}
+.drub b{font:700 17px/1 "IBM Plex Mono",monospace;white-space:nowrap}
+.drub b small{font-size:12px;font-weight:500;color:#b295c6}
+@media (max-width:560px){.drub li{grid-template-columns:22px 1fr auto}.drub .dtr{grid-column:2;justify-self:start}.drub .drl{grid-column:2}.drub li>b{grid-row:1 / span 2;grid-column:3}}
 .dtip{margin:16px 0 0;color:#e0cdee;line-height:1.5}
 .dtip b{color:#38d6ff}
 .dmodel{margin-top:18px;padding:16px 18px;background:#200b33;box-shadow:0 0 0 3px #38d6ff}
@@ -2878,7 +2891,7 @@ const studyOverHTML = () => {
   if (S.mode === 'daily') {
     const r = dailyRes(S.dn) || S.dres, ok = r.filter(Boolean).length, s = liveStreak();
     return `<div class="tbar"><span></span><span class="mtag">Daily #${S.dn}</span>${sndBtn()}</div><div class="over2"><p class="go ${ok >= 4 ? 'hs' : 'end'}">${['Ouch', 'Rough one', 'Getting there', 'Solid', 'So close', 'Perfect day!'][ok]}</p>
-      <div class="dres">${r.map(x => `<i class="${x ? 'ok' : 'no'}"></i>`).join('')}</div>
+      <div class="dgrid">${r.map(x => `<i class="${x ? 'ok' : 'no'}"></i>`).join('')}</div>
       <div class="stats2"><div class="stat"><span>Score</span><b class="pink">${ok}/5</b></div><div class="stat"><span>Streak</span><b class="cyan">${s}</b></div><div class="stat"><span>Best</span><b>${DD.best || s}</b></div></div>
       ${S.froze ? '<p class="newhi">Streak freeze used for yesterday</p>' : ''}<p class="dnext2">Next daily in <b id="dcount">${untilTomorrow()}</b></p>
       <div class="obtns"><button class="nbtn" data-act="share">Share result</button>${ok < 5 ? '<button class="nbtn gd" data-act="tolearn">Review mistakes</button>' : ''}<button class="nbtn cy" data-act="menu">Home</button></div></div>`;
@@ -3697,40 +3710,40 @@ var DIQ = [
     k: [['Ditch marble wins / gets further', 'ditch.{0,60}(first|ahead|further|farther|faster|wins|win)|(first|ahead|further|farther|wins).{0,40}ditch', 3], ['Energy conservation: PE ↔ KE', 'energ|potential|kinetic|mgh|conserv', 3], ['Faster through the ditch, slower over the bump', '(speed|fast|accelerat).{0,40}(ditch|down)|(slow|decelerat).{0,40}(bump|up)', 2], ['Both exit at the same speed', 'same (exit |final )?speed|same velocity|exit.{0,20}same|end.{0,20}same speed', 2], ['Mentions losses or bump height caveat', 'friction|loss|too (high|tall)|crest|can.?t make it', 1]]},
   {n: 'L02', c: 'Beams', q: 'Why are structural beams usually shaped like an I instead of a solid rectangle?',
     a: 'In bending, stress grows linearly with distance from the neutral axis (σ = My/I), so material near the middle does very little work. An I-beam puts most of its material in the **flanges**, far from the neutral axis, which massively raises the second moment of area I (the Ad² term in the parallel axis theorem) for the same weight. Higher I means less deflection and lower bending stress. The thin **web** connects the flanges and carries the shear. Trade-offs: I-beams are weak in torsion and about their weak axis, and thin flanges/webs can buckle locally.',
-    k: [['Bending stress is highest at the outer fibers', 'outer|far(thest)? from|distance from.{0,20}(neutral|center|axis)|My\\/I|top and bottom', 3], ['Raises second moment of area I', 'moment of (area|inertia)|\\bI\\b|stiff', 3], ['Saves weight / material efficient', 'weight|light|material|mass|efficien|cost', 2], ['Web carries shear, flanges carry bending', 'web|shear|flange', 1], ['Trade-off: weak in torsion / weak axis / buckling', 'torsion|twist|weak axis|buckl|sideways', 1]]},
+    k: [['Bending stress is highest at the outer fibers', 'outer|far(thest)? from|distance from.{0,20}(neutral|center|axis)|My\\/I|top and bottom', 3], ['Raises second moment of area I', 'moment of (area|inertia)|\\bI\\b|stiff', 3], ['Saves weight / material efficient', 'weight|light|material|mass|efficien|cost', 2], ['Web carries shear, flanges carry bending', 'web|shear|flange', 2], ['Trade-off: weak in torsion / weak axis / buckling', 'torsion|twist|weak axis|buckl|sideways', 1]]},
   {n: 'L03', c: 'Pressure vessels', q: 'An overpressured pipe almost always splits along its length, not around it. Why?',
     a: 'In a thin-walled cylinder the **hoop** (circumferential) stress is pr/t, while the **axial** stress is only pr/2t. Hoop stress is twice as big, and it pulls perpendicular to a lengthwise line, so that\'s the plane that opens first. Picture cutting the pipe lengthwise: the pressure acts on a projected area of 2r × L but only two wall strips of t × L resist it. Cut it across and pressure acts on πr² resisted by a whole ring of 2πr × t.',
-    k: [['Hoop stress is ~2× axial', 'hoop|circumferential|2 ?x|twice|double', 3], ['Formulas pr/t and pr/2t', 'pr\\s*\\/\\s*t|pr\\s*\\/\\s*2t|pr over', 2], ['Hoop stress pulls across a lengthwise crack', 'perpendicular|across|open|lengthwise|longitudinal', 2], ['Free-body / area argument', 'area|cut|free.?body|projected|force balance', 1]]},
+    k: [['Hoop stress is ~2× axial', 'hoop|circumferential|2 ?x|twice|double', 3], ['Formulas pr/t and pr/2t', 'pr\\s*\\/\\s*t|pr\\s*\\/\\s*2t|pr over', 2], ['Hoop stress pulls across a lengthwise crack', 'perpendicular|across|open|lengthwise|longitudinal', 3], ['Free-body / area argument', 'area|cut|free.?body|projected|force balance', 1]]},
   {n: 'L04', c: 'Materials', q: 'Walk me through a stress-strain curve for a steel tensile test.',
     a: 'It starts with a straight **elastic** region with slope E (≈200 GPa for steel): unload here and it springs back. At the **yield** point (mild steel shows an upper/lower yield drop) deformation becomes permanent. Then **strain hardening**: stress keeps rising as dislocations tangle, up to the **UTS**, the peak engineering stress. Past the UTS the bar **necks**: the cross-section shrinks locally, so engineering stress (load / original area) falls until **fracture**. True stress would keep rising. The area under the curve is toughness, the elastic area is resilience. You usually design to yield.',
     k: [['Linear elastic region, slope = E', 'elastic|linear|young|modulus|\\bE\\b|slope', 3], ['Yield point / permanent deformation', 'yield|plastic|permanent', 3], ['Strain hardening up to UTS', 'harden|ultimate|uts|tensile strength|peak', 2], ['Necking causes the drop', 'neck', 2], ['Fracture', 'fractur|break|snap', 1], ['Toughness / true vs engineering / design to yield', 'tough|area under|true stress|engineering stress|design to', 1]]},
   {n: 'L05', c: 'Fasteners', q: 'Why do we preload bolts, and why is torque a poor way to know the clamp force?',
     a: 'Preload clamps the joint so the parts act as one stiff member. Because the clamped parts are much stiffer than the bolt, an external load mostly just **reduces clamp compression** instead of adding bolt tension, so the bolt sees only a small slice of any cyclic load. That protects it from **fatigue**, stops the joint from separating or slipping, and resists vibration loosening. Torque is a poor proxy because roughly **90% of it is lost to friction** (≈50% under the head, ≈40% in the threads). T = KFD, and the nut factor K swings with lubrication, plating, dirt and thread condition, so the same torque can give very different clamp loads. Better methods: torque-angle, bolt stretch measurement, ultrasonic or load-indicating washers.',
-    k: [['Keeps joint clamped / prevents separation or slip', 'clamp|separat|slip|gap|together', 3], ['Protects against fatigue (bolt sees small load share)', 'fatigue|cyclic|small (portion|share|fraction)|stiff', 3], ['Most torque lost to friction', 'friction|90|thread|under the head', 3], ['Nut factor / lube changes preload (T = KFD)', 'lub|nut factor|\\bK\\b|kfd|coating|plating|dirt', 2], ['Better methods (angle, stretch, ultrasonic)', 'angle|stretch|ultrasonic|washer|elongation|strain gauge', 1]]},
+    k: [['Keeps joint clamped / prevents separation or slip', 'clamp|separat|slip|gap|together', 3], ['Protects against fatigue (bolt sees small load share)', 'fatigue|cyclic|small (portion|share|fraction)|stiff', 2], ['Most torque lost to friction', 'friction|90|thread|under the head', 3], ['Nut factor / lube changes preload (T = KFD)', 'lub|nut factor|\\bK\\b|kfd|coating|plating|dirt', 2], ['Better methods (angle, stretch, ultrasonic)', 'angle|stretch|ultrasonic|washer|elongation|strain gauge', 1]]},
   {n: 'L06', c: 'Design', q: 'Why might an aircraft part use a factor of safety near 1.5 while an elevator cable uses 10 or more?',
     a: 'Factor of safety balances the cost of failure against the cost of extra margin. On an aircraft every kilogram costs fuel and payload for the life of the plane, so over-building is very expensive. Aerospace compensates with tightly controlled materials, extensive analysis, testing and regular inspection, so it can run FOS ≈ 1.2–1.5. An elevator cable is cheap to over-size, weight barely matters, it sees wear, fatigue and abuse, gets less frequent inspection, and failure kills people. So adding margin is almost free and the code requires it.',
-    k: [['Weight is costly on aircraft', 'weight|mass|fuel|heavy|payload', 3], ['Over-building an elevator is cheap', 'cheap|cost|inexpensive|money', 2], ['Uncertainty: aero offsets with testing/analysis/inspection', 'test|inspect|analys|qualif|certif|known|control', 2], ['Consequence of failure / human safety', 'safety|kill|people|life|consequen|catastroph', 2], ['Wear, fatigue, abuse, codes', 'wear|fatigue|abuse|code|regulat|standard', 1]]},
+    k: [['Weight is costly on aircraft', 'weight|mass|fuel|heavy|payload', 3], ['Over-building an elevator is cheap', 'cheap|cost|inexpensive|money', 2], ['Uncertainty: aero offsets with testing/analysis/inspection', 'test|inspect|analys|qualif|certif|known|control', 3], ['Consequence of failure / human safety', 'safety|kill|people|life|consequen|catastroph', 2], ['Wear, fatigue, abuse, codes', 'wear|fatigue|abuse|code|regulat|standard', 1]]},
   {n: 'L07', c: 'Torsion', q: 'Same material and weight: a solid shaft or a hollow tube. Which is better in torsion, and why?',
     a: 'The hollow tube. Torsional shear stress grows linearly with radius (τ = Tr/J), so the material near the center carries almost no load. Moving that material outward raises the polar moment J (∝ r⁴), making the tube both **stronger and stiffer** in torsion for the same mass. That\'s why drive shafts and bike frames are tubes. Limit: if the wall gets too thin it can buckle locally or dent.',
     k: [['Hollow tube is better', 'hollow|tube', 3], ['Shear stress is max at the outer surface, ~0 at center', 'outer|surface|center|core|radius|tr\\/j', 3], ['Higher polar moment J for same mass', 'polar|\\bJ\\b|moment|r\\^?4|fourth', 2], ['Caveat: thin walls buckle', 'buckl|thin wall|dent|crush', 1]]},
   {n: 'L08', c: 'Fatigue', q: 'Bend a paperclip back and forth and it snaps after a few cycles, but you could never pull it apart by hand. What\'s going on?',
     a: 'Each bend takes the wire past yield, so every cycle causes **plastic deformation**. That\'s low-cycle **fatigue**: dislocations pile up, the metal work-hardens and loses ductility, and micro-cracks start at the surface where bending strain is highest. Each cycle grows the crack a bit until the remaining section is too small and it snaps. Pulling it apart needs the full UTS across the whole cross-section at once, which is far more force than your hands can make. Bonus: it gets warm because plastic work turns into heat.',
-    k: [['Fatigue / cyclic loading', 'fatigue|cycl|repeat|back and forth', 3], ['Plastic deformation past yield each bend', 'plastic|yield|permanent', 2], ['Work hardening / loss of ductility', 'harden|work.harden|brittle|ductil|dislocation', 2], ['Crack initiation and growth', 'crack', 2], ['Tension needs full UTS of the whole section', 'uts|ultimate|whole|entire|cross.?section|tension', 1]]},
+    k: [['Fatigue / cyclic loading', 'fatigue|cycl|repeat|back and forth', 3], ['Plastic deformation past yield each bend', 'plastic|yield|permanent', 3], ['Work hardening / loss of ductility', 'harden|work.harden|brittle|ductil|dislocation', 2], ['Crack initiation and growth', 'crack', 2], ['Tension needs full UTS of the whole section', 'uts|ultimate|whole|entire|cross.?section|tension', 2]]},
   {n: 'L09', c: 'Beams', q: 'A cantilever shelf bracket deflects too much. List what you could change and rank what helps most.',
     a: 'Start from δ = PL³/3EI. **Length** is the biggest lever since it\'s cubed: shorten it or add a support/gusset partway (changing boundary conditions, e.g. a diagonal brace, helps enormously). Next is **I**: make the section deeper (I ∝ h³) or switch to a tube/I/channel section. Then **E**: aluminum → steel triples stiffness (but stronger alloys don\'t help, E is the same). Finally reduce the **load** or spread it. Also check the mounting: a bolted wall joint that rotates adds a lot of tip deflection.',
     k: [['Reference δ = PL³/3EI', 'pl\\^?3|l\\^?3|3ei|cubed', 2], ['Shorten length (biggest effect)', 'short|length|\\bL\\b', 3], ['Increase I (deeper section, tube, I-beam)', 'deep|depth|thick|height|\\bI\\b|moment of|tube|i.beam|section|gusset|rib', 3], ['Stiffer material (higher E)', 'stiffer material|modulus|\\bE\\b|steel', 2], ['Add support / change boundary condition / mount stiffness', 'support|brace|bracket|fix|boundary|mount|wall', 1]]},
   {n: 'L10', c: 'Dynamics', q: 'A spinning figure skater pulls her arms in and spins much faster. Explain why, and is energy conserved?',
     a: 'With no external torque, **angular momentum L = Iω is conserved**. Pulling her arms in moves mass closer to the spin axis, so her moment of inertia I drops, and ω must rise to keep L constant. Kinetic energy is **not** conserved: rotational KE = ½Iω² = L²/2I goes up as I goes down. The extra energy comes from the work her muscles do pulling her arms inward against the centripetal "pull".',
-    k: [['Angular momentum is conserved (no external torque)', 'angular momentum|conserv|L ?= ?I', 3], ['Moment of inertia decreases', 'inertia|\\bI\\b|closer to (the )?axis|radius', 3], ['ω increases to keep L constant', 'faster|ω|omega|increase', 2], ['KE increases, from muscle work', 'energy.{0,40}(increase|not conserved|goes up)|work|muscle', 2]]},
+    k: [['Angular momentum is conserved (no external torque)', 'angular momentum|conserv|L ?= ?I', 3], ['Moment of inertia decreases', 'inertia|\\bI\\b|closer to (the )?axis|radius', 2], ['ω increases to keep L constant', 'faster|ω|omega|increase', 2], ['KE increases, from muscle work', 'energy.{0,40}(increase|not conserved|goes up)|work|muscle', 3]]},
   {n: 'L11', c: 'Heat transfer', q: 'You want your coffee as hot as possible in 10 minutes. Add the cold milk now, or right before drinking?',
     a: 'Add the milk **now**. Heat loss to the room follows Newton\'s law of cooling, q = hA(T − T∞): the hotter the coffee, the faster it loses heat. Adding cold milk right away drops the temperature immediately, so the mixture sits closer to room temperature for the whole 10 minutes and loses heat more slowly. Black coffee spends those 10 minutes hotter, sheds heat faster, and then the milk knocks it down again at the end. Radiation and evaporation grow even more steeply with temperature, which makes the early-milk advantage bigger.',
     k: [['Add milk first / now', '(add|put|pour).{0,25}(milk).{0,25}(now|first|early|immediately|start)|milk (now|first)|now', 3], ['Cooling rate ∝ temperature difference', 'newton|differen|δt|delta|rate|proportional|gradient', 3], ['Lower temperature during wait → less heat lost', 'less heat|lose less|slower|lower temp|closer to room', 2], ['Radiation/evaporation scale strongly with T', 'radiat|evapor|t\\^?4', 1]]},
   {n: 'L12', c: 'Design', q: 'Why do designers add fillets to inside corners of machined and molded parts?',
     a: 'Sharp inside corners are **stress concentrations**: load lines crowd around them and the local stress can be several times the nominal value (and theoretically infinite for a zero radius). That\'s where fatigue cracks start. A fillet spreads the load path and drops K_t. It\'s also a **manufacturing** necessity: end mills are round so they leave a radius anyway, and in molding a fillet helps plastic flow and reduces sink and molded-in stress.',
-    k: [['Stress concentration at sharp corners', 'stress concentrat|kt|k_t|concentrat|stress raiser|spike', 3], ['Fatigue crack initiation', 'fatigue|crack', 2], ['Fillet spreads load / lowers peak stress', 'spread|distribut|lower|reduc', 2], ['Manufacturing: cutters are round / flow in molds', 'cutter|end mill|tool|mold|flow|manufactur|machin', 2]]},
+    k: [['Stress concentration at sharp corners', 'stress concentrat|kt|k_t|concentrat|stress raiser|spike', 3], ['Fatigue crack initiation', 'fatigue|crack', 2], ['Fillet spreads load / lowers peak stress', 'spread|distribut|lower|reduc', 3], ['Manufacturing: cutters are round / flow in molds', 'cutter|end mill|tool|mold|flow|manufactur|machin', 2]]},
   {n: 'L13', c: 'Statics', q: 'A ladder leans against a smooth wall on a rough floor. What keeps it from sliding, and what makes it more likely to slip?',
     a: 'Draw the FBD: weight at the middle, a normal force and **friction** at the floor, and only a horizontal normal force at the smooth wall. The wall pushes the ladder outward, and floor friction is the only thing balancing it. Taking moments about the base shows the wall force grows as the ladder gets **flatter** (smaller angle) and as a person climbs **higher**. Slipping happens when the needed friction exceeds μN at the floor. So: low angle, slippery floor, and climbing to the top all raise the risk. Fixes: steeper angle (~75°), rubber feet, someone holding the base.',
-    k: [['FBD with the right forces', 'free.?body|fbd|normal|weight|reaction', 3], ['Friction at the floor resists sliding', 'friction', 3], ['Moment balance', 'moment|torque|about the (base|bottom)', 2], ['Flatter angle / climbing higher increases slip risk', 'angle|flatter|shallow|higher|climb|top', 2], ['Slip when required friction > μN', 'μ|mu|coefficient|exceed', 1]]},
+    k: [['FBD with the right forces', 'free.?body|fbd|normal|weight|reaction', 2], ['Friction at the floor resists sliding', 'friction', 3], ['Moment balance', 'moment|torque|about the (base|bottom)', 2], ['Flatter angle / climbing higher increases slip risk', 'angle|flatter|shallow|higher|climb|top', 3], ['Slip when required friction > μN', 'μ|mu|coefficient|exceed', 1]]},
   {n: 'L15', c: 'Vibrations', q: 'You need to mount a camera to a drone that vibrates at its rotor frequency. How do you keep the images sharp?',
     a: 'First, find the excitation frequency (rotor speed × blade count) and avoid resonance. For **isolation**, mount the camera on soft dampers so the mount\'s natural frequency ω_n = √(k/m) is well **below** the excitation, ideally under ω/√2, since transmissibility drops below 1 only past √2·ω_n. Soft rubber or gel mounts, maybe adding a little mass, do this. Add **damping** to control the response when passing through resonance during spin-up. Alternatively, make the mount very stiff so ω_n is far **above** the excitation. Also balance the props, and a gimbal handles low-frequency motion.',
     k: [['Identify excitation frequency, avoid resonance', 'resonan|excitation|frequency|rpm|blade', 3], ['Isolation: natural frequency well below excitation (soft mount)', 'soft|isolat|lower.{0,30}(natural|frequency)|below|√2|root 2|rubber|gel|damper mount', 3], ['Add damping', 'damp', 2], ['ω_n = √(k/m) / change stiffness or mass', 'k\\/m|stiff|mass', 1], ['Other: balance props, gimbal, stiff mount above', 'balanc|gimbal|stiff', 1]]},
@@ -3759,33 +3772,54 @@ var diEl = null, diDict = null, diSpeech = null, diAI = null;
 (async () => {
   try { if (window.claude && claude.use) { diAI = await claude.use('sample'); diDict = await claude.use('dictation'); if (DI.i >= 0 && !DI.res) diRender(); } } catch (e) { /* ignore */ }
 })();
+// Long-answer rubric, like a real interviewer: the two main ideas (the right answer and the reasoning behind it)
+// are worth 35 each, so nailing both is a solid 70. The other 30 is shared by the extra points, with an
+// important backup point worth twice a nice-to-mention. Confidently wrong physics costs 5 a time (max 15).
+var DITIER = {3: 'main', 2: 'back', 1: 'nice'};
+var diWeights = q => {
+  const t = q.k.map(k => DITIER[Math.max(1, Math.min(3, k[2]))]), main = t.filter(x => x === 'main').length;
+  const units = t.reduce((a, x) => a + (x === 'back' ? 2 : x === 'nice' ? 1 : 0), 0), mainPool = units ? 70 : 100;
+  return q.k.map((k, i) => ({lab: k[0], tier: t[i], w: t[i] === 'main' ? mainPool / main : (100 - mainPool) * (t[i] === 'back' ? 2 : 1) / units}));
+};
+var diScore = (W, credit, wrong) => {
+  const pts = W.map((p, i) => ({...p, c: Math.max(0, Math.min(1, +credit[i] || 0))}));
+  const raw = pts.reduce((a, p) => a + p.w * p.c, 0), pen = Math.min(15, 5 * wrong.length);
+  return {pts, score: Math.max(0, Math.min(100, Math.round(raw - pen))), pen};
+};
 var diGrade = async (q, ans) => {
+  const W = diWeights(q);
   if (diAI) {
-    const prompt = `You are a senior mechanical engineer grading a candidate's answer in a technical interview. Grade understanding of the concept, not wording or grammar. The answer may come from speech-to-text, so ignore transcription errors. Penalize physically wrong statements.
+    const TN = {main: 'MAIN IDEA', back: 'BACKUP', nice: 'NICE TO MENTION'};
+    const prompt = `You are a senior mechanical engineer grading a candidate's answer in a technical interview. Grade understanding of the concept, not wording or grammar. The answer may come from speech-to-text, so ignore transcription errors.
 
 QUESTION: ${q.q}
 
 REFERENCE ANSWER: ${q.a.replace(/\*\*/g, '')}
 
-KEY POINTS: ${q.k.map(k => k[0] + ' (weight ' + k[2] + ')').join('; ')}
+RUBRIC POINTS (in order):
+${W.map((p, i) => `${i + 1}. [${TN[p.tier]}] ${p.lab}`).join('\n')}
+
+For each rubric point, give credit 1 if the candidate clearly covered it (in any words), 0.5 if partly or vaguely, 0 if not. Do not give credit for a point that is only implied by a wrong statement. List anything physically wrong they stated with confidence (not mere omissions or hedges).
 
 CANDIDATE ANSWER: """${ans.slice(0, 4000)}"""
 
-Return only JSON: {"score": integer 0-100, "verdict": "max 6 words", "got": ["short points they nailed"], "missed": ["short key points missing"], "wrong": ["anything incorrect they said"], "tip": "one sentence on how to make the answer interview-ready"}`;
+Return only JSON: {"credit": [one number per rubric point, in order], "verdict": "max 6 words", "wrong": ["anything incorrect they said"], "tip": "one sentence on the single most valuable thing to add or fix"}`;
     try {
       const r = await diAI.json(prompt, {modelTier: 'default'});
-      if (r && typeof r.score === 'number') return {ai: true, score: Math.max(0, Math.min(100, Math.round(r.score))), verdict: String(r.verdict || ''), got: (r.got || []).map(String).slice(0, 6), missed: (r.missed || []).map(String).slice(0, 6), wrong: (r.wrong || []).map(String).slice(0, 4), tip: String(r.tip || '')};
+      if (r && Array.isArray(r.credit)) {
+        const wrong = (r.wrong || []).map(String).slice(0, 4), sc = diScore(W, r.credit, wrong);
+        return {ai: true, ...sc, verdict: String(r.verdict || ''), wrong, tip: String(r.tip || ''), got: sc.pts.filter(p => p.c >= .5).map(p => p.lab)};
+      }
     } catch (e) { if (e && e.code === 'not_granted') diAI = null; }
   }
-  // fallback: key-concept check
-  const txt = ans.toLowerCase();
-  let got = [], missed = [], have = 0, all = 0;
-  q.k.forEach(([lab, re, w]) => { all += w; if (new RegExp(re, 'i').test(txt)) { have += w; got.push(lab); } else missed.push(lab); });
-  const words = txt.split(/\s+/).filter(Boolean).length;
-  let score = Math.round(100 * have / all * Math.min(1, .55 + words / 90));
-  return {ai: false, score, verdict: '', got, missed, wrong: [], tip: words < 25 ? 'Say more: interviewers want the reasoning, not just the answer.' : ''};
+  // fallback (outside Claude): look for each point's key words
+  const txt = ans.toLowerCase(), words = txt.split(/\s+/).filter(Boolean).length;
+  const sc = diScore(W, q.k.map(k => new RegExp(k[1], 'i').test(txt) ? 1 : 0), []);
+  if (words < 12) { sc.score = Math.round(sc.score * (.7 + words / 40)); }
+  const miss = sc.pts.find(p => p.tier === 'main' && !p.c) || sc.pts.find(p => p.tier === 'back' && !p.c);
+  return {ai: false, ...sc, verdict: '', wrong: [], got: sc.pts.filter(p => p.c).map(p => p.lab), tip: miss ? `Add this next time: ${miss.lab.toLowerCase()}.` : words < 25 ? 'Say more: interviewers want the reasoning, not just the answer.' : ''};
 };
-var diTier = (s, got) => s >= 75 ? ['HIRED', '#4ee08a'] : s >= 50 ? ['SOLID', '#38d6ff'] : (s >= 25 || got) ? ['GETTING THERE', '#ffd23f'] : ['GRILLED', '#ff4d8d'];
+var diTier = (s, got) => s >= 90 ? ['STRONG HIRE', '#4ee08a'] : s >= 70 ? ['HIRED', '#4ee08a'] : s >= 50 ? ['SOLID', '#38d6ff'] : (s >= 25 || got) ? ['GETTING THERE', '#ffd23f'] : ['GRILLED', '#ff4d8d'];
 var diNext = () => {
   if (DI.dev) { const i = DI.dev.list[DI.dev.pos++]; if (i == null) { DI.dev = null; DI.i = -1; DI.res = null; diRender(); goView('dev'); return; } DI.i = i; DI.res = null; DI.ans = ''; diRender(); diEl.querySelector('#dians')?.focus(); return; }
   if (DI.fy) { DI.i = DI.fy.qs[DI.fy.idx++]; DI.res = null; DI.ans = ''; diRender(); diEl.querySelector('#dians')?.focus(); return; }
@@ -3846,7 +3880,8 @@ var diRender = () => {
     const list = (h, a, cls) => a.length ? `<div class="dl ${cls}"><p class="dlh">${h}</p><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
     body += `<div class="dres"><div class="dscore" style="--dc:${col}"><b id="dsn">0</b><span>/100</span><em>${lab}</em></div>${r.verdict ? `<p class="dverd">${esc(r.verdict)}</p>` : ''}
       <div class="dyours"><p class="dlh">Your answer</p><p>${esc(DI.ans)}</p></div>
-      <div class="dls">${list('Nailed it', r.got, 'ok')}${list('Missed', r.missed, 'miss')}${list('Not quite right', r.wrong, 'bad')}</div>
+      ${r.pts ? `<div class="drub"><p class="dlh">How it was scored</p><ol>${['main', 'back', 'nice'].flatMap(t => r.pts.filter(p => p.tier === t)).map(p => { const e = Math.round(p.w * p.c), w = Math.round(p.w); return `<li class="${p.c >= 1 ? 'ok' : p.c > 0 ? 'half' : 'no'}"><i aria-hidden="true">${p.c >= 1 ? '✓' : p.c > 0 ? '½' : '✗'}</i><span class="dtr ${p.tier}">${{main: 'Main idea', back: 'Backup', nice: 'Nice to mention'}[p.tier]}</span><span class="drl">${esc(p.lab)}</span><b>${e}<small>/${w}</small></b></li>`; }).join('')}${r.pen ? `<li class="no pen"><i aria-hidden="true">−</i><span class="dtr bad">Wrong</span><span class="drl">Incorrect statements</span><b>−${r.pen}</b></li>` : ''}</ol></div>` : ''}
+      <div class="dls">${r.pts ? '' : list('Nailed it', r.got, 'ok') + list('Missed', r.missed || [], 'miss')}${list('Not quite right', r.wrong, 'bad')}</div>
       ${r.tip ? `<p class="dtip"><b>Tip:</b> ${esc(r.tip)}</p>` : ''}
       <div class="dmodel"><p class="dlh">Model answer</p><p>${md(q.a)}</p></div>
       ${r.ai ? '' : '<p class="dnote">Scored by key-concept check. AI grading turns on when GearGrill runs in Claude.</p>'}

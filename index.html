@@ -173,6 +173,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
   .ctitle{padding:20px 20px 22px;font:400 clamp(16px,1.9vw,22px)/1.4 "Press Start 2P",monospace}
   .chip{display:inline-block;font:500 15px/1 "Pixelify Sans",sans-serif;padding:8px 10px;background:var(--bg);color:var(--ink);box-shadow:-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink),0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink);white-space:nowrap}
   @media (max-width:640px){.modes{grid-template-columns:minmax(0,1fr);gap:34px}.win{height:140px}}
+  /* buttons and the mode picker never get text-selected or long-press highlighted on phones */
+  button,.hm .cart,.hm .cart *,.hmhead,.hmhead *,.daily,.daily *,.abrk,.abrk *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   /* home: Select mode. Chunky arcade buttons: a coloured screen with the icon (and best score), a solid label plate, and a thick
      bottom edge that squashes when you press */
   .hm{padding-block:clamp(40px,5vw,72px) clamp(56px,7vw,104px)}
@@ -975,7 +977,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       <h2 class="tshead">What people say</h2>
       <div class="tcar" id="tcar"><button class="tnav prev" data-tc="-1" aria-label="Previous testimony"><i></i></button><div class="ttrack" id="ttrack"></div><button class="tnav next" data-tc="1" aria-label="Next testimony"><i></i></button></div>
       <div class="tdots" id="tdots"></div>
-      <p class="abrk"><span id="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span></p>
+      <p class="abrk"><span id="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span><span class="brkhi" id="brkhi"></span></p>
   </div></div></div>
 </section>
 <style>
@@ -1013,6 +1015,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .abrk{margin:40px 0 6px;text-align:center;font:400 26px/1 "VT323",monospace;color:#7e5f9a}
 #brkgo{cursor:default;transition:color .3s,text-shadow .3s}
 #brkgo:hover,#brkgo:focus-visible{color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.45);outline:0}
+.brkhi{margin-left:14px;font-size:20px;color:#5a3f73}
+.brkhi:empty{display:none}
 </style>
 </main>
 
@@ -2660,12 +2664,15 @@ const stNorm = d => {
   Object.entries(d.miss || {}).forEach(([n, x]) => { if (x && typeof x === 'object') miss[n] = {...x, u: x.u || x.at || now}; });
   const daily = d.daily && typeof d.daily === 'object' ? {...d.daily} : {};
   daily.res = daily.res || {};
-  return {m, miss, daily};
+  const cog = {best: Math.max(0, +(d.cog && d.cog.best) || 0)};
+  return {m, miss, daily, cog};
 };
 const stRead = key => { try { return stNorm(JSON.parse(localStorage.getItem(key))); } catch (e) { return stNorm(null); } };
 let stKey = STK;
 const STUDY = stRead(STK);
 const stSave = () => { try { localStorage.setItem(stKey, JSON.stringify(STUDY)); } catch (e) { /* ignore */ } stPush(); };
+// COG STORM (the hidden break game) keeps its best score here so it follows the account
+window.__ggCog = {get: () => (STUDY.cog && STUDY.cog.best) || 0, set: v => { if (v > ((STUDY.cog && STUDY.cog.best) || 0)) { STUDY.cog = {best: v}; stSave(); } }};
 const qKey = q => TMAP[q.t] ? TMAP[q.t][0] : null;
 const BYN = Object.fromEntries(BANK.map(q => [q.n, q]));
 // mastery: right answers out of the last 20 in a topic, and it takes at least 5 answers to reach full strength
@@ -2756,10 +2763,10 @@ const stMerge = (a, b) => {
   const daily = {res, part: part && !res[part.d] ? part : null, best: Math.max(da.best || 0, db.best || 0)};
   const keep = Object.keys(res).map(Number), top = keep.length ? Math.max(...keep) : 0;
   keep.forEach(k => { if (k < top - 60) delete res[k]; });
-  return {m, miss, daily};
+  return {m, miss, daily, cog: {best: Math.max(a.cog.best, b.cog.best)}};
 };
 const stInto = d => {
-  STUDY.m = d.m; STUDY.miss = d.miss;
+  STUDY.m = d.m; STUDY.miss = d.miss; STUDY.cog = d.cog || {best: 0};
   Object.keys(DD).forEach(k => delete DD[k]); Object.assign(DD, d.daily); DD.res = DD.res || {};
   dailyStreak();
 };
@@ -5387,7 +5394,10 @@ const COG = (() => {
     const stop = () => { song = null; };
     const S = {
       shoot: () => { const t = ac.currentTime; osc(sfx, 'p25', 1400, t, .09, .09, 260); },
-      hit: () => { const t = ac.currentTime; noise(sfx, t, .18, .3, 'bandpass', 3000, 400); osc(sfx, 'p50', 520, t, .14, .1, 90); },
+      hit: (r = 1) => { const t = ac.currentTime; noise(sfx, t, .16, .28, 'bandpass', 3000, 400); osc(sfx, 'p50', 520 * r, t, .14, .1, 90 * r); osc(sfx, 'p12', 1046 * r, t, .05, .05); },
+      boing: () => { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(640, t + .07); o.frequency.exponentialRampToValueAtTime(230, t + .22); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.11, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + .26); },
+      quack: () => { const t = ac.currentTime; [0, .15].forEach(d => { osc(sfx, 'p25', 860, t + d, .11, .08, 420); noise(sfx, t + d, .07, .05, 'bandpass', 1500); }); },
+      chain: n => { const t = ac.currentTime, f = 523 * Math.pow(2, Math.min(n, 24) / 12); osc(sfx, 'p25', f, t, .07, .06); osc(sfx, 'p25', f * 1.5, t + .05, .12, .06); },
       clank: () => { const t = ac.currentTime; osc(sfx, 'p12', 1180, t, .07, .12); osc(sfx, 'p25', 1770, t + .02, .08, .08); noise(sfx, t, .05, .1, 'highpass', 5000); },
       boom: () => { const t = ac.currentTime; noise(sfx, t, .55, .42, 'lowpass', 2200, 120); osc(sfx, 'p50', 300, t, .4, .12, 40); },
       die: () => { const t = ac.currentTime; noise(sfx, t, 1.3, .5, 'lowpass', 3000, 60); osc(sfx, 'p25', 880, t, 1.1, .13, 55); osc(sfx, 'triangle', 220, t + .1, 1.2, .25, 30); },
@@ -5399,7 +5409,7 @@ const COG = (() => {
       oneup: () => { const t = ac.currentTime; [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => osc(sfx, 'p25', f, t + i * .07, .1, .08)); },
       start: () => { const t = ac.currentTime; osc(sfx, 'p50', 523, t, .08, .08); osc(sfx, 'p50', 1046, t + .08, .16, .08); },
     };
-    const fx = k => { if (!init() || !S[k]) return; S[k](); };
+    const fx = (k, a) => { if (!init() || !S[k]) return; S[k](a); };
     const toggle = () => { muted = !muted; try { localStorage.setItem('gg-cog-mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, .02); return muted; };
     const suspend = () => { stop(); if (ac && ac.state === 'running') ac.suspend(); };
     const pause = on => { if (!ac) return; if (on) ac.suspend(); else ac.resume(); };
@@ -5585,6 +5595,31 @@ const COG = (() => {
     glyph.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'k') g[2 + j][2 + i] = 'k'; }));
     return g;
   };
+  // BOING: a coil spring with googly eyes that roll around; squashes when it lands
+  const boingG = f => {
+    const n = f ? 1 : 2, body = ['..yyyyyyyyy..', '.yWWWyyyWWWy.', '.yWWWyyyWWWy.', '.yWWWyyyWWWy.', '.yyyykkkyyyy.', '..YYYYYYYYY..'];
+    for (let i = 0; i < n; i++) body.push('...ppppppp...', '..p.......p..', '...PPPPPPP...', '..p.......p..');
+    body.push('...ppppppp...', '..SSSSSSSSS..');
+    const top = 16 - body.length; while (body.length < 16) body.unshift('.............');
+    const g = fromRows(body);
+    if (f) { g[top + 1][2] = 'k'; g[top + 1][10] = 'k'; } else { g[top + 2][4] = 'k'; g[top + 2][8] = 'k'; }
+    return g;
+  };
+  // SCREWBALL: a grinning wood screw; its threads spin and its eyes dart side to side
+  const screwG = f => {
+    const g = fromRows(['...yyyyy...', '.yylyyyyyy.', 'yWWyyyyWWyy', 'yWWyyyyWWyy', 'yykyyyyykyy', '.yykkkkkyy.', '..YYYYYYY..',
+      '...........', '...........', '...........', '...........', '...........', '...........', '...........', '...........']);
+    g[3][f ? 1 : 2] = 'k'; g[3][f ? 7 : 8] = 'k';
+    const wid = [5, 5, 5, 3, 3, 3, 1, 1];
+    wid.forEach((w, j) => { const y = 7 + j; for (let x = 5 - (w >> 1); x <= 5 + (w >> 1); x++) g[y][x] = ((x - y + f * 2) & 3) === 0 ? 'S' : 's'; });
+    return g;
+  };
+  // DUCKY: the engineer's rubber debug duck; flies across the top now and then, worth mystery points
+  const duckG = f => fromRows(f ? [
+    '......lyy......', '.....yyyyy.....', '.....yyWky.....', '.....yyyyyooo..', '......yyyyOO...', '......yyyy.....',
+    'y....yyyyyy....', 'yy..yyYYYyyy...', 'yyyyyYYYYyyyy..', '.yyyyyyyyyyyy..', '.yyyyyyyyyyyy..', '..yyyyyyyyyyy..', '...YYYYYYYYY...'] : [
+    '......lyy......', '.....yyyyy.....', '.....yyWky.....', '.....yyyyyooo..', '......yyyyOO...', '......yyyy.....',
+    'y....yyyyyy....', 'yy..yyyyyyyy...', 'yyyyyyyyyyyyy..', '.yyyYYYYyyyyy..', '.yyyyYYYyyyyy..', '..yyyyyyyyyyy..', '...YYYYYYYYY...']);
   const SPR = {};
   const buildSprites = () => {
     if (SPR.ship) return;
@@ -5598,6 +5633,9 @@ const COG = (() => {
     SPR.bolt = [mkC(outline(boltG())), mkC(outline(boltG()), {...PAL, y: PAL.o, Y: PAL.O})];
     SPR.wrench = [mkC(outline(wrenchG())), mkC(outline(wrenchG()))];
     SPR.bearing = [0, TAU / 12].map(r => mkC(outline(bearingG(r))));
+    SPR.boing = [0, 1].map(f => mkC(outline(boingG(f))));
+    SPR.screw = [0, 1].map(f => mkC(outline(screwG(f))));
+    SPR.duck = [0, 1].map(f => mkC(outline(duckG(f))));
     SPR.cap = {twin: mkC(outline(capsuleG('twin'))), shield: mkC(outline(capsuleG('shield')))};
     SPR.shot = mkC(fromRows(['w', 'y', 'y', 'o', 'p']));
     SPR.eshot = mkC(fromRows(['.W.', 'WrW', 'rRr', '.R.']));
@@ -5650,19 +5688,25 @@ const COG = (() => {
   const COLS = 9, SX = 18, X0 = (W - (COLS - 1) * SX) / 2, ROWY = [44, 62, 78, 94, 110];
   const SLOT_ORDER = (t) => {
     if (t === 'boss') return [3, 5, 1, 7].map(c => ({c, r: 0}));
-    if (t === 'gear') { const o = []; [1, 2].forEach(r => [3.5, 4.5, 2.5, 5.5, 1.5, 6.5, .5, 7.5].forEach(c => o.push({c, r}))); return o; }
-    const o = []; [3, 4].forEach(r => [4, 3, 5, 2, 6, 1, 7, 0, 8].forEach(c => o.push({c, r}))); return o;
+    const mid = [3.5, 4.5, 2.5, 5.5, 1.5, 6.5, .5, 7.5], full = [4, 3, 5, 2, 6, 1, 7, 0, 8];
+    if (t === 'gear') return mid.map(c => ({c, r: 1}));
+    if (t === 'boing') return mid.map(c => ({c, r: 2}));
+    if (t === 'screw') return full.map(c => ({c, r: 4}));
+    const o = []; [3, 4].forEach(r => full.forEach(c => o.push({c, r}))); return o;
   };
-  const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400]};
+  const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400], boing: [100, 200], screw: [60, 120]};
 
   /* ---------------- state ---------------- */
   let root, scr, cv, ctx, bl, bctx, K = 3, scale = 3, running = false, raf = 0, last = 0, acc = 0, opened = false, paused = false;
   const keys = {L: false, R: false, F: false};
   let fireTapQ = false, touch = null;
-  let best = 0; try { best = +(localStorage.getItem('gg-cogstorm-best') || 0) || 0; } catch (e) {}
+  let best = 0;
+  const loadBest = () => { let b = 0; try { b = +(localStorage.getItem('gg-cogstorm-best') || 0) || 0; } catch (e) {} try { if (window.__ggCog) b = Math.max(b, window.__ggCog.get() || 0); } catch (e) {} best = Math.max(best, b); return best; };
+  const saveBest = () => { try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} try { if (window.__ggCog) window.__ggCog.set(best); } catch (e) {} try { if (window.__ggCogHi) window.__ggCogHi(best); } catch (e) {} };
+  loadBest();
   let mode = 'over', mt = 0, frameN = 0;
   let G = null, P = null, stars = [];
-  let shots = [], eshots = [], foes = [], parts = [], pops = [], caps = [], rings = [];
+  let shots = [], eshots = [], foes = [], parts = [], pops = [], caps = [], rings = [], bits = [];
 
   const newStars = () => {
     stars = []; const cols = ['#ffffff', '#ffd23f', '#38d6ff', '#ff4d8d', '#4ee08a', '#b07cff', '#ff9a3c'];
@@ -5670,15 +5714,15 @@ const COG = (() => {
   };
 
   const newGame = () => {
-    G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0};
-    P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null};
-    shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = [];
+    G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0, chain: 0, chainT: 0, bestChain: 0, hs: 0};
+    P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0};
+    shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = []; bits = [];
   };
   const isBonus = st => st % 4 === 0;
   const nextStage = () => {
     G.stage++; G.bonus = isBonus(G.stage); G.t = 0; G.spawn = []; G.spawnI = 0; G.allIn = false; G.diveT = 200; G.sway = 0; G.spread = 1; G.bt = 0; G.ft = 0;
     G.bHits = 0; G.bWave = {}; foes = []; eshots = []; caps = [];
-    G.used = {boss: 0, gear: 0, nut: 0};
+    G.used = {boss: 0, gear: 0, nut: 0, boing: 0, screw: 0}; G.duckT = rnd(480, 900);
     const st = G.stage, plan = [];
     const stream = (list, start, gap = 9) => list.forEach((it, i) => plan.push({...it, at: start + i * gap}));
     if (G.bonus) {
@@ -5694,11 +5738,11 @@ const COG = (() => {
       stream(g1, 30, 8);
       const g2 = []; for (let i = 0; i < 4; i++) { g2.push({t: 'boss', path: set[1] + 'L'}); g2.push({t: 'gear', path: set[1] + 'L'}); }
       stream(g2, 230, 9);
-      const g3 = []; for (let i = 0; i < 8; i++) g3.push({t: 'gear', path: set[1] + 'R'});
+      const g3 = []; for (let i = 0; i < 8; i++) g3.push({t: 'boing', path: set[1] + 'R'});
       stream(g3, 420, 9);
-      const g4 = []; for (let i = 0; i < 9; i++) g4.push({t: 'nut', path: set[2] + 'R'});
+      const g4 = []; for (let i = 0; i < (st === 1 ? 7 : 5); i++) g4.push({t: 'nut', path: set[2] + 'R'});
       stream(g4, 600, 8);
-      const g5 = []; for (let i = 0; i < 9; i++) g5.push({t: 'nut', path: set[2] + 'L'});
+      const g5 = []; for (let i = 0; i < (st === 1 ? 7 : 9); i++) g5.push({t: st === 1 ? 'nut' : 'screw', path: set[2] + 'L'});
       stream(g5, 770, 8);
     }
     plan.sort((a, b) => a.at - b.at);
@@ -5732,6 +5776,19 @@ const COG = (() => {
     rings.push({x, y, r: 2, life: 12, c: cols[0]});
   };
   const popup = (x, y, txt, c = '#38d6ff', life = 60) => pops.push({x, y, txt, c, life});
+  // the sprite breaks into four pieces that tumble away under gravity, after a one-frame white pop
+  const shatter = (e, img) => {
+    const w = img.width, h = img.height, hw = w >> 1, hh = h >> 1;
+    bits.push({pop: flashOf(img), x: e.x, y: e.y, life: 3});
+    for (let qy = 0; qy < 2; qy++) for (let qx = 0; qx < 2; qx++) {
+      const dx = qx ? 1 : -1, dy = qy ? 1 : -1;
+      bits.push({img, sx: qx * hw, sy: qy * hh, sw: qx ? w - hw : hw, sh: qy ? h - hh : hh, x: e.x + dx * hw / 2, y: e.y + dy * hh / 2,
+        vx: dx * rnd(.8, 1.9) + rnd(-.3, .3), vy: dy * rnd(.4, 1.2) - 1.3, r: 0, vr: rnd(-.32, .32), life: 36});
+    }
+  };
+  const mult = () => Math.min(5, 1 + Math.floor(G.chain / 4));
+  // nearby enemies in the formation flinch when a neighbour pops
+  const flinch = e => foes.forEach(n => { if (n !== e && n.st === 'form' && Math.abs(n.x - e.x) < 24 && Math.abs(n.y - e.y) < 20) n.fl = 10; });
   const addScore = v => {
     G.score += v;
     if (G.score >= G.nextLife) { G.lives = Math.min(G.lives + 1, 6); G.nextLife += G.nextLife === 20000 ? 50000 : 70000; AU.fx('oneup'); popup(P.x, P.y - 22, '1UP!', '#4ee08a', 80); }
@@ -5751,7 +5808,7 @@ const COG = (() => {
   const launchDive = () => {
     const home = foes.filter(f => f.st === 'form');
     if (!home.length) return;
-    const left = foes.filter(f => f.t !== 'part').length;
+    const left = foes.filter(f => f.t !== 'part' && f.t !== 'duck').length;
     let e;
     const r = Math.random(), bosses = home.filter(f => f.t === 'boss'), gears = home.filter(f => f.t === 'gear'), nuts = home.filter(f => f.t === 'nut');
     if (r < .2 && bosses.length) e = pick(bosses); else if (r < .55 && gears.length) e = pick(gears); else e = pick(nuts.length ? nuts : home);
@@ -5780,10 +5837,12 @@ const COG = (() => {
     stars.forEach(s => { s.y += s.s * (G ? G.starSp : 1); if (s.y > H) { s.y -= H; s.x = rnd(0, W); } });
     parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life--; }); parts = parts.filter(p => p.life > 0);
     rings.forEach(r => { r.r += 1.6; r.life--; }); rings = rings.filter(r => r.life > 0);
+    bits.forEach(b => { b.life--; if (b.img) { b.x += b.vx; b.y += b.vy; b.vy += .1; b.r += b.vr; } }); bits = bits.filter(b => b.life > 0);
     pops.forEach(p => { p.y -= .25; p.life--; }); pops = pops.filter(p => p.life > 0);
     if (!G) return;
     G.f++;
     if (G.shake > 0) G.shake--;
+    if (G.chainT > 0 && --G.chainT === 0) G.chain = 0;
 
     if (mode === 'intro') { if (mt > (G.stage === 1 ? 70 : 120)) { mode = 'play'; mt = 0; } }
     if (mode === 'ready') { if (mt > 100) { mode = 'play'; mt = 0; P.alive = true; P.inv = 120; P.x = W / 2; } }
@@ -5812,6 +5871,7 @@ const COG = (() => {
       if (P.inv > 0) P.inv--;
       if (P.twin > 0) P.twin--;
       if (P.cd > 0) P.cd--;
+      if (P.mf > 0) P.mf--;
       const wantFire = keys.F || fireTapQ || (touch && touch.fire);
       fireTapQ = false;
       if (wantFire && P.cd <= 0 && mode === 'play') {
@@ -5819,19 +5879,27 @@ const COG = (() => {
         if (shots.length + (P.twin > 0 ? 2 : 1) <= cap) {
           if (P.twin > 0) { shots.push({x: P.x - 5, y: P.y - 6}); shots.push({x: P.x + 5, y: P.y - 6}); G.fired += 2; }
           else { shots.push({x: P.x, y: P.y - 9}); G.fired++; }
-          P.cd = 6; AU.fx('shoot');
+          P.cd = 6; P.mf = 3; AU.fx('shoot');
         }
       }
     }
-    shots.forEach(s => s.y -= 5.2); shots = shots.filter(s => s.y > -10);
+    shots.forEach(s => s.y -= 5.4); shots = shots.filter(s => { if (s.y > -10) return true; if (G.chain >= 4) popup(s.x, 30, 'MISS', '#7d86a8', 30); G.chain = 0; G.chainT = 0; return false; });
     eshots.forEach(b => { b.x += b.vx; b.y += b.vy; }); eshots = eshots.filter(b => b.y < H + 8 && b.x > -8 && b.x < W + 8);
     caps.forEach(c => { c.y += .75; c.t++; }); caps = caps.filter(c => c.y < H + 10);
 
     foesUpdate();
 
+    // now and then the rubber duck flaps across the top
+    if (mode === 'play' && P.alive && !G.bonus && G.allIn !== undefined) {
+      if (--G.duckT <= 0 && !foes.some(f => f.t === 'duck')) {
+        const dir = Math.random() < .5 ? 1 : -1;
+        foes.push({t: 'duck', st: 'duck', x: dir > 0 ? -14 : W + 14, y: 30, dir, a: Math.PI / 2, fo: 0, dt: 0, hp: 1, flash: 0});
+        AU.fx('quack'); G.duckT = rnd(1100, 1700);
+      }
+    }
     // dive launcher
     if (mode === 'play' && P.alive && !G.bonus) {
-      const live = foes.length;
+      const live = foes.filter(f => f.t !== 'duck').length;
       const ready = G.allIn || G.stage >= 3 && G.spawnI >= G.spawn.length * .6;
       if (ready && live) {
         G.diveT--;
@@ -5849,8 +5917,8 @@ const COG = (() => {
     for (const s of shots) {
       for (const e of foes) {
         if (e.dead || e.y < -8) continue;
-        const hw = e.t === 'boss' ? 8 : e.t === 'part' ? 7 : 7;
-        if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < 8) { s.hit = true; hitFoe(e); break; }
+        const hw = e.t === 'boss' || e.t === 'duck' ? 9 : 8;
+        if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < 9) { s.hit = true; hitFoe(e); break; }
       }
     }
     shots = shots.filter(s => !s.hit);
@@ -5858,10 +5926,10 @@ const COG = (() => {
 
     // player hits
     if (P.alive && P.inv <= 0 && mode === 'play') {
-      for (const b of eshots) if (Math.abs(b.x - P.x) < 4.5 && Math.abs(b.y - P.y) < 6) { b.gone = true; hurtPlayer(); break; }
+      for (const b of eshots) if (Math.abs(b.x - P.x) < 4 && Math.abs(b.y - P.y) < 5.5) { b.gone = true; hurtPlayer(); break; }
       eshots = eshots.filter(b => !b.gone);
       if (P.alive) for (const e of foes) {
-        if (e.t === 'part' || e.st === 'form' || e.st === 'enter' && e.y < 150) continue;
+        if (e.t === 'part' || e.t === 'duck' || e.st === 'form' || e.st === 'enter' && e.y < 150) continue;
         if (Math.abs(e.x - P.x) < 10 && Math.abs(e.y - P.y) < 9) { hitFoe(e, true); hurtPlayer(true); break; }
       }
       foes = foes.filter(e => !e.dead);
@@ -5869,7 +5937,7 @@ const COG = (() => {
     // capsules
     if (P.alive) caps.forEach(c => {
       if (Math.abs(c.x - P.x) < 11 && Math.abs(c.y - P.y) < 10) {
-        c.got = true; AU.fx('pickup');
+        c.got = true; AU.fx('pickup'); burst(c.x, c.y, c.k === 'twin' ? ['#ffd23f', '#ffffff', '#ff9a3c'] : ['#38d6ff', '#ffffff', '#9fe8ff'], 16, 1.8); rings.push({x: P.x, y: P.y, r: 4, life: 14, c: '#ffffff'});
         if (c.k === 'twin') { P.twin = 720; popup(P.x, P.y - 20, 'TWIN!', '#ffd23f'); }
         else { P.shield = 1; popup(P.x, P.y - 20, 'SHIELD!', '#38d6ff'); }
         addScore(500);
@@ -5879,13 +5947,14 @@ const COG = (() => {
 
     // player death sequence
     if (mode === 'dead') {
-      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part') || mt > 360)) {
+      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck') || mt > 360)) {
         if (G.lives > 0) { mode = 'ready'; mt = 0; eshots = []; }
-        else { mode = 'over'; mt = 0; AU.play(SONGS.over); try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} }
+        else { mode = 'over'; mt = 0; AU.play(SONGS.over); saveBest(); }
       }
     }
     // stage clear
-    if (mode === 'play' && G.spawnI >= G.spawn.length && foes.length === 0) {
+    if (mode === 'play' && G.spawnI >= G.spawn.length && !foes.some(f => f.t !== 'duck')) {
+      foes = [];
       if (G.bonus) {
         mode = 'bres'; mt = 0; AU.stop();
         const n = G.bHits, bonus = n === 40 ? 10000 : n * 100;
@@ -5907,8 +5976,13 @@ const COG = (() => {
         const [tx, ty] = slotXY(e.c, e.r), dx = tx - e.x, dy = ty - e.y, m = Math.hypot(dx, dy), v = e.st === 'ret' ? 1.6 : e.sp * .9;
         if (m <= v + .5) { e.x = tx; e.y = ty; e.st = 'form'; e.a = Math.PI / 2; }
         else { e.x += dx / m * v; e.y += dy / m * v; e.a = Math.atan2(dy, dx); }
+      } else if (e.st === 'duck') {
+        e.dt++; e.x += e.dir * .85; e.y = 30 + Math.sin(e.dt / 10) * 3;
+        if (e.dt % 150 === 75) AU.fx('quack');
+        if (e.x < -20 || e.x > W + 20) e.dead = true;
       } else if (e.st === 'form') {
         const [tx, ty] = slotXY(e.c, e.r); e.x = tx; e.y = ty;
+        if (e.fl > 0) { e.fl--; e.x += (e.fl & 2) ? 1 : -1; e.y -= e.fl > 6 ? 1 : 0; }
         e.a += (Math.PI / 2 - e.a) * .2;
       } else if (e.st === 'esc') {
         if (!e.lead || e.lead.dead || e.lead.st !== 'dive') { e.st = 'dive'; e.lead = null; if (e.ph === 'loop') { /* keep looping */ } continue; }
@@ -5923,14 +5997,29 @@ const COG = (() => {
           e.x = e.cx + Math.cos(e.ang) * e.R; e.y = e.cy + Math.sin(e.ang) * e.R;
           e.a = e.ang + (w > 0 ? Math.PI / 2 : -Math.PI / 2);
           if (e.turned >= Math.PI) { e.ph = 'atk'; e.vx = Math.cos(e.a) * e.sp; e.vy = Math.sin(e.a) * e.sp; }
+        } else if (e.t === 'boing') {
+          // bounces down the screen in hops, boinging each time it lands
+          e.hv = (e.hv == null ? -1.6 : e.hv) + .11;
+          if (e.hv > 2) { e.hv = -2; if (e.y > 0 && e.y < H) AU.fx('boing'); }
+          const tx = P.alive ? P.x + e.offs * .5 : e.x;
+          e.vx = clamp(e.vx + clamp((tx - e.x) * .01, -.08, .08), -1.5, 1.5);
+          e.x += e.vx; e.y += e.hv + e.sp * .55; e.a = Math.PI / 2;
+        } else if (e.t === 'screw') {
+          // corkscrews down in a widening spiral
+          if (e.scx == null) { e.scx = e.x; e.scr = 0; }
+          const tx = P.alive ? P.x : e.scx; e.scx += clamp((tx - e.scx) * .015, -.9, .9);
+          e.scr = Math.min(18, e.scr + .35);
+          e.x = e.scx + Math.sin(e.dt * .16) * e.scr; e.y += e.sp * .9; e.a = Math.PI / 2 + Math.cos(e.dt * .16) * .5;
         } else {
           const tx = P.alive ? P.x + e.offs : e.x;
           const ax = clamp((tx - e.x) * .012, -.09, .09) + (e.t === 'gear' ? Math.sin(e.dt / 9) * .07 : 0);
           e.vx = clamp(e.vx + ax, -1.9, 1.9);
           e.vy += ((e.t === 'nut' && e.y > 150 ? e.sp * 1.25 : e.sp) - e.vy) * .05;
           e.x += e.vx; e.y += e.vy; e.a = Math.atan2(e.vy, e.vx);
+        }
+        if (e.ph === 'atk') {
           if (e.fireYs.length && e.y > e.fireYs[0] && mode === 'play' && P.alive) { e.fireYs.shift(); fireAt(e, e.t === 'boss'); }
-          if (e.y > H + 12) { e.y = -14; e.x = slotXY(e.c, e.r)[0]; e.st = 'ret'; }
+          if (e.y > H + 12) { e.y = -14; e.x = slotXY(e.c, e.r)[0]; e.st = 'ret'; e.hv = null; e.scx = null; }
         }
       }
     }
@@ -5938,33 +6027,48 @@ const COG = (() => {
 
   const hitFoe = (e, crash) => {
     if (!crash) G.hits++;
+    const img = foeImg(e);
+    if (e.t === 'boss' && e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, ['#ffffff', '#b07cff'], 6, 1.1); G.hs = 2; return; }
+    e.dead = true;
+    if (!crash) { G.chain++; G.chainT = 90; G.bestChain = Math.max(G.bestChain, G.chain); if (G.chain >= 4 && G.chain % 4 === 0) { AU.fx('chain', G.chain); popup(W / 2, 58, 'x' + mult() + ' CHAIN!', '#ff4d8d', 55); } }
+    const m = crash ? 1 : mult(), pitch = Math.pow(2, Math.min(G.chain - 1, 14) / 12);
+    shatter(e, img);
     if (e.t === 'part') {
-      e.dead = true; G.bHits++; addScore(100); AU.fx('ping');
-      burst(e.x, e.y, ['#ffffff', '#38d6ff', '#ffd23f'], 10);
+      G.bHits++; addScore(100 * m); AU.fx('ping'); AU.fx('hit', pitch);
+      burst(e.x, e.y, ['#ffffff', '#38d6ff', '#ffd23f'], 10); popup(e.x, e.y - 4, String(100 * m), m > 1 ? '#ff4d8d' : '#38d6ff', 34); G.hs = 1;
       G.bWave[e.wave] = (G.bWave[e.wave] || 0) + 1;
-      if (G.bWave[e.wave] === 8) { addScore(1000); popup(e.x, e.y - 6, '1000', '#ffd23f', 80); AU.fx('oneup'); }
+      if (G.bWave[e.wave] === 8) { addScore(1000); popup(e.x, e.y - 14, '+1000', '#ffd23f', 80); AU.fx('oneup'); }
       return;
     }
-    if (e.t === 'boss' && e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, ['#ffffff', '#b07cff'], 6, 1.1); return; }
-    e.dead = true;
+    if (e.t === 'duck') {
+      const pts = pick([300, 500, 800, 1500]) * m;
+      addScore(pts); AU.fx('quack'); AU.fx('pickup'); G.hs = 5; G.shake = 6;
+      popup(e.x, e.y - 10, 'QUACK!', '#ffffff', 70); popup(e.x, e.y + 6, String(pts), '#ffd23f', 90);
+      burst(e.x, e.y, ['#ffd23f', '#ffffff', '#fff3b0', '#ff9a3c'], 30, 2.4);
+      if (!caps.length) caps.push({x: e.x, y: e.y, k: (G.capN = (G.capN || 0) + 1) % 2 ? 'twin' : 'shield', t: 0});
+      return;
+    }
     const diving = e.st === 'dive' || e.st === 'esc';
     let pts = PTS[e.t][diving ? 1 : 0];
-    if (e.t === 'boss' && diving) { pts = 400 * Math.pow(2, Math.min(e.escKilled || 0, 2)); popup(e.x, e.y - 4, String(pts), '#38d6ff'); }
+    if (e.t === 'boss' && diving) pts = 400 * Math.pow(2, Math.min(e.escKilled || 0, 2));
     if (e.st === 'esc' && e.lead) e.lead.escKilled = (e.lead.escKilled || 0) + 1;
-    addScore(pts);
+    pts *= m; addScore(pts);
+    popup(e.x, e.y - 4, String(pts), m > 1 ? '#ff4d8d' : e.t === 'boss' ? '#ffd23f' : '#38d6ff', e.t === 'boss' ? 60 : 34);
+    if (e.st === 'form') flinch(e);
     if (e.t === 'boss') {
-      AU.fx('boom'); G.shake = 8;
-      burst(e.x, e.y, ['#ffffff', '#4ee08a', '#ffd23f', '#b07cff', '#ff4d8d'], 26, 2.2);
+      AU.fx('boom'); G.shake = 9; G.hs = 6;
+      burst(e.x, e.y, ['#ffffff', '#4ee08a', '#ffd23f', '#b07cff', '#ff4d8d'], 28, 2.3);
       if (!caps.length && (diving || Math.random() < .5)) caps.push({x: e.x, y: e.y, k: (G.capN = (G.capN || 0) + 1) % 2 ? 'twin' : 'shield', t: 0});
     } else {
-      AU.fx('hit');
-      burst(e.x, e.y, e.t === 'gear' ? ['#ffffff', '#ff9a3c', '#ffd23f', '#ff4d8d'] : ['#ffffff', '#c5cee6', '#ffd23f', '#38d6ff'], 14);
+      AU.fx('hit', pitch); G.hs = 2; G.shake = Math.max(G.shake, 2);
+      const cols = {gear: ['#ffffff', '#ff9a3c', '#ffd23f', '#ff4d8d'], boing: ['#ffffff', '#ff4d8d', '#ffd23f', '#b8236a'], screw: ['#ffffff', '#ffd23f', '#c5cee6', '#c98a1a']}[e.t] || ['#ffffff', '#c5cee6', '#ffd23f', '#38d6ff'];
+      burst(e.x, e.y, cols, 14);
     }
   };
 
   const hurtPlayer = () => {
     if (P.shield) { P.shield = 0; P.inv = 70; AU.fx('shield'); burst(P.x, P.y, ['#38d6ff', '#ffffff'], 18, 2); return; }
-    P.alive = false; G.lives--; P.twin = 0; G.shake = 22; mode = 'dead'; mt = 0; shots = [];
+    P.alive = false; G.lives--; P.twin = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = [];
     AU.fx('die'); AU.stop();
     burst(P.x, P.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4d8d', '#ff4f45'], 46, 2.6);
     if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over') AU.play(SONGS.game); }, 2600);
@@ -5984,7 +6088,9 @@ const COG = (() => {
   };
   const pad = (n, l) => String(n).padStart(l, '0');
   const foeImg = e => {
-    const fr = e.st === 'form' ? (frameN >> 4) & 1 : ((frameN + e.fo) >> 3) & 1;
+    let fr = e.st === 'form' ? (frameN >> 4) & 1 : ((frameN + e.fo) >> 3) & 1;
+    if (e.t === 'boing' && e.st === 'dive' && e.hv != null) fr = e.hv > 1.3 || e.hv < -1.7 ? 1 : 0;
+    if (e.t === 'duck') fr = (frameN >> 3) & 1;
     if (e.t === 'part') return SPR[e.kind][fr];
     if (e.t === 'boss') return (e.hp < 2 ? SPR.bossH : SPR.boss)[fr];
     return SPR[e.t][fr];
@@ -6012,7 +6118,8 @@ const COG = (() => {
     // foes
     if (mode !== 'over') for (const e of foes) {
       const img = foeImg(e);
-      const rot = e.st === 'form' ? 0 : e.a - Math.PI / 2;
+      if (e.t === 'duck') { ctx.save(); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.dir, 1); ctx.drawImage(img, -(img.width >> 1), -(img.height >> 1)); ctx.restore(); continue; }
+      const rot = e.st === 'form' || e.t === 'boing' ? 0 : e.a - Math.PI / 2;
       spr(e.flash ? flashOf(img) : img, e.x, e.y, (e.t === 'boss' && e.st === 'form') ? 0 : rot);
     }
     // enemy shots
@@ -6023,22 +6130,30 @@ const COG = (() => {
     if (P.alive && mode !== 'over') {
       const blink = P.inv > 0 && (frameN >> 2) & 1;
       if (!blink) {
-        spr(SPR.ship, P.x, P.y);
-        spr(SPR.flame[(frameN >> 2) & 1], P.x, P.y + 10);
+        const rc = P.mf > 1 ? 1 : 0;
+        spr(SPR.ship, P.x, P.y + rc);
+        spr(SPR.flame[(frameN >> 2) & 1], P.x, P.y + 10 + rc);
+        if (P.mf > 0) { const mx = Math.round(P.x), my = Math.round(P.y) - 10; ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 2, 2); ctx.fillStyle = '#ffd23f'; ctx.fillRect(mx - 3, my, 1, 1); ctx.fillRect(mx + 2, my, 1, 1); ctx.fillRect(mx - 1, my - 3, 2, 1); }
         if (P.twin > 0) { ctx.fillStyle = (frameN >> 2) & 1 ? '#ffd23f' : '#ff9a3c'; ctx.fillRect(Math.round(P.x) - 6, Math.round(P.y) - 3, 1, 3); ctx.fillRect(Math.round(P.x) + 5, Math.round(P.y) - 3, 1, 3); }
         if (P.shield) { ctx.strokeStyle = (frameN >> 3) & 1 ? '#38d6ff' : '#9fe8ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(P.x) + .5, Math.round(P.y) + .5, 11, 0, TAU); ctx.stroke(); }
       }
     }
     // particles
+    bits.forEach(b => {
+      if (b.pop) { ctx.drawImage(b.pop, Math.round(b.x - b.pop.width / 2), Math.round(b.y - b.pop.height / 2)); return; }
+      ctx.save(); ctx.globalAlpha = Math.min(1, b.life / 10); ctx.translate(Math.round(b.x), Math.round(b.y)); ctx.rotate(Math.round(b.r / (TAU / 16)) * (TAU / 16));
+      ctx.drawImage(b.img, b.sx, b.sy, b.sw, b.sh, -(b.sw >> 1), -(b.sh >> 1), b.sw, b.sh); ctx.restore();
+    });
     parts.forEach(p => { ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life / 12); ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); });
     ctx.globalAlpha = 1;
     rings.forEach(r => { ctx.fillStyle = r.c; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; ctx.fillRect(Math.round(r.x + Math.cos(a) * r.r), Math.round(r.y + Math.sin(a) * r.r), 2, 2); } });
-    pops.forEach(p => txt(p.txt, p.x, p.y, p.c, 'center'));
+    pops.forEach(p => { if (p.life > 8 || (p.life & 2)) txt(p.txt, clamp(p.x, 14, W - 14), p.y, p.c, 'center'); });
     // HUD
     ctx.setTransform(K, 0, 0, K, 0, 0);
     txt('SCORE', 6, 3, '#ff4d8d'); txt(pad(G.score, 6), 6, 13, '#ffffff');
     txt('BEST', W / 2, 3, '#ffd23f', 'center'); txt(pad(Math.max(best, G.score), 6), W / 2, 13, '#ffffff', 'center');
     txt('STAGE', W - 6, 3, '#38d6ff', 'right'); txt(String(G.stage), W - 6, 13, '#ffffff', 'right');
+    if (G.chain >= 2 && mode === 'play') { const m = mult(), cc = ['#38d6ff', '#4ee08a', '#ffd23f', '#ff9a3c', '#ff4d8d'][m - 1]; txt(G.chain + ' CHAIN' + (m > 1 ? '  x' + m : ''), W / 2, 24, cc, 'center'); }
     for (let i = 0; i < Math.min(G.lives, 5); i++) ctx.drawImage(SPR.ship, 4 + i * 18, H - 17);
     if (P.twin > 0) { txt('TWIN', W - 6, H - 14, '#ffd23f', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(W - 76, H - 11, 34, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(W - 76, H - 11, Math.round(34 * P.twin / 720), 4); }
     else if (P.shield) txt('SHIELD', W - 6, H - 14, '#38d6ff', 'right');
@@ -6051,7 +6166,7 @@ const COG = (() => {
       else { txt('STAGE ' + G.stage, c, 132, '#38d6ff', 'center'); if (mt > 50) txt('READY!', c, 150, '#ffd23f', 'center'); }
     }
     if (mode === 'ready') txt('READY!', c, 150, '#ffd23f', 'center');
-    if (mode === 'clear') txt('STAGE CLEAR', c, 140, '#4ee08a', 'center');
+    if (mode === 'clear') { txt('STAGE CLEAR', c, 136, '#4ee08a', 'center'); if (mt > 25 && G.bestChain > 1) txt('BEST CHAIN ' + G.bestChain, c, 154, '#ffd23f', 'center'); }
     if (mode === 'bres') {
       txt('STRESS TEST', c, 110, '#ff4d8d', 'center');
       if (mt > 30) txt('PARTS HIT  ' + G.bRes.n + '/40', c, 136, '#ffffff', 'center');
@@ -6061,7 +6176,8 @@ const COG = (() => {
     if (mode === 'over') {
       txt('GAME OVER', c, 120, '#ff4d8d', 'center');
       if (mt > 30) { txt('SCORE ' + pad(G.score, 6), c, 142, '#ffffff', 'center'); txt('BEST  ' + pad(best, 6), c, 156, '#ffd23f', 'center'); }
-      if (mt > 30 && G.score >= best && G.score > 0 && (frameN >> 4) & 1) txt('NEW BEST!', c, 176, '#4ee08a', 'center');
+      if (mt > 30 && G.bestChain > 1) txt('BEST CHAIN ' + G.bestChain, c, 170, '#38d6ff', 'center');
+      if (mt > 30 && G.score >= best && G.score > 0 && (frameN >> 4) & 1) txt('NEW BEST!', c, 186, '#4ee08a', 'center');
       if (mt > 50 && (frameN >> 5) & 1) txt(isTouch() ? 'TAP TO RETRY' : 'SPACE TO RETRY', c, 200, '#b295c6', 'center');
     }
     // first-run hint, gone as soon as you shoot
@@ -6155,12 +6271,12 @@ const COG = (() => {
     raf = requestAnimationFrame(loop);
     acc += Math.min(100, now - last); last = now;
     const step = 1000 / 60; let n = 0;
-    while (acc >= step && n < 5) { if (!paused) update(); acc -= step; n++; }
+    while (acc >= step && n < 5) { if (!paused) { if (G && G.hs > 0) G.hs--; else update(); } acc -= step; n++; }
     draw();
   };
   let prevFocus = null, prevOverflow = '';
   const open = () => {
-    build(); buildSprites(); if (!stars.length) newStars();
+    build(); buildSprites(); if (!stars.length) newStars(); loadBest();
     if (opened) return;
     opened = true; root.hidden = false; prevFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     fit(); paused = false;
@@ -6171,16 +6287,20 @@ const COG = (() => {
   };
   const close = () => {
     if (!opened) return;
-    try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {}
+    saveBest();
     opened = false; running = false; cancelAnimationFrame(raf); root.hidden = true; paused = false; touch = null;
     keys.L = keys.R = keys.F = false;
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true);
     document.body.style.overflow = prevOverflow; AU.suspend();
     if (prevFocus && prevFocus.focus) prevFocus.focus({preventScroll: true});
   };
-  return {open, close, _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS})};
+  return {open, close, best: () => loadBest(), _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS, SPR})};
 })();
-{ const b = document.getElementById('brkgo');
+{ const b = document.getElementById('brkgo'), hi = document.getElementById('brkhi');
+  const showHi = v => { if (hi) hi.textContent = v > 0 ? 'hi ' + String(v).padStart(6, '0') : ''; };
+  window.__ggCogHi = showHi;
+  showHi(COG.best());
+  addEventListener('hashchange', () => { if (location.hash === '#about') showHi(COG.best()); });
   if (b) { b.addEventListener('click', () => COG.open()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); } }
 </script>
 </body>

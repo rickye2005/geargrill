@@ -977,7 +977,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
       <h2 class="tshead">What people say</h2>
       <div class="tcar" id="tcar"><button class="tnav prev" data-tc="-1" aria-label="Previous testimony"><i></i></button><div class="ttrack" id="ttrack"></div><button class="tnav next" data-tc="1" aria-label="Next testimony"><i></i></button></div>
       <div class="tdots" id="tdots"></div>
-      <p class="abrk"><span id="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span><span class="brkhi" id="brkhi"></span></p>
+      <p class="abrk"><span id="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span></p>
   </div></div></div>
 </section>
 <style>
@@ -1015,8 +1015,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .abrk{margin:40px 0 6px;text-align:center;font:400 26px/1 "VT323",monospace;color:#7e5f9a}
 #brkgo{cursor:default;transition:color .3s,text-shadow .3s}
 #brkgo:hover,#brkgo:focus-visible{color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.45);outline:0}
-.brkhi{margin-left:14px;font-size:20px;color:#5a3f73}
-.brkhi:empty{display:none}
 </style>
 </main>
 
@@ -5845,22 +5843,26 @@ const COG = (() => {
     if (G.chainT > 0 && --G.chainT === 0) G.chain = 0;
 
     if (mode === 'intro') { if (mt > (G.stage === 1 ? 70 : 120)) { mode = 'play'; mt = 0; } }
-    if (mode === 'ready') { if (mt > 100) { mode = 'play'; mt = 0; P.alive = true; P.inv = 120; P.x = W / 2; } }
+    if (mode === 'ready') { if (mt > 100) { mode = 'play'; mt = 0; P.alive = true; P.inv = 120; P.x = W / 2; G.diveT = Math.max(G.diveT, 150); } }
     if (mode === 'over') { foesUpdate(); return; }
     if (mode === 'clear') { if (mt > 110) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
     if (mode === 'bres') { if (mt > 260) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
 
     // spawning
-    if (mode === 'play' || mode === 'dead' || mode === 'ready') {
+    // no new foes arrive while you're dead or respawning
+    const frozen = mode === 'dead' || mode === 'ready';
+    if (mode === 'play') {
       G.t++;
       while (G.spawnI < G.spawn.length && G.spawn[G.spawnI].at <= G.t) spawnFoe(G.spawn[G.spawnI++]);
     }
     // formation motion
     const entering = foes.some(f => f.st === 'enter' || f.st === 'home') || G.spawnI < G.spawn.length;
-    G.ft++;
-    if (!G.allIn && !entering && G.spawnI >= G.spawn.length) G.allIn = true;
-    if (!G.allIn) { G.sway = Math.sin(G.ft / 55) * 9; G.spread += (1 - G.spread) * .05; }
-    else { G.sway *= .96; G.bt++; G.spread = 1 + .11 * (.5 - .5 * Math.cos(G.bt / 42)); }
+    if (!frozen) {
+      G.ft++;
+      if (!G.allIn && !entering && G.spawnI >= G.spawn.length) G.allIn = true;
+      if (!G.allIn) { G.sway = Math.sin(G.ft / 55) * 9; G.spread += (1 - G.spread) * .05; }
+      else { G.sway *= .96; G.bt++; G.spread = 1 + .11 * (.5 - .5 * Math.cos(G.bt / 42)); }
+    }
 
     // player
     if (P.alive && (mode === 'play' || mode === 'clear' || mode === 'intro' || mode === 'bres')) {
@@ -5887,7 +5889,7 @@ const COG = (() => {
     eshots.forEach(b => { b.x += b.vx; b.y += b.vy; }); eshots = eshots.filter(b => b.y < H + 8 && b.x > -8 && b.x < W + 8);
     caps.forEach(c => { c.y += .75; c.t++; }); caps = caps.filter(c => c.y < H + 10);
 
-    foesUpdate();
+    if (!frozen) foesUpdate();
 
     // now and then the rubber duck flaps across the top
     if (mode === 'play' && P.alive && !G.bonus && G.allIn !== undefined) {
@@ -6068,7 +6070,14 @@ const COG = (() => {
 
   const hurtPlayer = () => {
     if (P.shield) { P.shield = 0; P.inv = 70; AU.fx('shield'); burst(P.x, P.y, ['#38d6ff', '#ffffff'], 18, 2); return; }
-    P.alive = false; G.lives--; P.twin = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = [];
+    P.alive = false; G.lives--; P.twin = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = []; eshots = [];
+    // everyone goes straight back to their slot and holds still until you're back in
+    for (const e of foes) {
+      if (e.t === 'duck') { e.dead = true; continue; }
+      if (e.t === 'part' || e.st === 'fly' || e.st === 'form') continue;
+      [e.x, e.y] = slotXY(e.c, e.r); e.st = 'form'; e.a = Math.PI / 2; e.lead = null; e.hv = null; e.scx = null;
+    }
+    foes = foes.filter(e => !e.dead);
     AU.fx('die'); AU.stop();
     burst(P.x, P.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4d8d', '#ff4f45'], 46, 2.6);
     if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over') AU.play(SONGS.game); }, 2600);
@@ -6296,11 +6305,7 @@ const COG = (() => {
   };
   return {open, close, best: () => loadBest(), _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS, SPR})};
 })();
-{ const b = document.getElementById('brkgo'), hi = document.getElementById('brkhi');
-  const showHi = v => { if (hi) hi.textContent = v > 0 ? 'hi ' + String(v).padStart(6, '0') : ''; };
-  window.__ggCogHi = showHi;
-  showHi(COG.best());
-  addEventListener('hashchange', () => { if (location.hash === '#about') showHi(COG.best()); });
+{ const b = document.getElementById('brkgo');
   if (b) { b.addEventListener('click', () => COG.open()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); } }
 </script>
 </body>

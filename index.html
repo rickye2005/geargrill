@@ -4005,18 +4005,18 @@ diInit();
 /* ===== profile pictures ===== */
 const PFK = '#14122b';
 const PFART = {
-  nut: {bg: '#3b3e4c', p: {g: '#9a9eb0', h: '#c9ccd8', d: '#6b6f82', w: '#ffffff'}, r: [
-    '................', '....kkkkkkkk....', '...khhhhhhhhk...', '..khgggggggggk..', '.khgwwwggwwwgdk.', '.khgwkwggwwkgdk.', '.khgwwwggwwwgdk.', '.khggggggggggdk.',
-    '.khgkggggggkgdk.', '.khggkkkkkkggdk.', '.khggggggggggdk.', '..kgggggggggdk..', '...kddddddddk...', '....kkkkkkkk....', '................', '................']},
-  spring: {bg: '#463a35', p: {c: '#b5835a', h: '#e0b07f', d: '#7d5a3c', w: '#ffffff'}, r: [
-    '................', '.....kkkkkk.....', '....khhhhhhk....', '...khccccccck...', '...kcwkccwkcck..', '...kccccccccdk..', '...kccckkcccdk..', '....kddddddddk..',
-    '....khhhhhhhk...', '....kdddddddk...', '.....khhhhhhhk..', '.....kdddddddk..', '....khhhhhhhk...', '....kdddddddk...', '...kkkkkkkkkkk..', '................']},
+  nut: {bg: '#2e3a4f', p: {g: '#a9aec2', h: '#dde1ec', d: '#6b7088', w: '#ffffff', m: '#3a1626', r: '#ff8fb0'}, r: [
+    '.....kkkkkk.....', '....kkhhhhkk....', '..kkkhhgghhkkk..', '.kkhhggggggggkk.', '.khggggggggggdk.', '.khgwwggggwwgdk.', '.khgwkggggkwgdk.', '.khggggggggggdk.',
+    '.khrggkkkkggrdk.', '.khgggkmmkgggdk.', '.khgggkmmkgggdk.', '.khgggkmmkgggdk.', '.kkgdggkkggddkk.', '..kkkddggddkkk..', '....kkddddkk....', '.....kkkkkk.....']},
+  spring: {bg: '#3a1d3f', p: {y: '#ffd23f', l: '#fff3b0', Y: '#c98a1a', w: '#ffffff', p: '#ff4d8d', P: '#b8236a', s: '#c5cee6', S: '#7d86a8', m: '#7a1630'}, r: [
+    '................', '...kkkkkkkkkk...', '..kllllllllllk..', '..klwwwyywwwYk..', '..kywkwyywkwYk..', '..kywwwyywwwYk..', '..kyyykkkkyyYk..', '..kyyykmmkyyYk..',
+    '...kYYYYYYYYk...', '...kppppppppk...', '..kpkkkkkkkkpk..', '...kPPPPPPPPk...', '..kpkkkkkkkkpk..', '...kppppppppk...', '..kSSSSSSSSSSk..', '...kkkkkkkkkk...']},
   bolt: {bg: '#2d3b5c', p: {b: '#7f9cc9', h: '#b9cdeb', d: '#55709c', w: '#ffffff'}, r: [
     '................', '...kkkkkkkkkk...', '..khhhhhhhhhhk..', '..kbbbbbbbbbbk..', '.kkkkkkkkkkkkkk.', '..kkwkkbbkwkkk..', '..kkkkkbbkkkkk..', '..kbbbbbbbbbbk..',
     '..kbbbbbkkkbbk..', '..kddddddddddk..', '...kkkkkkkkkk...', '.....kbhbhbk....', '.....kdbdbdk....', '.....kbhbhbk....', '.....kdbdbdk....', '......kkkkk.....']},
-  wrench: {bg: '#4a3326', p: {o: '#f0a04b', h: '#ffd08a', d: '#b86a22', w: '#ffffff'}, r: [
-    '...kk......kk...', '..khok....kohk..', '..khok....kohk..', '..khookkkkoohk..', '..khoooooooohk..', '..kowwoooowwok..', '..kowkoooowkok..', '..kooooooooook..',
-    '..kookwwwwkook..', '..koookkkkoook..', '...kddddddddk...', '.....khoodk.....', '.....khoodk.....', '.....khoodk.....', '.....khoodk.....', '......kkkk......']},
+  wrench: {bg: '#3b2a22', p: {s: '#c5cee6', h: '#f1f4fb', d: '#7d86a8', w: '#ffffff', o: '#ff9a3c', O: '#c45f17', m: '#3a1626', r: '#ff8fb0', y: '#ffd23f', Y: '#c98a1a', n: '#5a3a12'}, r: [
+    '.kkk........kkk.', 'khsk.kkkkkk.khsk', 'khskkyyyyyYkkhsk', 'khsskynnnnYkssdk', 'khsskyyyyyYkssdk', 'khssskkkkkkksssd', 'khsssssssssssssk', 'khswwssssssswwsk',
+    'khswkssssssskwsk', 'khrssssssssssrsk', '.khssskkkkkssdk.', '..khssskmkssdk..', '...kkhssssdkk...', '.....khsdk......', '.....kooOk......', '......kkk.......']},
   grem: {bg: '#16213e', p: {w: '#f4f6ff', g: '#c5cee6', s: '#8a93b8', d: '#5b6390', y: '#ffd23f', c: '#38d6ff', r: '#ff4d8d'}, r: [
     '........kkkk........', '........kssk........', '..yy.kkkkkkkkkk.yy..', '.yy..kwwwwwwwgk..yy.', 'yy...kwkwwwkwgk...yy', 'yyyy.kwckwckwgk.yyyy', '..yy.kwkkwkkwgk.yy..', '.yy..kwwwwwwwgk..yy.', 'yy...kwkkkkkwgk...yy', '..c..kwkrrrkwgk..c..', '.....kwwkkkwwgk.....', '.....kggggggggk.....', '...kkkkkkkkkkkkkk...', '...ksssssssssssdk...', '...kddddddddddddk...', '......ksdsdsdk......', '......kdsdsdsk......', '......ksdsdsdk......', '.........kkk........', '........ycyc........']},
   piston: {bg: '#1b1f2e', p: {h: '#2f6f8f', l: '#5fa8c8', d: '#1d4560', v: '#0b0b14', e: '#ff9a1a', f: '#38d6ff', y: '#ffd23f', o: '#ff7a1a', s: '#9aa3c7'}, r: [
@@ -4027,8 +4027,10 @@ const PFART = {
     '.........rr.........', '........rrqr........', '........rqqr........', '.o......kkkk......o.', '.on...kkhhhhkk...no.', '..on.khhlhhhhhk.no..', '..onkhhhhgghhhhkno..', '...nkbhhgddghhbkn...', '....kbbhhgghhbbk....', '....kkkkkkkkkkkk....', '....kkewwkkwwekk....', '....kkkkkkkkkkkk....', '....kbbhkhhkhbbk....', '....kbbhhkkhhbbk....', '...gkabbbbbbbbakg...', '.kkgddkkkkkkkkddgkk.', 'khhlhhbkaaaakbhhlhhk', 'kbbbbbbkaaaakbbbbbbk', '.kkkkkk.kkkk.kkkkkk.', '....................']},
   rex: {bg: '#120c24', p: {v: '#8a5cff', p: '#4b2a9e', n: '#4ee08a', s: '#c5cee6', t: '#7f8bb0', e: '#ff3d4d', w: '#ffffff', m: '#2a0f1a', y: '#ffd0d0'}, r: [
     '....................', '.....kkkkkkk........', '...kkvvvvvvvkk......', '..kvvnvvvvvvvvkk....', '.kvvvvvvkkkkkvvvvkk.', '.kvnvvvvkeyekvvvvvkk', '.kvvvvvvvkkkvvvvvvvk', '.kvnvvvvvvvvvvvvvvvk', '.kvvvvvvkkkkkkkkkkkk', '.ktsvvvkwmwmwmwmwmk.', '.ktsvvvkmmmmmmmmmk..', '.kstvvkmmmmmmmmk....', '.ktsvvkmwmwmwmk.....', '.kvvvvvkkkkkkkk.....', '..kvnvvvvvvvk.......', '...kvvvvvvk.........', '..kpkkkkkk..........', '.kppppk.............', 'kppnppk.............', 'kppppk..............']},
-  rocket: {bg: '#0b1030', p: {b: '#e8edf8', g: '#9aa3c7', r: '#ff3d4d', q: '#a3122a', m: '#1a0a12', c: '#38d6ff', w: '#ffffff', y: '#ffd23f', o: '#ff7a1a', f: '#ff3d4d'}, r: [
-    '.........kk.........', '........krrk........', '.......krrrqk.......', '......krrrrrqk......', '.....kbbbbbbbgk.....', '....kkkkkkkkkkkk....', '.....kcmmkkcmmk.....', '.....kbmmbbmmgk.....', '.....kbbbbbbbgk.....', '.....kbbbbbbkgk.....', '.....kbbkkkkbgk.....', '.....kbbbbbbbgk.....', '...kkkrrrrrrrqkkk...', '..krrkbbbbbbbgkrrk..', '.krrrkkkkkkkkkkrrrk.', '.kkkk.kyyyyyyk.kkkk.', '......oywwwwyo......', '.....foyywwyyof.....', '.....ffooyyooff.....', '......f.oooo.f......']}
+  rocket: {bg: '#0b1030', p: {y: '#ffd23f', w: '#f5eafd', W: '#ffffff', c: '#38d6ff', p: '#ff4d8d', P: '#b8236a', o: '#ff9a3c', f: '#ff4f45'}, r: [
+    '....................', '.W.......kkk........', '.........kyk........', '........kkwkk....c..', '........kwcwk.......', '.......kkwcwkk......', '.......kwwcwwk......', '....kkkkwcccwkkkk...',
+    '....kpkkwcccwkkpk...', '....kpkwwwcwwwkpk...', '...kkpwwwwwwwwwpkk..', '..kkppwwpwwwpwwppkk.', '..kpppwppwkwppwpppk.', '..kpPkkppkwkppkkPpk.', '..kPkkkpPkkkPpkkkPk.', '..kkk.kkkk.kkkk.kkk.',
+    '.........yoy........', '..........y.........', '..........f.........', '....................']}
 };
 const PFPS = [
   // [id, name, needed, 's' = Endless best streak (10 streak ~ 500 pts), otherwise Classic hi-score]
@@ -4081,6 +4083,8 @@ const myBest = () => Math.max(hi, ((window.__auth && window.__auth.user()) || {}
 const myStreak = () => Math.max(hiS, ((window.__auth && window.__auth.user()) || {}).streak || 0);
 const pfpOpen = id => { const n = PFNEED[id]; return !!n && (isDev() || (n[1] ? myStreak() : myBest()) >= n[0]); };
 const myPfp = () => { const u = window.__auth && window.__auth.user(); const id = (u && u.pfp) || lsPfp(); return PFTIER[id] != null && pfpOpen(id) ? id : 'gear'; };
+// COG STORM flies your profile picture as its ship
+window.__ggPfp = () => { const id = myPfp(); return {id, art: PFART[id] || null, k: PFK}; };
 const INVT = 20000, INVSENT = {};
 const mpInvL = () => { try { return JSON.parse(localStorage.getItem('gg-mp-inv')) || []; } catch (e) { return []; } };
 const mpInvS = L => { try { localStorage.setItem('gg-mp-inv', JSON.stringify(L.slice(-50))); } catch (e) { /* ignore */ } };
@@ -5391,7 +5395,18 @@ const COG = (() => {
     const play = (s, done) => { if (!init()) return; song = s; s.done = done; step = 0; nextT = ac.currentTime + .06; };
     const stop = () => { song = null; };
     const S = {
-      shoot: () => { const t = ac.currentTime; osc(sfx, 'p25', 1400, t, .09, .09, 260); },
+      shoot: k => { const t = ac.currentTime; switch (k) {
+        case 'bolt': osc(sfx, 'p50', 900, t, .07, .07, 300); osc(sfx, 'p12', 2400, t, .02, .05); break;
+        case 'wrench': osc(sfx, 'p25', 620, t, .1, .07, 200); noise(sfx, t, .1, .06, 'bandpass', 1300, 500); break;
+        case 'zap': noise(sfx, t, .06, .1, 'highpass', 5000); osc(sfx, 'p12', 2200, t, .08, .06, 700); break;
+        case 'weld': noise(sfx, t, .09, .08, 'bandpass', 3400, 1800); osc(sfx, 'sine', 1400, t, .07, .05, 900); break;
+        case 'fire': noise(sfx, t, .13, .12, 'lowpass', 1600, 300); osc(sfx, 'triangle', 220, t, .12, .12, 80); break;
+        case 'lance': osc(sfx, 'p25', 1900, t, .1, .06, 950); osc(sfx, 'p12', 2850, t + .01, .09, .04, 1400); break;
+        case 'neon': osc(sfx, 'sawtooth', 1750, t, .12, .045, 320); osc(sfx, 'p12', 2620, t, .1, .035, 480); break;
+        case 'plasma': osc(sfx, 'p50', 1100, t, .12, .07, 160); osc(sfx, 'sine', 520, t, .14, .08, 110); break;
+        case 'mega': [1046, 1318, 1568].forEach((f, i) => osc(sfx, 'p25', f, t + i * .018, .07, .045, f / 2)); noise(sfx, t, .08, .05, 'lowpass', 2200, 600); break;
+        default: osc(sfx, 'p25', 1400, t, .09, .09, 260);
+      } },
       hit: (r = 1) => { const t = ac.currentTime; noise(sfx, t, .16, .28, 'bandpass', 3000, 400); osc(sfx, 'p50', 520 * r, t, .14, .1, 90 * r); osc(sfx, 'p12', 1046 * r, t, .05, .05); },
       boing: () => { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(640, t + .07); o.frequency.exponentialRampToValueAtTime(230, t + .22); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.11, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + .26); },
       quack: () => { const t = ac.currentTime; [0, .15].forEach(d => { osc(sfx, 'p25', 860, t + d, .11, .08, 420); noise(sfx, t + d, .07, .05, 'bandpass', 1500); }); },
@@ -5619,9 +5634,91 @@ const COG = (() => {
     '......lyy......', '.....yyyyy.....', '.....yyWky.....', '.....yyyyyooo..', '......yyyyOO...', '......yyyy.....',
     'y....yyyyyy....', 'yy..yyyyyyyy...', 'yyyyyyyyyyyyy..', '.yyyYYYYyyyyy..', '.yyyyYYYyyyyy..', '..yyyyyyyyyyy..', '...YYYYYYYYY...']);
   const SPR = {};
+  // which shot each profile picture fires: tier 1 plain beams, then themed skins that get flashier with the tier.
+  // Every skin moves at the same speed, uses the same hitbox and fits the same small box: only the look and sound change.
+  const SKIN_OF = {gear: 'beam', nut: 'beam', spring: 'beam', bolt: 'bolt', wrench: 'wrench', grem: 'zap', piston: 'weld', snail: 'fire', knight: 'lance', rex: 'neon', rocket: 'plasma', logo: 'mega'};
+  const MUZZLE = {beam: '#ffd23f', bolt: '#9fc0ff', wrench: '#ff9a3c', zap: '#38d6ff', weld: '#fff3b0', fire: '#ff9a3c', lance: '#ffd23f', neon: '#c08bff', plasma: '#38d6ff', mega: '#ffd23f'};
+  const SKPAL = {...{k: '#120a1c'}, W: '#ffffff', w: '#f5eafd', l: '#fff3b0', y: '#ffd23f', Y: '#c98a1a', o: '#ff9a3c', O: '#c45f17', r: '#ff4f45', p: '#ff4d8d',
+    s: '#c5cee6', S: '#7d86a8', h: '#e8edf8', b: '#7f9cc9', B: '#3d5a8c', c: '#38d6ff', C: '#1f86b8', v: '#c08bff', V: '#7a3cff', n: '#e9d9ff'};
+  const skC = rows => mkC(fromRows(rows), SKPAL);
+  const wrenchFrame = a => {
+    const g = grid(9, 9), set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    for (let t = -2.5; t <= 2.5; t += .5) set(4 + ca * t, 4 + sa * t, Math.abs(t) < 1 ? 'o' : 's');
+    set(4 + ca * 3.4 + px, 4 + sa * 3.4 + py, 's'); set(4 + ca * 3.4 - px, 4 + sa * 3.4 - py, 's');          // open jaw
+    set(4 + ca * 3.8 + px * 1.2, 4 + sa * 3.8 + py * 1.2, 'h'); set(4 + ca * 3.8 - px * 1.2, 4 + sa * 3.8 - py * 1.2, 'S');
+    for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4; set(4 - ca * 3.3 + Math.cos(q) * 1.2, 4 - sa * 3.3 + Math.sin(q) * 1.2, k < 4 ? 's' : 'S'); }   // ring end
+    return mkC(outline(g), SKPAL);
+  };
+  const megaGear = rot => {
+    const g = grid(7, 7);
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+      const dx = x + .5 - 3.5, dy = y + .5 - 3.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - rot, ph = ((a % (TAU / 6)) + TAU) % (TAU / 6);
+      if (r < 1) g[y][x] = 'k'; else if (r < 2.4) g[y][x] = dx + dy > 0 ? 'Y' : 'y'; else if (r < 3.5 && Math.abs(ph - TAU / 12) < .45) g[y][x] = 'y';
+    }
+    return mkC(g, SKPAL);
+  };
+  const buildSkins = () => {
+    SPR.sk = {
+      beam: [skC(['WW', 'll', 'yy', 'yy', 'yy', 'oo', 'oo', 'pp'])],
+      bolt: [skC(['..k..', '.khk.', '.kbk.', '.khk.', '.kbk.', 'kkkkk', 'khbBk', 'kkkkk']), skC(['..k..', '.kbk.', '.khk.', '.kbk.', '.khk.', 'kkkkk', 'kbhBk', 'kkkkk'])],
+      wrench: [0, 1, 2, 3].map(i => wrenchFrame(-Math.PI / 2 + i * Math.PI / 4)),
+      zap: [skC(['...W.', '..Wc.', '.Wc..', 'WcccW', '..cW.', '.cW..', 'cWccW', '..Wc.', '.Wc..', 'Wc...', 'c....']),
+            skC(['.W...', '.cW..', '..cW.', 'WcccW', '.Wc..', '..Wc.', 'WccWc', '.cW..', '..cW.', '...cW', '....c'])],
+      weld: [skC(['.oyo.', 'oyWyo', 'yWWWy', 'oyWyo', '.oyo.']), skC(['..y..', '.yWy.', 'yWWWy', '.yWy.', '..y..'])],
+      fire: [skC(['..y..', '.yWy.', 'yWWWy', 'yWlWy', 'oyWyo', 'oryro', '.ror.', '..r..']), skC(['..l..', '.yWy.', 'yWlWy', 'yWWWy', 'oyWyo', '.oyro', 'ror..', '.r...'])],
+      lance: [skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', 'ry.', 'rrr', '.rr', '.Y.']), skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', '.yr', 'rrr', 'rr.', '.Y.'])],
+      neon: [skC(['..W..', '.vWv.', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', '.vWv.', '.vnv.', '..v..', '..V..']),
+             skC(['..n..', '.vnv.', 'VvWvV', 'VvWvV', 'VvWvV', 'VvnvV', 'VvWvV', 'VvWvV', '.vWv.', '.vWv.', '..v..', '..V..'])],
+      plasma: [skC(['.cWc.', 'cWWWc', 'cWWWc', '.cWc.', '.cCc.', '..C..', '..c..', '..C..']), skC(['.cWc.', 'cWWWc', 'cWhWc', '.cWc.', '.CcC.', '..c..', '..C..', '.....'])],
+      mega: [megaGear(0), megaGear(TAU / 12)],
+    };
+    SPR.megaTail = [skC(['.o.', 'oro', '.r.', '.o.']), skC(['o.o', '.r.', 'oro', '.r.'])];
+  };
+  // starter gear with a happy face, the in-game take on the profile gear
+  const gearShipG = () => {
+    const N = 17, c = 8.5, R = 8.2, n = 8, h = 2.4, duty = .55, g = grid(N, N);
+    const inside = (x, y) => { const cx = x + .5 - c, cy = y + .5 - c, r = Math.hypot(cx, cy); if (r > R) return false; if (r <= R - h) return true; let u = ((Math.atan2(cy, cx) + Math.PI / 2) / TAU * n + duty / 2) % 1; if (u < 0) u += 1; return u < duty; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!inside(x, y)) continue;
+      let k = 's';
+      if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) k = 'k';
+      else if (!inside(x - 1, y - 1) || !inside(x - 2, y) || !inside(x, y - 2)) k = 'w';
+      else if (!inside(x + 1, y + 1) || !inside(x + 2, y) || !inside(x, y + 2)) k = 'S';
+      g[y][x] = k;
+    }
+    [[5, 6], [6, 6], [5, 7], [6, 7], [10, 6], [11, 6], [10, 7], [11, 7], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [5, 9], [11, 9]].forEach(([x, y]) => { g[y][x] = 'k'; });
+    g[6][5] = 'W'; g[6][10] = 'W'; g[9][4] = 'p'; g[9][12] = 'p';
+    return g;
+  };
+  // top tier: a gold gear wreathed in flame
+  const logoShipG = f => {
+    const g = grid(17, 19), c = 8.5, cy = 11;
+    for (let y = 0; y < 19; y++) for (let x = 0; x < 17; x++) {
+      const dx = x + .5 - c, dy = y + .5 - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), ph = ((a % (TAU / 8)) + TAU) % (TAU / 8);
+      if (r < 1.6) g[y][x] = 'k'; else if (r < 5.4) g[y][x] = dx + dy > 1 ? 'Y' : (dx + dy < -3 ? 'l' : 'y'); else if (r < 7.4 && Math.abs(ph - TAU / 16) < .22) g[y][x] = dx + dy > 1 ? 'Y' : 'y';
+    }
+    const fl = f ? ['.....r.....r.....', '....ro....ror....', '...rorr..roor....', '...royor.rooyr...'] : ['....r.......r....', '...ror..r..ror...', '...roor.ror.ror..', '..rooyrroyorooyr.'];
+    fl.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && g[j][i] === '.') g[j][i] = ch; }));
+    [[6, 10], [10, 10], [7, 13], [8, 13], [9, 13]].forEach(([x, y]) => { g[y][x] = 'k'; });
+    return outline(g);
+  };
+  let shipId = 'rocket';
+  const buildShip = () => {
+    let info = null; try { info = window.__ggPfp && window.__ggPfp(); } catch (e) {}
+    const id = (info && info.id) || 'gear';
+    shipId = id; SPR.shipF = null;
+    if (id === 'rocket') SPR.ship = SPR.shipDefault;
+    else if (id === 'gear') SPR.ship = mkC(gearShipG(), SKPAL);
+    else if (id === 'logo') { SPR.shipF = [mkC(logoShipG(0), SKPAL), mkC(logoShipG(1), SKPAL)]; SPR.ship = SPR.shipF[0]; }
+    else if (info && info.art) { const pal = {...info.art.p, k: info.k || '#14122b'}; SPR.ship = mkC(fromRows(info.art.r), pal); }
+    else SPR.ship = SPR.shipDefault;
+    if (P) P.skin = SKIN_OF[id] || 'beam';
+  };
   const buildSprites = () => {
     if (SPR.ship) return;
-    SPR.ship = mkC(outline(fromRows(SHIP)));
+    SPR.shipDefault = SPR.ship = mkC(outline(fromRows(SHIP)));
+    buildSkins();
     SPR.nut = [0, Math.PI / 6].map(r => mkC(outline(nutG(r))));
     SPR.gear = [0, Math.PI / 8].map(r => mkC(outline(gearG(r))));
     SPR.boss = [0, 1].map(f => mkC(outline(bossG(f))));
@@ -5713,7 +5810,7 @@ const COG = (() => {
 
   const newGame = () => {
     G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0, chain: 0, chainT: 0, bestChain: 0, hs: 0};
-    P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0};
+    P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0, skin: 'beam'};
     shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = []; bits = [];
   };
   const isBonus = st => st % 4 === 0;
@@ -5879,9 +5976,10 @@ const COG = (() => {
       if (wantFire && P.cd <= 0 && mode === 'play') {
         const cap = P.twin > 0 ? 4 : 2;
         if (shots.length + (P.twin > 0 ? 2 : 1) <= cap) {
-          if (P.twin > 0) { shots.push({x: P.x - 5, y: P.y - 6}); shots.push({x: P.x + 5, y: P.y - 6}); G.fired += 2; }
-          else { shots.push({x: P.x, y: P.y - 9}); G.fired++; }
-          P.cd = 6; P.mf = 3; AU.fx('shoot');
+          const ph = (Math.random() * 8) | 0, top = P.y - (SPR.ship.height >> 1) + 2;
+          if (P.twin > 0) { shots.push({x: P.x - 5, y: top + 3, ph}); shots.push({x: P.x + 5, y: top + 3, ph: ph + 2}); G.fired += 2; }
+          else { shots.push({x: P.x, y: top, ph}); G.fired++; }
+          P.cd = 6; P.mf = 3; AU.fx('shoot', P.skin);
         }
       }
     }
@@ -6134,15 +6232,25 @@ const COG = (() => {
     // enemy shots
     eshots.forEach(b => spr(SPR.eshot, b.x, b.y));
     // player shots
-    shots.forEach(s => ctx.drawImage(SPR.shot, Math.round(s.x) - 0, Math.round(s.y)));
+    const sk = (P && P.skin) || 'beam', fr = SPR.sk[sk];
+    shots.forEach(s => {
+      const f = sk === 'wrench' ? ((frameN + s.ph) >> 2) & 3 : ((frameN + s.ph) >> 2) % fr.length, img = fr[f];
+      const x = Math.round(s.x), y = Math.round(s.y);
+      if (sk === 'mega') ctx.drawImage(SPR.megaTail[(frameN >> 2) & 1], x - 1, y + 6);
+      if (sk === 'neon') { ctx.globalAlpha = .35; ctx.drawImage(img, x - (img.width >> 1), y + 7); ctx.globalAlpha = .15; ctx.drawImage(img, x - (img.width >> 1), y + 13); ctx.globalAlpha = 1; }
+      ctx.drawImage(img, x - (img.width >> 1), y - 1);
+      if ((sk === 'weld' || sk === 'fire' || sk === 'mega' || sk === 'zap') && !(frameN & 1) && parts.length < 220)
+        parts.push({x: s.x + rnd(-1.5, 1.5), y: s.y + 7, vx: rnd(-.35, .35), vy: rnd(.3, 1), life: (rnd(6, 12)) | 0, max: 12, c: sk === 'zap' ? pick(['#38d6ff', '#ffffff']) : pick(['#ffd23f', '#ff9a3c', '#ff4f45']), s: 1});
+    });
     // player
     if (P.alive && mode !== 'over') {
       const blink = P.inv > 0 && (frameN >> 2) & 1;
       if (!blink) {
         const rc = P.mf > 1 ? 1 : 0;
-        spr(SPR.ship, P.x, P.y + rc);
-        spr(SPR.flame[(frameN >> 2) & 1], P.x, P.y + 10 + rc);
-        if (P.mf > 0) { const mx = Math.round(P.x), my = Math.round(P.y) - 10; ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 2, 2); ctx.fillStyle = '#ffd23f'; ctx.fillRect(mx - 3, my, 1, 1); ctx.fillRect(mx + 2, my, 1, 1); ctx.fillRect(mx - 1, my - 3, 2, 1); }
+        const shipImg = SPR.shipF ? SPR.shipF[(frameN >> 3) & 1] : SPR.ship;
+        spr(shipImg, P.x, P.y + rc);
+        spr(SPR.flame[(frameN >> 2) & 1], P.x, P.y + (shipImg.height >> 1) + 3 + rc);
+        if (P.mf > 0) { const mx = Math.round(P.x), my = Math.round(P.y) - (shipImg.height >> 1) - 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 2, 2); ctx.fillStyle = MUZZLE[P.skin] || '#ffd23f'; ctx.fillRect(mx - 3, my, 1, 1); ctx.fillRect(mx + 2, my, 1, 1); ctx.fillRect(mx - 1, my - 3, 2, 1); }
         if (P.twin > 0) { ctx.fillStyle = (frameN >> 2) & 1 ? '#ffd23f' : '#ff9a3c'; ctx.fillRect(Math.round(P.x) - 6, Math.round(P.y) - 3, 1, 3); ctx.fillRect(Math.round(P.x) + 5, Math.round(P.y) - 3, 1, 3); }
         if (P.shield) { ctx.strokeStyle = (frameN >> 3) & 1 ? '#38d6ff' : '#9fe8ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(P.x) + .5, Math.round(P.y) + .5, 11, 0, TAU); ctx.stroke(); }
       }
@@ -6163,7 +6271,7 @@ const COG = (() => {
     txt('BEST', W / 2, 3, '#ffd23f', 'center'); txt(pad(Math.max(best, G.score), 6), W / 2, 13, '#ffffff', 'center');
     txt('STAGE', W - 6, 3, '#38d6ff', 'right'); txt(String(G.stage), W - 6, 13, '#ffffff', 'right');
     if (G.chain >= 2 && mode === 'play') { const m = mult(), cc = ['#38d6ff', '#4ee08a', '#ffd23f', '#ff9a3c', '#ff4d8d'][m - 1]; txt(G.chain + ' CHAIN' + (m > 1 ? '  x' + m : ''), W / 2, 24, cc, 'center'); }
-    for (let i = 0; i < Math.min(G.lives, 5); i++) ctx.drawImage(SPR.ship, 4 + i * 18, H - 17);
+    for (let i = 0; i < Math.min(G.lives, 5); i++) ctx.drawImage(SPR.ship, 3 + i * (SPR.ship.width + 2), H - SPR.ship.height - 1);
     if (P.twin > 0) { txt('TWIN', W - 6, H - 14, '#ffd23f', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(W - 76, H - 11, 34, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(W - 76, H - 11, Math.round(34 * P.twin / 720), 4); }
     else if (P.shield) txt('SHIELD', W - 6, H - 14, '#38d6ff', 'right');
     // centre messages
@@ -6196,7 +6304,7 @@ const COG = (() => {
   /* ---------------- flow ---------------- */
   const isTouch = () => matchMedia('(hover: none)').matches;
   const startGame = () => {
-    newGame(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false;
+    newGame(); buildShip(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false;
     AU.fx('start'); AU.play(SONGS.game);
   };
   const press = () => {

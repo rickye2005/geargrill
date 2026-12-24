@@ -4025,8 +4025,10 @@ const PFART = {
     '.......kkkkkk.......', '.......kccsck.......', '.....kkkkkkkkkk.....', '.....kcscscscsk.....', '.....kcscscscsk.....', '....kkkkkkkkkkkk....', '...khhhhhhhhhhhhk...', '..krkkkrrrrrrkkkrk..', '..krrkkkrrrrkkkrrk..', '.okrrwwkrrrrwwkrrko.', 'yokrrwkkrrrrwkkrrkoy', 'oykrrrrrrrrrrrrrrkyo', '.okrkkkkkkkkkkkkrko.', '..krkcwcwcwcwcwkrk..', '..krkkkkkkkkkkkkrk..', '..kmmmmmmmmmmmmmmk..', '.kkkkkkkkkkkkkkkkkk.', '...k............k...', '....................', '....................']},
   knight: {bg: '#1a0f14', p: {a: '#3d4466', b: '#5b6390', h: '#8a93b8', l: '#c5cee6', g: '#ffd23f', d: '#c99a1a', e: '#ff3d4d', w: '#ffe0e0', r: '#e0303a', q: '#8f1a22', o: '#efe3c4', n: '#b5a47a'}, r: [
     '.........rr.........', '........rrqr........', '........rqqr........', '.o......kkkk......o.', '.on...kkhhhhkk...no.', '..on.khhlhhhhhk.no..', '..onkhhhhgghhhhkno..', '...nkbhhgddghhbkn...', '....kbbhhgghhbbk....', '....kkkkkkkkkkkk....', '....kkewwkkwwekk....', '....kkkkkkkkkkkk....', '....kbbhkhhkhbbk....', '....kbbhhkkhhbbk....', '...gkabbbbbbbbakg...', '.kkgddkkkkkkkkddgkk.', 'khhlhhbkaaaakbhhlhhk', 'kbbbbbbkaaaakbbbbbbk', '.kkkkkk.kkkk.kkkkkk.', '....................']},
-  rex: {bg: '#120c24', p: {v: '#8a5cff', p: '#4b2a9e', n: '#4ee08a', s: '#c5cee6', t: '#7f8bb0', e: '#ff3d4d', w: '#ffffff', m: '#2a0f1a', y: '#ffd0d0'}, r: [
-    '....................', '.....kkkkkkk........', '...kkvvvvvvvkk......', '..kvvnvvvvvvvvkk....', '.kvvvvvvkkkkkvvvvkk.', '.kvnvvvvkeyekvvvvvkk', '.kvvvvvvvkkkvvvvvvvk', '.kvnvvvvvvvvvvvvvvvk', '.kvvvvvvkkkkkkkkkkkk', '.ktsvvvkwmwmwmwmwmk.', '.ktsvvvkmmmmmmmmmk..', '.kstvvkmmmmmmmmk....', '.ktsvvkmwmwmwmk.....', '.kvvvvvkkkkkkkk.....', '..kvnvvvvvvvk.......', '...kvvvvvvk.........', '..kpkkkkkk..........', '.kppppk.............', 'kppnppk.............', 'kppppk..............']},
+  rex: {bg: '#120c24', p: {v: '#8a5cff', V: '#4b2a9e', u: '#c3a6ff', s: '#c5cee6', S: '#7f8bb0', h: '#eef1fb', n: '#e0b8ff', W: '#ffffff', m: '#1e0b2e', g: '#9b5cff', G: '#5a1f9e', w: '#ffffff', y: '#ffd23f', c: '#ff4df0'}, r: [
+    '..kk..kk............', '.kck.kck.kk.........', '.kvvkkvvkkck........', '..kuuuuuuuuukkk.....', '.kuvvvvvvkkkkvvkk...', '.kvvvvvvkgnWnkvvvkk.', '.kvvvvvvvkkkkvvvvkvk', '.kVvvyvvvvvvvvvvvvvk',
+    '.kVvvvvvkkkkkkkkkkkk', '.kVSsvvkswswswswswk.', '.kVSsvvkggggggggGk..', '.kVSsvkmGgggggGmk...', '.kVSsvkswswswswk....', '.kVVvvvkkkkkkkk.....', '..kVvvvsssssk.......', '...kVVSSSSk.........',
+    '..khkkkkkk..........', '.kShsk..............', 'kVShsVk.............', 'kVShsVk.............']},
   rocket: {bg: '#0b1030', p: {y: '#ffd23f', w: '#f5eafd', W: '#ffffff', c: '#38d6ff', p: '#ff4d8d', P: '#b8236a', o: '#ff9a3c', f: '#ff4f45'}, r: [
     '....................', '.W.......kkk........', '.........kyk........', '........kkwkk....c..', '........kwcwk.......', '.......kkwcwkk......', '.......kwwcwwk......', '....kkkkwcccwkkkk...',
     '....kpkkwcccwkkpk...', '....kpkwwwcwwwkpk...', '...kkpwwwwwwwwwpkk..', '..kkppwwpwwwpwwppkk.', '..kpppwppwkwppwpppk.', '..kpPkkppkwkppkkPpk.', '..kPkkkpPkkkPpkkkPk.', '..kkk.kkkk.kkkk.kkk.',
@@ -5354,6 +5356,16 @@ const COG = (() => {
       g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random() * .4); s.stop(t + dur + .03);
     };
+    let lastRoar = 0;
+    const growl = (t, dur, v) => {
+      const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), f = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(66, t + dur);
+      l.frequency.value = 34; lg.gain.value = 20; l.connect(lg); lg.connect(o.frequency);
+      f.type = 'lowpass'; f.frequency.value = 950;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(f); f.connect(g); g.connect(sfx); o.start(t); l.start(t); o.stop(t + dur + .03); l.stop(t + dur + .03);
+      noise(sfx, t, dur * .8, v * .5, 'lowpass', 520, 180);
+    };
     const NOTE = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
     const nf = s => { const m = /^([A-G])([#b]?)(-?\d)$/.exec(s); if (!m) return 0; const n = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; return 440 * Math.pow(2, (n - 69) / 12); };
     const drum = (k, t) => {
@@ -5396,15 +5408,21 @@ const COG = (() => {
     const stop = () => { song = null; };
     const S = {
       shoot: k => { const t = ac.currentTime; switch (k) {
-        case 'bolt': osc(sfx, 'p50', 900, t, .07, .07, 300); osc(sfx, 'p12', 2400, t, .02, .05); break;
-        case 'wrench': osc(sfx, 'p25', 620, t, .1, .07, 200); noise(sfx, t, .1, .06, 'bandpass', 1300, 500); break;
-        case 'zap': noise(sfx, t, .06, .1, 'highpass', 5000); osc(sfx, 'p12', 2200, t, .08, .06, 700); break;
-        case 'weld': noise(sfx, t, .09, .08, 'bandpass', 3400, 1800); osc(sfx, 'sine', 1400, t, .07, .05, 900); break;
-        case 'fire': noise(sfx, t, .13, .12, 'lowpass', 1600, 300); osc(sfx, 'triangle', 220, t, .12, .12, 80); break;
-        case 'lance': osc(sfx, 'p25', 1900, t, .1, .06, 950); osc(sfx, 'p12', 2850, t + .01, .09, .04, 1400); break;
-        case 'neon': osc(sfx, 'sawtooth', 1750, t, .12, .045, 320); osc(sfx, 'p12', 2620, t, .1, .035, 480); break;
-        case 'plasma': osc(sfx, 'p50', 1100, t, .12, .07, 160); osc(sfx, 'sine', 520, t, .14, .08, 110); break;
-        case 'mega': [1046, 1318, 1568].forEach((f, i) => osc(sfx, 'p25', f, t + i * .018, .07, .045, f / 2)); noise(sfx, t, .08, .05, 'lowpass', 2200, 600); break;
+        case 'gear': noise(sfx, t, .012, .12, 'highpass', 6000); noise(sfx, t + .03, .012, .09, 'highpass', 6000); osc(sfx, 'p25', 1300, t, .09, .07, 280); break;      // ratchet click + pew
+        case 'nut': osc(sfx, 'sine', 950, t, .07, .15, 240); osc(sfx, 'p12', 1900, t, .025, .05); break;                                                            // pop!
+        case 'spring': osc(sfx, 'sine', 240, t, .07, .12, 900); osc(sfx, 'p25', 1500, t + .035, .07, .05, 380); break;                                               // boing-pew
+        case 'bolt': osc(sfx, 'p50', 900, t, .07, .07, 300); osc(sfx, 'p12', 2400, t, .02, .05); osc(sfx, 'p12', 3200, t + .02, .02, .035); break;                    // tink
+        case 'wrench': osc(sfx, 'p12', 1700, t, .03, .06); osc(sfx, 'p12', 2550, t + .015, .035, .05); noise(sfx, t, .12, .07, 'bandpass', 700, 2200); break;       // clank + whoosh
+        case 'grem': noise(sfx, t, .07, .11, 'highpass', 5000); osc(sfx, 'p12', 2400, t, .08, .06, 600); osc(sfx, 'sawtooth', 120, t, .06, .045, 60); break;         // crackling zap
+        case 'piston': noise(sfx, t, .1, .09, 'bandpass', 3600, 2000); osc(sfx, 'sine', 1500, t, .06, .04, 1100); noise(sfx, t + .04, .03, .05, 'highpass', 8000); break; // torch hiss + spit
+        case 'snail': noise(sfx, t, .14, .2, 'lowpass', 900, 160); osc(sfx, 'triangle', 120, t, .14, .2, 50); noise(sfx, t, .02, .12, 'highpass', 3000); break;      // engine backfire
+        case 'knight': noise(sfx, t, .1, .08, 'bandpass', 700, 2600); osc(sfx, 'p12', 2600, t + .02, .12, .05, 1900); osc(sfx, 'p25', 3900, t + .03, .08, .025); break; // whoosh + shing
+        case 'rex': {                                                                                                                                               // sci-fi eye beam + a growl (a real roar at the start of a burst)
+          osc(sfx, 'sawtooth', 2400, t, .16, .04, 420); osc(sfx, 'sawtooth', 2470, t, .16, .03, 445); osc(sfx, 'sine', 880, t, .15, .06, 210); osc(sfx, 'p12', 3600, t, .05, .025, 1800);
+          const big = t - lastRoar > .6; lastRoar = t; growl(t, big ? .34 : .1, big ? .17 : .045); break; }
+        case 'rocket': osc(sfx, 'p50', 1100, t, .12, .07, 160); osc(sfx, 'sine', 520, t, .14, .08, 110); break;                                                       // plasma thump
+        case 'logo': noise(sfx, t, .22, .17, 'bandpass', 380, 2600); noise(sfx, t + .05, .16, .1, 'lowpass', 1800, 300); osc(sfx, 'triangle', 90, t, .2, .14, 50);    // flame whoosh + crackle
+          for (let i = 0; i < 3; i++) noise(sfx, t + .04 + Math.random() * .12, .012, .07, 'highpass', 4000); break;
         default: osc(sfx, 'p25', 1400, t, .09, .09, 260);
       } },
       hit: (r = 1) => { const t = ac.currentTime; noise(sfx, t, .16, .28, 'bandpass', 3000, 400); osc(sfx, 'p50', 520 * r, t, .14, .1, 90 * r); osc(sfx, 'p12', 1046 * r, t, .05, .05); },
@@ -5430,8 +5448,8 @@ const COG = (() => {
   })();
 
   /* ---------------- music (original compositions) ---------------- */
-  const chordTones = {Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], C: ['C', 'E', 'G'], G: ['G', 'B', 'D'], E: ['E', 'G#', 'B'], Em: ['E', 'G', 'B'], A: ['A', 'C#', 'E'], Dm: ['D', 'F', 'A'], Bb: ['Bb', 'D', 'F'], Gm: ['G', 'Bb', 'D']};
-  const bassRoot = {Am: 'A', F: 'F', C: 'C', G: 'G', E: 'E', Em: 'E', A: 'A', Dm: 'D', Bb: 'Bb', Gm: 'G'};
+  const chordTones = {Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], C: ['C', 'E', 'G'], G: ['G', 'B', 'D'], E: ['E', 'G#', 'B'], Em: ['E', 'G', 'B'], A: ['A', 'C#', 'E'], Dm: ['D', 'F', 'A'], Bb: ['Bb', 'D', 'F'], Gm: ['G', 'Bb', 'D'], B: ['B', 'D#', 'F#'], Eb: ['Eb', 'G', 'Bb'], Cm: ['C', 'Eb', 'G'], D: ['D', 'F#', 'A'], Ab: ['Ab', 'C', 'Eb'], Fm: ['F', 'Ab', 'C']};
+  const bassRoot = {Am: 'A', F: 'F', C: 'C', G: 'G', E: 'E', Em: 'E', A: 'A', Dm: 'D', Bb: 'Bb', Gm: 'G', B: 'B', Eb: 'Eb', Cm: 'C', D: 'D', Ab: 'Ab', Fm: 'F'};
   const bassOct = r => (['C', 'D'].includes(r) ? 3 : 2);
   const bassBars = (chords, style) => chords.map(c => {
     const r = bassRoot[c], o = bassOct(r), lo = r + o, hi = r + (o + 1);
@@ -5480,6 +5498,58 @@ const COG = (() => {
       {w: 'p50', v: .075, n: 'A4 - G4 - F4 - E4 - - - D4 - - - C4 - D4 - B3 - - - A3 - - - - - - - . . . .'},
       {w: 'triangle', v: .22, n: 'A2 - - - - - - - F2 - - - - - - - G2 - - - E2 - - - A1 - - - - - - - . . . .'}]}),
   };
+
+  // ---- more original tracks for the rotation ----
+  const OVER_CH = ['Em', 'C', 'D', 'B', 'Em', 'C', 'Am', 'B', 'C', 'D', 'Em', 'Em', 'Am', 'B', 'Em', 'B'];
+  SONGS.overclock = AU.compile({bpm: 184, loop: true, tracks: [
+    {w: 'p25', v: .055, n: `
+      E5 - G5 - B5 - E6 - D6 - B5 - G5 - A5 -       G5 - - - E5 - C5 - E5 - G5 - C6 - B5 -
+      A5 - - - F#5 - D5 - F#5 - A5 - D6 - C6 -      B5 - - - - - A5 - G5 - F#5 - D#5 - F#5 -
+      E6 - - - B5 - G5 - E5 - G5 - B5 - E6 -        D6 - C6 - B5 - G5 - E5 - - - G5 - - -
+      A5 - C6 - E6 - - - D6 - C6 - A5 - C6 -        B5 - - - D#6 - - - F#6 - - - - - - -
+      G6 - - - E6 - C6 - G5 - C6 - E6 - G6 -        F#6 - - - D6 - A5 - F#5 - A5 - D6 - F#6 -
+      G6 - F#6 - E6 - B5 - G5 - B5 - E6 - G6 -      B6 - - - - - A6 - G6 - F#6 - E6 - D6 -
+      E6 - - - C6 - A5 - C6 - E6 - A6 - G6 -        F#6 - - - D#6 - B5 - D#6 - F#6 - B6 - A6 -
+      G6 - - - E6 - B5 - G5 - - - E5 - G5 -         F#5 - - - B5 - - - D#6 - - - F#6 - - -`},
+    {w: 'p12', v: .024, st: true, n: stabs(OVER_CH, 1, 4, 'x.x..x.x..x.x...')},
+    {w: 'p12', v: .02, st: true, n: stabs(OVER_CH, 2, 4, 'x.x..x.x..x.x...')},
+    {w: 'triangle', v: .2, st: true, n: driveBass(OVER_CH, 2)},
+    {w: 'sawtooth', v: .026, st: true, n: driveBass(OVER_CH, 2)}],
+    drums: Array.from({length: 16}, (_, b) => b % 4 === 3 ? 'K h h K S h K h K K S h S S S S' : 'K h h h S h h K K h h h S h h h').join(' ')});
+  const TORQ_CH = ['Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'Cm', 'D', 'Eb', 'F', 'Gm', 'Gm', 'Cm', 'D', 'Gm', 'D'];
+  SONGS.torque = AU.compile({bpm: 168, loop: true, tracks: [
+    {w: 'p50', v: .055, n: `
+      G5 - - - D5 - G5 - Bb5 - - - A5 - G5 -        G5 - - - Eb5 - G5 - Bb5 - - - C6 - Bb5 -
+      D6 - - - Bb5 - F5 - D5 - F5 - Bb5 - D6 -      C6 - - - - - Bb5 - A5 - G5 - F5 - A5 -
+      G5 - Bb5 - D6 - G6 - F6 - D6 - Bb5 - D6 -     Eb6 - - - D6 - C6 - Bb5 - G5 - Eb5 - G5 -
+      C6 - - - Eb6 - - - G6 - - - F6 - Eb6 -        D6 - - - F#5 - A5 - D6 - - - - - - -
+      Bb5 - - - G5 - Eb5 - G5 - Bb5 - Eb6 - D6 -    C6 - - - A5 - F5 - A5 - C6 - F6 - Eb6 -
+      D6 - - - Bb5 - G5 - Bb5 - D6 - G6 - F6 -      G6 - - - - - F6 - D6 - Bb5 - A5 - G5 -
+      Eb6 - - - C6 - G5 - C6 - Eb6 - G6 - F6 -      F#6 - - - D6 - A5 - D6 - F#6 - A6 - G6 -
+      G6 - - - D6 - Bb5 - G5 - - - D5 - G5 -        F#5 - - - A5 - - - D6 - - - F#6 - - -`},
+    {w: 'p12', v: .024, st: true, n: stabs(TORQ_CH, 1, 4, 'x..x..x.x..x..x.')},
+    {w: 'p12', v: .02, st: true, n: stabs(TORQ_CH, 2, 4, 'x..x..x.x..x..x.')},
+    {w: 'triangle', v: .22, n: bassBars(TORQ_CH, 'pump')},
+    {w: 'sawtooth', v: .022, st: true, n: bassBars(TORQ_CH, 'pump')}],
+    drums: Array.from({length: 16}, (_, b) => b % 4 === 3 ? 'K . h K S . h K K . S . S S S S' : 'K . h . S . h K . . K . S . h h').join(' ')});
+  const RED_CH = ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G', 'Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G'];
+  SONGS.redline = AU.compile({bpm: 196, loop: true, tracks: [
+    {w: 'p25', v: .05, n: `
+      C5 Eb5 G5 C6 G5 Eb5 C5 Eb5 G5 C6 Eb6 C6 G5 Eb5 G5 C6     Ab5 - Eb5 - C5 - Eb5 - Ab5 - C6 - Eb6 - C6 -
+      G5 Bb5 Eb6 G6 Eb6 Bb5 G5 Bb5 Eb6 - - - D6 - C6 -          Bb5 - - - F5 - Bb5 - D6 - - - F6 - D6 -
+      C6 - G5 - Eb5 - G5 - C6 - Eb6 - G6 - Eb6 -                F6 - Eb6 - C6 - Ab5 - C6 - Eb6 - Ab6 - G6 -
+      F6 - - - C6 - Ab5 - F5 - Ab5 - C6 - F6 -                  G6 - - - D6 - B5 - G5 - B5 - D6 - F6 -
+      G6 - - - Eb6 - C6 - G5 - C6 - Eb6 - G6 -                  Ab6 - - - Eb6 - C6 - Ab5 - C6 - Eb6 - Ab6 -
+      G6 - - - Bb6 - - - G6 - Eb6 - Bb5 - G5 -                  F6 - - - D6 - Bb5 - F5 - Bb5 - D6 - F6 -
+      Eb6 - D6 - C6 - G5 - Eb5 - G5 - C6 - D6 -                 Eb6 - C6 - Ab5 - Eb5 - C5 - Eb5 - Ab5 - C6 -
+      F6 - - - Ab6 - - - C7 - - - Ab6 - F6 -                    G6 - - - - - - - B6 - - - D7 - - -`},
+    {w: 'p12', v: .022, st: true, n: stabs(RED_CH, 1, 4, 'x.xx..x.x.xx..x.')},
+    {w: 'triangle', v: .2, st: true, n: driveBass(RED_CH, 2)},
+    {w: 'sawtooth', v: .028, st: true, n: driveBass(RED_CH, 2)}],
+    drums: Array.from({length: 16}, (_, b) => b % 4 === 3 ? 'K h K h S h K h K K S S S S S S' : 'K h h K S h h h K h K h S h h h').join(' ')});
+  const POOL = ['game', 'overclock', 'torque', 'redline'];
+  let songI = 0;
+  const song = () => SONGS[POOL[songI % POOL.length]];
 
   /* ---------------- pixel sprites ---------------- */
   const PAL = {k: '#120a1c', w: '#f5eafd', W: '#ffffff', y: '#ffd23f', Y: '#c98a1a', l: '#fff3b0', p: '#ff4d8d', P: '#b8236a',
@@ -5636,8 +5706,8 @@ const COG = (() => {
   const SPR = {};
   // which shot each profile picture fires: tier 1 plain beams, then themed skins that get flashier with the tier.
   // Every skin moves at the same speed, uses the same hitbox and fits the same small box: only the look and sound change.
-  const SKIN_OF = {gear: 'beam', nut: 'beam', spring: 'beam', bolt: 'bolt', wrench: 'wrench', grem: 'zap', piston: 'weld', snail: 'fire', knight: 'lance', rex: 'neon', rocket: 'plasma', logo: 'mega'};
-  const MUZZLE = {beam: '#ffd23f', bolt: '#9fc0ff', wrench: '#ff9a3c', zap: '#38d6ff', weld: '#fff3b0', fire: '#ff9a3c', lance: '#ffd23f', neon: '#c08bff', plasma: '#38d6ff', mega: '#ffd23f'};
+  const SKIN_OF = {gear: 'beam', nut: 'beam', spring: 'beam', bolt: 'bolt', wrench: 'wrench', grem: 'zap', piston: 'weld', snail: 'fire', knight: 'sword', rex: 'neon', rocket: 'plasma', logo: 'mega'};
+  const MUZZLE = {beam: '#ffd23f', bolt: '#9fc0ff', wrench: '#ff9a3c', zap: '#38d6ff', weld: '#fff3b0', fire: '#ff9a3c', lance: '#ffd23f', sword: '#e8edf8', neon: '#c08bff', plasma: '#38d6ff', mega: '#ffd23f'};
   const SKPAL = {...{k: '#120a1c'}, W: '#ffffff', w: '#f5eafd', l: '#fff3b0', y: '#ffd23f', Y: '#c98a1a', o: '#ff9a3c', O: '#c45f17', r: '#ff4f45', p: '#ff4d8d',
     s: '#c5cee6', S: '#7d86a8', h: '#e8edf8', b: '#7f9cc9', B: '#3d5a8c', c: '#38d6ff', C: '#1f86b8', v: '#c08bff', V: '#7a3cff', n: '#e9d9ff'};
   const skC = rows => mkC(fromRows(rows), SKPAL);
@@ -5668,6 +5738,7 @@ const COG = (() => {
       weld: [skC(['.oyo.', 'oyWyo', 'yWWWy', 'oyWyo', '.oyo.']), skC(['..y..', '.yWy.', 'yWWWy', '.yWy.', '..y..'])],
       fire: [skC(['..y..', '.yWy.', 'yWWWy', 'yWlWy', 'oyWyo', 'oryro', '.ror.', '..r..']), skC(['..l..', '.yWy.', 'yWlWy', 'yWWWy', 'oyWyo', '.oyro', 'ror..', '.r...'])],
       lance: [skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', 'ry.', 'rrr', '.rr', '.Y.']), skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', '.yr', 'rrr', 'rr.', '.Y.'])],
+      sword: [skC(['..W..', '.khk.', '.kWk.', '.khk.', '.khk.', '.khk.', '.khk.', 'kyyyk', '.krk.', '.krk.', '..y..']), skC(['..W..', '.khk.', '.khk.', '.khk.', '.kWk.', '.khk.', '.khk.', 'kyyyk', '.krk.', '.krk.', '..y..'])],
       neon: [skC(['..W..', '.vWv.', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', '.vWv.', '.vnv.', '..v..', '..V..']),
              skC(['..n..', '.vnv.', 'VvWvV', 'VvWvV', 'VvWvV', 'VvnvV', 'VvWvV', 'VvWvV', '.vWv.', '.vWv.', '..v..', '..V..'])],
       plasma: [skC(['.cWc.', 'cWWWc', 'cWWWc', '.cWc.', '.cCc.', '..C..', '..c..', '..C..']), skC(['.cWc.', 'cWWWc', 'cWhWc', '.cWc.', '.CcC.', '..c..', '..C..', '.....'])],
@@ -5691,29 +5762,109 @@ const COG = (() => {
     g[6][5] = 'W'; g[6][10] = 'W'; g[9][4] = 'p'; g[9][12] = 'p';
     return g;
   };
-  // top tier: a gold gear wreathed in flame
-  const logoShipG = f => {
-    const g = grid(17, 19), c = 8.5, cy = 11;
-    for (let y = 0; y < 19; y++) for (let x = 0; x < 17; x++) {
-      const dx = x + .5 - c, dy = y + .5 - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), ph = ((a % (TAU / 8)) + TAU) % (TAU / 8);
-      if (r < 1.6) g[y][x] = 'k'; else if (r < 5.4) g[y][x] = dx + dy > 1 ? 'Y' : (dx + dy < -3 ? 'l' : 'y'); else if (r < 7.4 && Math.abs(ph - TAU / 16) < .22) g[y][x] = dx + dy > 1 ? 'Y' : 'y';
+  // top tier: a gold gear with an angry grin, wreathed in flames that roll every frame (hot = firing: taller flames, blazing eyes)
+  const logoShipG = (f, hot) => {
+    const Wd = 19, Hd = 21, g = grid(Wd, Hd), cx = 9.5, cy = 12.5, Ro = 7.4, Rb = 5.6;
+    let seed = 7 + f * 131 + (hot ? 57 : 0); const rr = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let x = 0; x < Wd; x++) {
+      const dx = x + .5 - cx; if (Math.abs(dx) > 8.6) continue;
+      const base = cy - Math.sqrt(Math.max(0, 8.6 * 8.6 - dx * dx)) * .9;
+      const h = (hot ? 7.5 : 4.6) + 3 * Math.abs(Math.sin(x * 1.9 + f * 2.2)) + rr() * 2.2 - Math.abs(dx) * .3;
+      const top = Math.max(0, Math.round(base - h));
+      for (let y = top; y <= Math.round(cy); y++) { const t = (y - top) / Math.max(1, cy - top); g[y][x] = t < .2 ? 'r' : t < .45 ? 'o' : t < .72 ? 'y' : 'l'; }
     }
-    const fl = f ? ['.....r.....r.....', '....ro....ror....', '...rorr..roor....', '...royor.rooyr...'] : ['....r.......r....', '...ror..r..ror...', '...roor.ror.ror..', '..rooyrroyorooyr.'];
-    fl.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && g[j][i] === '.') g[j][i] = ch; }));
-    [[6, 10], [10, 10], [7, 13], [8, 13], [9, 13]].forEach(([x, y]) => { g[y][x] = 'k'; });
-    return outline(g);
+    const gear = (x, y) => { const dx = x + .5 - cx, dy = y + .5 - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + f * .2, ph = ((a % (TAU / 8)) + TAU) % (TAU / 8); return r < Rb || (r < Ro && Math.abs(ph - TAU / 16) < .25); };
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+      if (!gear(x, y)) continue;
+      const dx = x + .5 - cx, dy = y + .5 - cy;
+      g[y][x] = (!gear(x - 1, y) || !gear(x + 1, y) || !gear(x, y - 1) || !gear(x, y + 1)) ? 'k' : dx + dy > 2.5 ? 'Y' : dx + dy < -3.5 ? 'l' : 'y';
+    }
+    const e = hot ? '@' : 'W';
+    [[6, 11, e], [7, 11, e], [11, 11, e], [12, 11, e], [5, 10, 'k'], [6, 10, 'k'], [12, 10, 'k'], [13, 10, 'k'], [7, 10, 'k'], [11, 10, 'k'],
+      [6, 13, 'k'], [12, 13, 'k'], [7, 14, 'k'], [8, 14, 'k'], [9, 14, 'k'], [10, 14, 'k'], [11, 14, 'k'], [8, 13, 'r'], [9, 13, 'r'], [10, 13, 'r']].forEach(([x, y, c]) => { g[y][x] = c; });
+    return g;
   };
+  // ---- playable characters: little animation rigs (coordinates are in the picture's own pixel grid) ----
+  // blink: pixels for a blink, fire: pixels while firing ('!' = this character's glow colour, '@' = white-hot),
+  // idle: extra pixels shown when not firing, em: where shots leave from (alternates when there are two), fp: frames held in the firing pose
+  const pxWhere = (rows, test, ch) => { const o = []; rows.forEach((r, y) => [...r].forEach((c, x) => { if (test(c, x, y)) o.push([x, y, typeof ch === 'function' ? ch(c, x, y) : ch]); })); return o; };
+  const RIG = {
+    gear: {glow: '#ffd23f', em: [[5.5, 5], [10.5, 5]],
+      blink: [[5, 6, 's'], [6, 6, 's'], [10, 6, 's'], [11, 6, 's']],
+      fire: [[5, 6, '@'], [6, 6, '!'], [5, 7, '!'], [6, 7, '!'], [10, 6, '@'], [11, 6, '!'], [10, 7, '!'], [11, 7, '!']]},
+    nut: {glow: '#ffd23f', em: [[7.5, 8]],                                                           // fires out of its "O" mouth
+      blink: [[4, 5, 'g'], [5, 5, 'g'], [10, 5, 'g'], [11, 5, 'g'], [4, 6, 'k'], [5, 6, 'k'], [10, 6, 'k'], [11, 6, 'k']],
+      fire: [[7, 9, '!'], [8, 9, '!'], [7, 10, '@'], [8, 10, '@'], [7, 11, '!'], [8, 11, '!'], [5, 5, 'k'], [5, 6, 'w'], [10, 5, 'k'], [10, 6, 'w']]},
+    spring: {glow: '#ffd23f', em: [[7.5, 6]], squash: true,                                           // compresses its coil and spits from its mouth
+      blink: [4, 5, 6, 9, 10, 11].flatMap(x => [[x, 3, 'y'], [x, 4, 'k'], [x, 5, 'y']]),
+      fire: [[5, 4, 'w'], [5, 3, 'k'], [10, 4, 'w'], [10, 3, 'k'], [7, 7, '!'], [8, 7, '@']]},
+    bolt: {glow: '#9fc0ff', em: [[4.5, 4], [10.5, 4]],                                                // bolts fly out of the shades
+      blink: [[4, 5, 'k'], [5, 5, 'w'], [10, 5, 'k'], [11, 5, 'w']],
+      fire: [[3, 5, '!'], [4, 5, '@'], [5, 5, '!'], [6, 5, '!'], [10, 5, '@'], [11, 5, '!'], [12, 5, '!'], [9, 5, '!'], [4, 6, '!'], [10, 6, '!']]},
+    wrench: {glow: '#ff9a3c', em: [[7.5, 1]],                                                        // tosses wrenches from its jaw
+      blink: [[3, 7, 's'], [4, 7, 's'], [12, 7, 's'], [13, 7, 's'], [3, 8, 'k'], [4, 8, 'k'], [12, 8, 'k'], [13, 8, 'k']],
+      fire: [[4, 8, 'w'], [4, 7, 'k'], [12, 8, 'w'], [12, 7, 'k'], [6, 3, '@'], [7, 3, '!'], [8, 3, '!'], [9, 3, '!']]},
+    grem: {glow: '#38d6ff', em: [[9.5, 0]],                                                          // lightning off the antenna, side bolts flash
+      blink: [[7, 4, 'w'], [8, 4, 'w'], [7, 6, 'w'], [8, 6, 'w'], [10, 4, 'w'], [11, 4, 'w'], [10, 6, 'w'], [11, 6, 'w'], [7, 5, 'k'], [8, 5, 'k'], [10, 5, 'k'], [11, 5, 'k']],
+      fire: rows => [...pxWhere(rows, (c, x) => c === 'y' && (x < 5 || x > 14), '@'), [9, 1, '@'], [10, 1, '@'], [7, 5, '@'], [10, 5, '@']]},
+    piston: {glow: '#fff3b0', em: [[16, 12]],                                                        // welds shoot from the torch tip
+      blink: rows => pxWhere(rows, c => c === 'e', 'v'),
+      fire: rows => [...pxWhere(rows, c => c === 'e', '@'), [15, 14, '@'], [16, 14, '@'], [16, 13, '!'], [15, 15, '!'], [16, 15, '@'], [17, 15, '!'], [18, 14, '!']]},
+    snail: {glow: '#ff9a3c', em: [[9.5, 0]], shake: true,                                            // fireballs out of the exhaust stack, the whole engine shudders
+      blink: [[5, 9, 'r'], [6, 9, 'r'], [12, 9, 'r'], [13, 9, 'r'], [5, 10, 'k'], [12, 10, 'k']],
+      fire: rows => [...pxWhere(rows, (c, x) => (c === 'o' || c === 'y') && (x < 3 || x > 16), (c, x, y) => (x + y) & 1 ? '@' : '!'), [8, 1, '!'], [9, 1, '@'], [10, 1, '@'], [11, 1, '!'], [5, 9, '!'], [6, 9, '!'], [12, 9, '!'], [13, 9, '!']]},
+    knight: {glow: '#ff4f45', em: [[19, 4]], fp: 4,                                                  // holds a sword, hurls it, grabs the next one
+      idle: [[19, 5, '@'], [19, 6, 'l'], [19, 7, 'l'], [19, 8, 'l'], [19, 9, 'l'], [19, 10, 'l'], [19, 11, 'l'], [19, 12, 'l'], [18, 13, 'g'], [19, 13, 'g'], [19, 14, 'q'], [19, 15, 'q']],
+      blink: [[7, 10, 'e'], [8, 10, 'e'], [11, 10, 'e'], [12, 10, 'e']],
+      fire: [[7, 10, '@'], [8, 10, '@'], [11, 10, '@'], [12, 10, '@'], [6, 10, '!'], [13, 10, '!']]},
+    rex: {glow: '#e0b8ff', eye: [11, 5],                                                              // rears his head up and fires neon from his eye
+      blink: [[9, 5, 'k'], [10, 5, 'k'], [11, 5, 'k'], [12, 5, 'k']],
+      fire: [[10, 5, '@'], [11, 5, '@'], [12, 5, '@'], [9, 5, '!'], [8, 10, '@'], [9, 10, '@'], [10, 10, '!'], [11, 10, '!'], [12, 10, '!']]},
+    rocket: {glow: '#9fe8ff', em: [[8, 0]],
+      fire: rows => pxWhere(rows, c => c === 'c', '!')},
+    logo: {em: [[9.5, 1]]},
+  };
+  const applyPx = (rows, list) => { const g = fromRows(rows); (list || []).forEach(([x, y, c]) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }); return g; };
+  const rotCCW = g => { const h = g.length, w = g[0].length, o = grid(h, w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[w - 1 - x][y] = g[y][x]; return o; };
+  const rotCW = g => { const h = g.length, w = g[0].length, o = grid(h, w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[x][h - 1 - y] = g[y][x]; return o; };
+  const flipG = g => g.map(r => r.slice().reverse());
+  let SHIPV = null;
   let shipId = 'rocket';
   const buildShip = () => {
     let info = null; try { info = window.__ggPfp && window.__ggPfp(); } catch (e) {}
     const id = (info && info.id) || 'gear';
     shipId = id; SPR.shipF = null;
-    if (id === 'rocket') SPR.ship = SPR.shipDefault;
-    else if (id === 'gear') SPR.ship = mkC(gearShipG(), SKPAL);
-    else if (id === 'logo') { SPR.shipF = [mkC(logoShipG(0), SKPAL), mkC(logoShipG(1), SKPAL)]; SPR.ship = SPR.shipF[0]; }
-    else if (info && info.art) { const pal = {...info.art.p, k: info.k || '#14122b'}; SPR.ship = mkC(fromRows(info.art.r), pal); }
-    else SPR.ship = SPR.shipDefault;
-    if (P) P.skin = SKIN_OF[id] || 'beam';
+    const rig = RIG[id] || {}, V = {id, rig};
+    if (id === 'logo') {
+      V.idle = [0, 1, 2].map(f => mkC(logoShipG(f, false), SKPAL)); V.fire = mkC(logoShipG(1, true), SKPAL); V.em = rig.em;
+    } else {
+      let rows, pal;
+      if (id === 'gear') { rows = gearShipG().map(r => r.join('')); pal = {...SKPAL}; }
+      else if (id !== 'rocket' && info && info.art) { rows = info.art.r; pal = {...info.art.p, k: info.k || '#14122b'}; }
+      else { rows = outline(fromRows(SHIP)).map(r => r.join('')); pal = {...PAL}; }
+      pal['!'] = rig.glow || '#ffd23f'; pal['@'] = '#ffffff';
+      const L = v => typeof v === 'function' ? v(rows) : (v || []);
+      const idle = L(rig.idle), gI = applyPx(rows, idle), gB = rig.blink ? applyPx(rows, [...idle, ...L(rig.blink)]) : null, gF = applyPx(rows, L(rig.fire));
+      if (id === 'rex') {
+        const N = rows.length, [ex, ey] = rig.eye;
+        V.R = {idle: mkC(gI, pal), blink: mkC(gB, pal), fire: mkC(rotCCW(gF), pal), em: [[ey, N - 1 - ex]]};
+        V.L = {idle: mkC(flipG(gI), pal), blink: mkC(flipG(gB), pal), fire: mkC(rotCW(flipG(gF)), pal), em: [[N - 1 - ey, N - 1 - ex]]};
+        V.idle = [V.R.idle];
+      } else {
+        V.idle = [mkC(gI, pal)]; V.blink = gB && mkC(gB, pal); V.fire = mkC(gF, pal);
+        V.em = rig.em || [[rows[0].length / 2, 0]];
+      }
+    }
+    SHIPV = V; SPR.ship = V.idle[0];
+    if (P) { P.skin = SKIN_OF[id] || 'beam'; P.snd = id; P.emI = 0; P.fp = 0; P.face = 1; P.blinkPh = (Math.random() * 200) | 0; }
+  };
+  // which picture to draw this frame, and where its shots leave from
+  const shipFrame = () => {
+    const V = SHIPV, firing = P.fp > 0, blinking = ((frameN + (P.blinkPh || 0)) % 210) < 7;
+    if (!V) return {img: SPR.ship, em: [[8, 0]]};
+    if (V.id === 'rex') { const sd = P.face < 0 ? V.L : V.R; return {img: firing ? sd.fire : blinking ? sd.blink : sd.idle, em: sd.em}; }
+    if (V.id === 'logo') return {img: firing ? V.fire : V.idle[(frameN >> 2) % 3], em: V.em};
+    return {img: firing ? V.fire : (blinking && V.blink) ? V.blink : V.idle[0], em: V.em};
   };
   const buildSprites = () => {
     if (SPR.ship) return;
@@ -5942,8 +6093,8 @@ const COG = (() => {
     if (mode === 'intro') { if (mt > (G.stage === 1 ? 70 : 120)) { mode = 'play'; mt = 0; } }
     if (mode === 'ready') { if (mt > 100) { mode = 'play'; mt = 0; P.alive = true; P.inv = 120; P.x = W / 2; G.diveT = Math.max(G.diveT, 150); } }
     if (mode === 'over') { foesUpdate(); return; }
-    if (mode === 'clear') { if (mt > 110) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
-    if (mode === 'bres') { if (mt > 260) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(SONGS.game)); } }
+    if (mode === 'clear') { if (mt > 110) { nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(song())); } }
+    if (mode === 'bres') { if (mt > 260) { songI++; nextStage(); mode = 'intro'; mt = 0; AU.play(G.bonus ? SONGS.bonus : SONGS.stage, () => AU.play(song())); } }
 
     // spawning
     // no new foes arrive while you're dead or respawning
@@ -5967,19 +6118,26 @@ const COG = (() => {
       if (keys.L) vx -= 1.75; if (keys.R) vx += 1.75;
       if (touch && P.tx != null) { const d = P.tx - P.x; vx = clamp(d * .35, -2.4, 2.4); }
       P.x = clamp(P.x + vx, 10, W - 10);
+      if (vx < -.3) P.face = -1; else if (vx > .3) P.face = 1;
       if (P.inv > 0) P.inv--;
       if (P.twin > 0) P.twin--;
       if (P.cd > 0) P.cd--;
       if (P.mf > 0) P.mf--;
+      if (P.fp > 0) P.fp--;
       const wantFire = keys.F || fireTapQ || (touch && touch.fire);
       fireTapQ = false;
       if (wantFire && P.cd <= 0 && mode === 'play') {
         const cap = P.twin > 0 ? 4 : 2;
         if (shots.length + (P.twin > 0 ? 2 : 1) <= cap) {
-          const ph = (Math.random() * 8) | 0, top = P.y - (SPR.ship.height >> 1) + 2;
-          if (P.twin > 0) { shots.push({x: P.x - 5, y: top + 3, ph}); shots.push({x: P.x + 5, y: top + 3, ph: ph + 2}); G.fired += 2; }
-          else { shots.push({x: P.x, y: top, ph}); G.fired++; }
-          P.cd = 6; P.mf = 3; AU.fx('shoot', P.skin);
+          P.fp = (SHIPV && SHIPV.rig && SHIPV.rig.fp) || 8;
+          const {img, em} = shipFrame(), ox = Math.round(P.x) - (img.width >> 1), oy = Math.round(P.y) - (img.height >> 1);
+          const at = e => ({x: ox + e[0] + .5, y: oy + e[1] - 3}), ph = (Math.random() * 8) | 0;
+          if (P.twin > 0) {
+            if (em.length > 1) { shots.push({...at(em[0]), ph}); shots.push({...at(em[1]), ph: ph + 2}); }
+            else { const a = at(em[0]); shots.push({x: a.x - 4, y: a.y, ph}); shots.push({x: a.x + 4, y: a.y, ph: ph + 2}); }
+            G.fired += 2; P.emLast = em[0];
+          } else { const e = em[(P.emI++) % em.length]; shots.push({...at(e), ph}); G.fired++; P.emLast = e; }
+          P.cd = 6; P.mf = 3; AU.fx('shoot', P.snd);
         }
       }
     }
@@ -6178,7 +6336,7 @@ const COG = (() => {
     foes = foes.filter(e => !e.dead);
     AU.fx('die'); AU.stop();
     burst(P.x, P.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4d8d', '#ff4f45'], 46, 2.6);
-    if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over') AU.play(SONGS.game); }, 2600);
+    if (G.lives > 0) setTimeout(() => { if (opened && G && mode !== 'over') AU.play(song()); }, 2600);
   };
 
   /* ---------------- draw ---------------- */
@@ -6246,11 +6404,18 @@ const COG = (() => {
     if (P.alive && mode !== 'over') {
       const blink = P.inv > 0 && (frameN >> 2) & 1;
       if (!blink) {
-        const rc = P.mf > 1 ? 1 : 0;
-        const shipImg = SPR.shipF ? SPR.shipF[(frameN >> 3) & 1] : SPR.ship;
-        spr(shipImg, P.x, P.y + rc);
-        spr(SPR.flame[(frameN >> 2) & 1], P.x, P.y + (shipImg.height >> 1) + 3 + rc);
-        if (P.mf > 0) { const mx = Math.round(P.x), my = Math.round(P.y) - (shipImg.height >> 1) - 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 2, 2); ctx.fillStyle = MUZZLE[P.skin] || '#ffd23f'; ctx.fillRect(mx - 3, my, 1, 1); ctx.fillRect(mx + 2, my, 1, 1); ctx.fillRect(mx - 1, my - 3, 2, 1); }
+        const rc = P.mf > 1 ? 1 : 0, sf = shipFrame(), shipImg = sf.img, rig = (SHIPV && SHIPV.rig) || {};
+        const bob = P.fp > 0 ? 0 : (((frameN + 6) >> 4) & 1 ? -1 : 0), jx = rig.shake && P.fp > 0 ? ((frameN & 2) ? 1 : -1) : 0;
+        const sx = Math.round(P.x) + jx - (shipImg.width >> 1), sy = Math.round(P.y) + rc + bob - (shipImg.height >> 1);
+        if (rig.squash && P.fp > 4) ctx.drawImage(shipImg, sx, sy + 2, shipImg.width, shipImg.height - 2);
+        else ctx.drawImage(shipImg, sx, sy);
+        spr(SPR.flame[(frameN >> 2) & 1], P.x, sy + shipImg.height + 2);
+        if (shipId === 'logo' && !(frameN % 3) && parts.length < 220) parts.push({x: P.x + rnd(-7, 7), y: sy + rnd(0, 6), vx: rnd(-.3, .3), vy: rnd(-.9, -.4), life: (rnd(10, 18)) | 0, max: 18, c: pick(['#ffd23f', '#ff9a3c', '#ff4f45', '#fff3b0']), s: 1});
+        if (P.mf > 0 && P.emLast) {
+          const mx = sx + Math.floor(P.emLast[0]), my = sy + P.emLast[1] - 1, mc = MUZZLE[P.skin] || '#ffd23f';
+          if (shipId === 'rex') { ctx.fillStyle = '#7a3cff'; ctx.fillRect(mx - 1, my - 12, 3, 12); ctx.fillStyle = '#e0b8ff'; ctx.fillRect(mx, my - 14, 1, 14); }
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 2, 2); ctx.fillStyle = mc; ctx.fillRect(mx - 3, my, 1, 1); ctx.fillRect(mx + 2, my, 1, 1); ctx.fillRect(mx - 1, my - 3, 2, 1);
+        }
         if (P.twin > 0) { ctx.fillStyle = (frameN >> 2) & 1 ? '#ffd23f' : '#ff9a3c'; ctx.fillRect(Math.round(P.x) - 6, Math.round(P.y) - 3, 1, 3); ctx.fillRect(Math.round(P.x) + 5, Math.round(P.y) - 3, 1, 3); }
         if (P.shield) { ctx.strokeStyle = (frameN >> 3) & 1 ? '#38d6ff' : '#9fe8ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(P.x) + .5, Math.round(P.y) + .5, 11, 0, TAU); ctx.stroke(); }
       }
@@ -6304,8 +6469,8 @@ const COG = (() => {
   /* ---------------- flow ---------------- */
   const isTouch = () => matchMedia('(hover: none)').matches;
   const startGame = () => {
-    newGame(); buildShip(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false;
-    AU.fx('start'); AU.play(SONGS.game);
+    newGame(); buildShip(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false; songI = (Math.random() * POOL.length) | 0;
+    AU.fx('start'); AU.play(song());
   };
   const press = () => {
     AU.init();

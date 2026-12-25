@@ -4607,7 +4607,7 @@ const PFINFO = {
   bolt: ['Bolts fired from his shades', 'None. Just bolts.'],
   wrench: ['Spinning wrenches', 'None. Flings wrenches end over end.'],
   spring: ['Springs', '1 in 10 hits, the spring boings off into a random enemy nearby.'],
-  piston: ['Shurikens', 'Robot ninja. Throws three shurikens at once in a fan.'],
+  piston: ['Shurikens', 'Throws three shurikens at once in a fan, and parries one hit every 12 seconds, sending it back up as a slash.'],
   snail: ['Fireballs', 'Every 10th hit that lands explodes and blows up everything around it.'],
   grem: ['Lightning bolts', 'Lightning chains through up to 3 enemies.'],
   rex: ['Neon eye lasers', 'None.', 'FRENZY: turns into Frenzy Rex. Rapid lasers that pierce, plus claw slashes across the field.'],
@@ -5949,7 +5949,7 @@ const COG = (() => {
     grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 18, cap: 2,                                  // lightning that arcs through the three closest enemies
       alt: rows => pxWhere(rows, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c'),
       fire: rows => [...pxWhere(rows, c => c === 'l', '!'), ...pxWhere(rows, c => c === 'c' || c === 'b', '@')]},
-    piston: {glow: '#ffb03c', em: [[9.5, 4]], spread: true, cd: 10, cap: 1,                            // robot ninja: three shurikens fanned out from the forehead gem
+    piston: {glow: '#ffb03c', em: [[9.5, 4]], spread: true, cd: 10, cap: 1, parryCd: 720,   // parries one hit, then recharges for 12 s                            // robot ninja: three shurikens fanned out from the forehead gem
       alt: [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']],   // scarf tails flutter
       blink: [[6, 8, 'R'], [7, 8, 'R'], [12, 8, 'R'], [13, 8, 'R'], [7, 9, 'R'], [8, 9, 'R'], [11, 9, 'R'], [12, 9, 'R']],
       fire: [[6, 8, '!'], [7, 8, '@'], [12, 8, '@'], [13, 8, '!'], [9, 4, '@'], [10, 4, '@'], [9, 5, '!'], [10, 5, '!']]},
@@ -6015,7 +6015,7 @@ const COG = (() => {
       }
     }
     SHIPV = V; SPR.ship = V.idle[0];
-    if (P) { P.skin = SKIN_OF[id] || 'beam'; P.snd = id; P.emI = 0; P.fp = 0; P.face = 1; P.blinkPh = (Math.random() * 200) | 0; P.ab = rig.ab || null; P.abT = 0; P.fz = 0; P.chg = 0; P.beam = 0; P.hitN = 0; P.wr = 0; }
+    if (P) { P.skin = SKIN_OF[id] || 'beam'; P.snd = id; P.emI = 0; P.fp = 0; P.face = 1; P.blinkPh = (Math.random() * 200) | 0; P.ab = rig.ab || null; P.abT = 0; P.fz = 0; P.chg = 0; P.beam = 0; P.hitN = 0; P.wr = 0; P.prT = 0; }
   };
   // which picture to draw this frame, and where its shots leave from
   const shipFrame = () => {
@@ -6606,6 +6606,7 @@ const COG = (() => {
   const abilitiesUpdate = () => {
     const live = mode === 'play';
     if (P.ab && live && P.alive && P.abT > 0 && !busy()) { P.abT--; if (P.abT === 0) { AU.fx('abready'); P.abPop = 20; } }
+    if (P.prT > 0 && live && P.alive && !--P.prT) { AU.fx('abready'); popup(P.x, P.y - 18, 'PARRY READY', '#ffb03c', 40); }
     if (P.abPop > 0) P.abPop--; if (P.abNo > 0) P.abNo--; if (P.rev > 0) P.rev--; if (P.eyeT > 0) P.eyeT--;
     if (abQ) { abQ = false; useAbility(); }
     // Afterburner: flash, then a beam you steer for a couple of seconds
@@ -6727,12 +6728,16 @@ const COG = (() => {
     }
   };
 
+  const parryHit = col => {   // the hit flies straight back up as a slash that cuts through everything above
+    slashes.push({x: P.x, y: P.y - 10, t: 0, c: col}); AU.fx('parry'); G.hs = 9; G.shake = 12;
+    popup(P.x, P.y - 22, 'PARRY!', '#ffffff', 60); rings.push({x: P.x, y: P.y, r: 6, life: 14, c: '#ffffff'}); burst(P.x, P.y - 6, ['#ffffff', col, '#c5cee6'], 24, 2.6);
+  };
   const hurtPlayer = () => {
+    if (SHIPV && SHIPV.rig.parryCd && !P.prT) { P.prT = SHIPV.rig.parryCd; P.inv = 50; parryHit('#ffb03c'); return; }
     if (P.shield) {
       P.shield = 0; P.inv = 70;
       if (SHIPV && SHIPV.rig.parry) {
-        slashes.push({x: P.x, y: P.y - 10, t: 0}); AU.fx('parry'); G.hs = 9; G.shake = 12;
-        popup(P.x, P.y - 22, 'PARRY!', '#ffffff', 60); rings.push({x: P.x, y: P.y, r: 6, life: 14, c: '#ffffff'}); burst(P.x, P.y - 6, ['#ffffff', '#ff3d4d', '#c5cee6'], 24, 2.6);
+        parryHit('#ff3d4d');
       } else { AU.fx('shield'); burst(P.x, P.y, SHIPV && SHIPV.rig.guard ? ['#ff4f45', '#ffd23f', '#ffffff'] : ['#38d6ff', '#ffffff'], 18, 2); }
       return;
     }
@@ -6833,8 +6838,8 @@ const COG = (() => {
     slashes.forEach(sl => {
       for (let dx = -12; dx <= 12; dx++) {
         const y = Math.round(sl.y + dx * dx / 16), x = Math.round(sl.x) + dx, edge = Math.abs(dx) > 9;
-        ctx.fillStyle = '#ff3d4d'; ctx.fillRect(x, y + 2, 1, edge ? 1 : 3); ctx.fillStyle = edge ? '#c5cee6' : '#ffffff'; ctx.fillRect(x, y, 1, edge ? 1 : 2);
-        ctx.globalAlpha = .35; ctx.fillStyle = '#ff3d4d'; ctx.fillRect(x, y + 6, 1, 4); ctx.globalAlpha = 1;
+        ctx.fillStyle = sl.c || '#ff3d4d'; ctx.fillRect(x, y + 2, 1, edge ? 1 : 3); ctx.fillStyle = edge ? '#c5cee6' : '#ffffff'; ctx.fillRect(x, y, 1, edge ? 1 : 2);
+        ctx.globalAlpha = .35; ctx.fillStyle = sl.c || '#ff3d4d'; ctx.fillRect(x, y + 6, 1, 4); ctx.globalAlpha = 1;
       }
     });
     // heat leaping from enemy to enemy
@@ -6952,6 +6957,7 @@ const COG = (() => {
     for (let i = 0; i < Math.min(G.lives, 5); i++) ctx.drawImage(SPR.ship, 3 + i * (SPR.ship.width + 2), H - SPR.ship.height - 1);
     const bmH = SHIPV && SHIPV.rig.boom, hx = P.ab || bmH ? W - 36 : W - 6;
     if (P.twin > 0) { txt('TWIN', hx, H - 14, '#ffd23f', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(hx - 70, H - 11, 34, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(hx - 70, H - 11, Math.round(34 * P.twin / 720), 4); }
+    else if (SHIPV && SHIPV.rig.parryCd && !P.prT) txt('PARRY', hx, H - 14, '#ffb03c', 'right');
     else if (P.shield) txt(SHIPV && SHIPV.rig.guard ? 'GUARD' : 'SHIELD', hx, H - 14, SHIPV && SHIPV.rig.guard ? '#ff4f45' : '#38d6ff', 'right');
     if (P.ab) drawAbBtn(); else if (bmH) drawFuse(bmH);
     // centre messages

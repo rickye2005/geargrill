@@ -1038,7 +1038,8 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 <div class="amod" id="pmod" hidden>
   <div class="abox pbox" role="dialog" aria-modal="true" aria-labelledby="pmt">
     <button class="ax" data-p="close" aria-label="Close">×</button>
-    <h2 id="pmt">Pick a pic</h2><p class="asub">Hit Classic hi-scores and Endless streaks to unlock more.</p>
+    <h2 id="pmt">Pick a pic</h2><p class="asub">Hit Classic hi-scores and Endless streaks to unlock more. Tap one to see its powers.</p>
+    <div class="pinfo" id="pinfo" aria-live="polite"></div>
     <div class="pgrid" id="pgrid"></div>
   </div>
 </div>
@@ -1116,12 +1117,26 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .pcard .frb{align-self:flex-start}
 .flist .fpic{flex:none;width:30px;height:30px;overflow:hidden;box-shadow:0 0 0 2px var(--ink)}
 .pbox{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.pinfo{display:flex;gap:16px;align-items:center;margin-top:18px;padding:12px 14px;background:#140722;box-shadow:0 0 0 3px #572b7e;position:relative;z-index:1;min-height:120px}
+.pinfo .piw{flex:none;width:96px;height:96px;overflow:hidden}
+.pinfo.lock .piw{filter:grayscale(1) brightness(.55)}
+.pinfo .pit{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pinfo b{font:400 12px/1.3 "Press Start 2P",monospace;color:#f5eafd;text-transform:uppercase}
+.pinfo i{font:400 8px/1.4 "Press Start 2P",monospace;font-style:normal;color:#ffd23f}
+.pinfo.lock i{color:#b295c6}
+.pinfo p{margin:0;display:grid;grid-template-columns:68px 1fr;align-items:baseline;font:500 12px/1.4 "IBM Plex Mono",monospace;color:#d9c8ee}
+.pinfo u{text-decoration:none;font:400 8px/1 "Press Start 2P",monospace;color:#38d6ff;text-transform:uppercase}
+.pinfo .psp u{color:#ff4d8d}
+.pinfo kbd{font:400 8px/1 "Press Start 2P",monospace;padding:2px 4px;border:2px solid #572b7e;color:#f5eafd}
+.ptile.lock .pw{filter:grayscale(1) brightness(.5)}
+.ptile.peek:not(.on){box-shadow:0 0 0 3px #38d6ff}
+@media (max-width:520px){.pinfo{gap:10px;padding:10px}.pinfo .piw{width:72px;height:72px}.pinfo p{font-size:11px;grid-template-columns:60px 1fr}}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;margin-top:20px;position:relative;z-index:1}
 .ptile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px 10px;border:0;background:#1e0a30;color:#f5eafd;cursor:pointer;box-shadow:0 0 0 3px #572b7e;font:400 9px/1.3 "Press Start 2P",monospace;text-transform:uppercase}
 .ptile .pw{position:relative;width:72px;height:72px;overflow:hidden}
 .ptile:hover:not(:disabled){box-shadow:0 0 0 3px #38d6ff;transform:translateY(-2px)}
 .ptile.on{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.5)}
-.ptile.lock{cursor:not-allowed;color:#7e5f9a}
+.ptile.lock{cursor:help;color:#7e5f9a}
 .ptile em{font-style:normal;color:#ffd23f}
 .ptile.stk em{color:#38d6ff}
 .ptile.lock em{color:#b295c6}
@@ -4056,10 +4071,10 @@ const PFART = {
     '..b..........b......', '.c.....kkkkkk.c.....', 'ccc..kkwwlllLkkccc..', '.c..kwwlllkkkkLkc...', 'b..kwkklllllllLLkb..', '..kwlllkkllkkkllLk..', '..kwllllllkWWWklLk..', 'c.kllkkkllkWkWkllLk.',
     '.ckllkWkllkWWWklLLkc', 'c.kLklkllllkkklkLokb', '..kLlkkkkkkkkkklLokc', '..kLLkWWkWWkWWkLook.', '...kLLkWkWWkWkLook..', '....kLLLkkkkkLook...', '.....kksshssSkk.....', '......kyyyyyYk......',
     '......kSsssSSk......', '......kyyyyyYk......', '.......kSssSk.......', '........kkkk........']},
-  piston: {bg: '#0b0f1c', p: {h: '#2d3550', l: '#5a6890', d: '#161a2a', n: '#202638', N: '#11141f', r: '#b3203a', R: '#5e0f1c', s: '#c5cee6', y: '#9aa6c4', c: '#7fd0ff', W: '#eaf6ff', m: '#f5eafd', o: '#ffffff'}, r: [
-    '..................ky', '.....kkkkkkkk....kRk', '...kkhllllhhhkk.krk.', '..khllhhhhhhhhhkyy..', '..khlhhhhhhhhhhdk...', '.krrrrrrksyskrrrrk..', '.kRRRRRRkyskyRRRRkrk', '..khhhhhkkkkkhhhdkRr',
-    '..khhkkkkkkkkkkhdk.R', '..khkWcWkkkWcWkkdk..', '..khkkkkkkkkkkkkdk..', '..khnnnnnnnnnnnndk..', '..khnnNnnNNnnNnndk..', '...khnnnnnnnnnndk...', '...kdhhhhhhhhhhdk...', '..kkkddddddddddkkk..',
-    '.khhhhhhhkkhhhhhhhk.', 'khhlhhhhkrrkhhhhhdhk', 'khlhhhhhhkkhhhhhhhdk', 'khhhhhhhhhhhhhhhhhdk']},
+  piston: {bg: '#0e1220', p: {h: '#262c42', l: '#46527a', d: '#141826', f: '#f1c9a0', F: '#c8946a', s: '#c5cee6', S: '#7d86a8', W: '#ffffff', r: '#e0283c', R: '#86142a', o: '#ff9a3c', y: '#ffd23f', c: '#9fe8ff', g: '#d9b44a', m: '#2f3650'}, r: [
+    'kk..................', 'ksk.................', '.ksk..kkkkkkk.......', '..kgkkhhhhhllkk.....', '...kkhhhhhhhhllk....', '...khhhhhhhhhhhlk...', '..khkkkkkkkkkkkhk.k.', '..khSsssWsssSskhkkRk',
+    '..khkkkkkkkkkkkhkRrk', '..khkkkfffffkkkhkkRr', '..khkfkkfffkkfFhk.kR', '..khkfWkfffkWfFhk...', '..khkkkkkkkkkkkhk...', '..khmmmmmmmmmmmhk...', '...kmmmmdmmmmmkkkkk.', '...kkrrrrrrrrrrrrrRk',
+    '..khkRRrrrrrrRkkkRRk', '.khhhkkRRRRRRkhhhkk.', 'khlhhhhkkkkkkhhhhhk.', 'khlhhhhhhhhhhhhhhhhk']},
   snail: {bg: '#22100e', p: {r: '#e8303d', R: '#8f1a22', h: '#ff7a7a', s: '#c5cee6', S: '#6f7aa3', w: '#ffffff', y: '#ffd23f', o: '#ff7a1a', f: '#ff4f45', c: '#eef1fb', e: '#ffe66b', m: '#3a0f14', b: '#2b2b3a'}, r: [
     '.y................y.', 'yoy..kkkkkkkkkk..yoy', 'ofo.kSwkkkkkkwSk.ofo', '.o..kssssssssssk..o.', 'kfk.kkkkkkkkkkkk.kfk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kkkkkkkkkkkk.ksk',
     'kskkrrhhrrbrrhhrrksk', 'kssrrrrrrrbrrrrrrssk', '.kskkkkrrrrrrkkkksk.', '.kskeekkrrrrkkeeksk.', '.ksrkekrrrrrrkekrsk.', '..krrrrrrrrrrrrrrk..', '..krkkkkkkkkkkkkrk..', '..krkwcwcwcwcwckrk..',
@@ -4080,11 +4095,12 @@ const PFART = {
 const PFPS = [
   // [id, name, needed, 's' = Endless best streak (10 streak ~ 500 pts), otherwise Classic hi-score]
   // ordered by how strong each one's COG STORM ability is, weakest first
-  ['gear', 'Gear', 0], ['nut', 'Nutty', 500], ['bolt', 'Bolt Bro', 10, 's'], ['wrench', 'Wrenchy', 1000], ['spring', 'Sproing', 20, 's'], ['piston', 'Weldo', 3000], ['snail', 'Big Block', 60, 's'],
-  ['grem', 'Sparky', 10000], ['rex', 'Robo Rex', 200, 's'], ['rocket', 'Afterburner', 15000], ['knight', 'Sir Torque', 300, 's'], ['logo', 'GearGrill', 30000]
+  ['gear', 'Gear', 0], ['nut', 'Nutty', 150], ['bolt', 'Bolt Bro', 3, 's'], ['wrench', 'Wrenchy', 300], ['spring', 'Sproing', 5, 's'], ['piston', 'Weldo', 500], ['snail', 'Big Block', 8, 's'],
+  ['grem', 'Sparky', 800], ['rex', 'Robo Rex', 12, 's'], ['rocket', 'Afterburner', 1200], ['knight', 'Sir Torque', 15, 's'], ['logo', 'GearGrill', 1500]
 ];
 const PFNEED = Object.fromEntries(PFPS.map(([id, , at, k]) => [id, [at, k]]));
 const PFTIER = Object.fromEntries(PFPS.map(([id, , at, k]) => [id, k ? at * 50 : at]));
+const PFIDX = Object.fromEntries(PFPS.map(([id], i) => [id, i]));
 // starter pic: chunky 8-tooth gear with a happy face
 const PFGEAR = (() => {
   const R = 12, n = 8, h = 3, duty = .55, pal = PAL.steel;
@@ -4108,7 +4124,7 @@ const PFANI = {
   spring: [['pa-wee', () => [...[4, 5, 6, 9, 10, 11].flatMap(x => [3, 4, 5].map(y => [x, y, 'y'])), [4, 4, 'k'], [5, 3, 'k'], [6, 4, 'k'], [9, 4, 'k'], [10, 3, 'k'], [11, 4, 'k'], [7, 7, 'p'], [8, 7, 'p']]]],
   wrench: [['pa-wink', () => [[11, 7, 's'], [12, 7, 's'], [11, 8, 'k'], [12, 8, 'k'], [9, 11, 't'], [10, 11, 't'], [10, 12, 't']]]],
   grem: [['pa-spk', A => pxw(A, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c')], ['pa-flk', A => pxw(A, c => c === 'l', 'w')], ['pa-twitch', () => [[12, 7, 'W'], [13, 6, 'k'], [6, 8, 'k'], [10, 3, 'l'], [10, 2, 'k'], [11, 2, 'k']]]],
-  piston: [['pa-tail', () => [[18, 6, 'k'], [19, 6, '.'], [18, 7, 'r'], [19, 7, 'r'], [19, 8, '.'], [18, 8, 'R'], [18, 9, 'R']]], ['pa-glint', A => pxw(A, (c, x, y) => (y === 8 || y === 9) && c === 'c', 'W')]],
+  piston: [['pa-tail', () => [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']]], ['pa-glint', () => [[5, 7, 'W'], [6, 7, 'W'], [7, 7, 'W']]]],
   snail: [['pa-flm', A => pxw(A, (c, x, y) => y < 5 && 'yof'.includes(c), c => ({y: 'o', o: 'f', f: 'y'})[c])], ['pa-glare', A => pxw(A, c => c === 'e', 'w')]],
   knight: [['pa-eye', () => [[11, 10, 'e'], [12, 10, 'w'], [12, 9, 'r']]]],
   rex: [['pa-eye', () => [[8, 6, 'W'], [9, 6, 'W'], [10, 6, 'W'], [11, 6, 'g']]], ['pa-maw', A => pxw(A, (c, x, y) => y >= 11 && y <= 13 && c === 'n', 'g')]],
@@ -4123,7 +4139,7 @@ const pfpBody = (id, sil) => {
   const N = A.r.length, z = N / 16;
   let o = `<rect width="${N}" height="${N}" fill="${sil ? SILBG : A.bg}"/>`;
   if (sil) { o += SILF + '<g filter="url(#pfsil)">'; A.r.forEach((row, y) => { for (let x = 0; x < N; x++) if (row[x] !== '.') o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#05050a"/>`; }); return o + '</g>'; }
-  if (PFTIER[id] >= 10000) o += `<g class="pfs" transform="scale(${z})"><rect x="1" y="2" width="1" height="1" fill="#fff"/><rect x="14" y="4" width="1" height="1" fill="#ffd23f"/><rect x="2" y="13" width="1" height="1" fill="#38d6ff"/><rect x="13" y="14" width="1" height="1" fill="#fff"/></g>`;
+  if (PFIDX[id] >= 7) o += `<g class="pfs" transform="scale(${z})"><rect x="1" y="2" width="1" height="1" fill="#fff"/><rect x="14" y="4" width="1" height="1" fill="#ffd23f"/><rect x="2" y="13" width="1" height="1" fill="#38d6ff"/><rect x="13" y="14" width="1" height="1" fill="#fff"/></g>`;
   o += `<g class="pfb pfm-${id}">`;
   A.r.forEach((row, y) => { for (let x = 0; x < N; x++) { const c = row[x]; if (c !== '.') o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c === 'k' ? PFK : A.p[c]}"/>`; } });
   (PFANI[id] || []).forEach(([cls, f]) => { o += `<g class="pfo ${cls}">`; f(A).forEach(([x, y, c]) => { o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c === 'k' ? PFK : c === '.' ? A.bg : A.p[c]}"/>`; }); o += '</g>'; });
@@ -4132,7 +4148,7 @@ const pfpBody = (id, sil) => {
 const pfpSVG = (id, cls = '', sil = false) => {
   id = PFTIER[id] != null ? id : 'gear';
   const vb = id === 'logo' ? '-28 -28 42 42' : id === 'gear' ? '-15.5 -15.5 30 30' : `0 0 ${PFART[id].r.length} ${PFART[id].r.length}`;
-  const t = PFTIER[id], lv = sil ? 0 : t >= 30000 ? 5 : t >= 15000 ? 4 : t >= 10000 ? 3 : 0;
+  const t = PFIDX[id], lv = sil ? 0 : t >= 11 ? 5 : t >= 9 ? 4 : t >= 7 ? 3 : 0;
   return `<svg class="pfp lv${lv} ${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${pfpBody(id, sil)}</svg>`;
 };
 
@@ -4583,19 +4599,49 @@ const lbHTML = () => {
   if (!top.length) return '<p class="fempty">No scores yet. Finish a Classic run to get on the board.</p>';
   return `<h3>Top ${top.length} <span class="flg"><i class="r">Hi-score</i><i class="b">Streak</i></span></h3><ul class="flist">${top.map(row).join('')}${!inTop && myBest > 0 && myRank ? `<li class="gap">⋯</li>${row(mine, myRank - 1)}` : ''}</ul>${myBest > 0 ? '' : '<p class="fhint">Finish a Classic run to get on the board.</p>'}`;
 };
-const pmod = document.getElementById('pmod'), pgrid = document.getElementById('pgrid');
+const pmod = document.getElementById('pmod'), pgrid = document.getElementById('pgrid'), pinfo = document.getElementById('pinfo');
+// what each pic does when it flies in the break game: [shot, always-on power, special on the X button]
+const PFINFO = {
+  gear: ['Lasers', 'None. The trusty starter.'],
+  nut: ['Lasers', 'None. Loud, simple, reliable.'],
+  bolt: ['Bolts fired from his shades', 'None. Just bolts.'],
+  wrench: ['Spinning wrenches', 'None. Flings wrenches end over end.'],
+  spring: ['Springs', '1 in 10 hits, the spring boings off into a random enemy nearby.'],
+  piston: ['Shurikens', 'Throws three shurikens at once in a fan.'],
+  snail: ['Fireballs', 'Every 10th hit that lands explodes and blows up everything around it.'],
+  grem: ['Lightning bolts', 'Lightning chains through up to 3 enemies.'],
+  rex: ['Neon eye lasers', 'None.', 'FRENZY: turns into Frenzy Rex. Rapid lasers that pierce, plus claw slashes across the field.'],
+  rocket: ['Plasma', 'None.', 'OVERDRIVE: charges up, then fires a giant beam you steer that cuts through everything.'],
+  knight: ['Thrown swords', 'A free shield every stage. When it is hit, it parries the shot back up as a slash.', 'DRAGON FRENZY: the helmet comes off. Every sword bursts into five fire dragons.'],
+  logo: ['Flaming gears', 'Every hit overheats the 2 nearest enemies until they burst.', 'INFERNO: three huge fireballs that leave fire burning behind them.']
+};
+let pPeek = null;
+const showPfpInfo = id => {
+  const row = PFPS.find(p => p[0] === id); if (!row) return;
+  const [, nm, at, k] = row, open = pfpOpen(id), info = PFINFO[id] || ['Lasers', 'None.'], cur = myPfp();
+  const need = k ? `Unlocks at an Endless best streak of ${at}` : `Unlocks at a Classic hi-score of ${pad(at)}`;
+  pPeek = id;
+  pinfo.className = 'pinfo' + (open ? '' : ' lock');
+  pinfo.innerHTML = `<span class="piw">${pfpSVG(id)}</span><div class="pit"><b>${esc(nm)}</b><i>${open ? (id === cur ? 'Equipped' : 'Unlocked') : need}</i>`
+    + `<p><u>Shot</u>${esc(info[0])}</p><p><u>Power</u>${esc(info[1])}</p>`
+    + (info[2] ? `<p class="psp"><u>Special</u>${open ? esc(info[2]) + ' <kbd>X</kbd>' : '???'}</p>` : '') + '</div>';
+  pgrid.querySelectorAll('.ptile').forEach(t => t.classList.toggle('peek', t.dataset.p === id));
+};
+const peekScroll = () => { const r = pinfo.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) pinfo.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 const drawPfp = () => {
   const cur = myPfp();
-  pgrid.innerHTML = PFPS.map(([id, nm, at, k]) => { const open = pfpOpen(id), need = k ? `${at} streak` : `${pad(at)} pts`; return `<button class="ptile${open ? '' : ' lock'}${id === cur ? ' on' : ''}${k ? ' stk' : ''}" data-p="${id}"${open ? '' : ' disabled'} aria-label="${open ? esc(nm) : 'Locked, unlocks at ' + (k ? 'Endless best streak ' + at : 'hi-score ' + at)}"><span class="pw">${pfpSVG(id, '', !open)}</span><span>${open ? esc(nm) : '???'}</span>${at ? `<em>${need}</em>` : '<em>Starter</em>'}</button>`; }).join('');
+  pgrid.innerHTML = PFPS.map(([id, nm, at, k]) => { const open = pfpOpen(id), need = k ? `${at} streak` : `${pad(at)} pts`; return `<button class="ptile${open ? '' : ' lock'}${id === cur ? ' on' : ''}${k ? ' stk' : ''}" data-p="${id}" aria-label="${open ? esc(nm) : esc(nm) + ', locked, unlocks at ' + (k ? 'Endless best streak ' + at : 'hi-score ' + at)}"><span class="pw">${pfpSVG(id)}</span><span>${esc(nm)}</span>${at ? `<em>${need}</em>` : '<em>Starter</em>'}</button>`; }).join('');
+  showPfpInfo(pPeek && PFINFO[pPeek] ? pPeek : cur);
 };
-const openPfp = () => { drawPfp(); pmod.hidden = false; SND.play('blip'); pgrid.querySelector('.on')?.focus(); };
+const openPfp = () => { pPeek = null; drawPfp(); pmod.hidden = false; SND.play('blip'); pgrid.querySelector('.on')?.focus(); };
 pmod.addEventListener('click', e => {
   if (e.target === pmod || e.target.closest('[data-p=close]')) { pmod.hidden = true; return; }
-  const t = e.target.closest('.ptile'); if (!t || t.disabled) return;
+  const t = e.target.closest('.ptile'); if (!t) return;
   const id = t.dataset.p;
+  if (t.classList.contains('lock')) { showPfpInfo(id); peekScroll(); SND.play('blip'); return; }   // locked: just show what it does
   try { localStorage.setItem('gearcade-pfp', id); } catch (er) { /* storage blocked */ }
   if (AUTH.setPfp) Promise.resolve(AUTH.setPfp(id)).catch(() => {});
-  SND.play('coin'); drawPfp(); pmod.hidden = true; renderFriends();
+  SND.play('coin'); pPeek = id; drawPfp(); peekScroll(); renderFriends();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pmod.hidden) pmod.hidden = true; });
 setInterval(() => { if (!document.hidden && !document.getElementById('view-friends').hidden && AUTH.user() && !frEl.contains(document.activeElement)) renderFriends(); }, 15000);
@@ -5903,10 +5949,10 @@ const COG = (() => {
     grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 18, cap: 2,                                  // lightning that arcs through the three closest enemies
       alt: rows => pxWhere(rows, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c'),
       fire: rows => [...pxWhere(rows, c => c === 'l', '!'), ...pxWhere(rows, c => c === 'c' || c === 'b', '@')]},
-    piston: {glow: '#38d6ff', em: [[9.5, 6]], spread: true, cd: 10, cap: 1,                                     // ninja: three shurikens fanned out
-      alt: [[18, 6, 'k'], [19, 6, '.'], [18, 7, 'r'], [19, 7, 'r'], [19, 8, '.'], [18, 8, 'R'], [18, 9, 'R']],   // headband tails flutter
-      blink: rows => pxWhere(rows, (c, x, y) => (y === 8 || y === 9) && (c === 'c' || c === 'W'), 'k'),
-      fire: rows => [...pxWhere(rows, (c, x, y) => (y === 8 || y === 9) && (c === 'c' || c === 'W'), '@'), [9, 5, '!'], [10, 5, '!'], [9, 6, '!'], [10, 6, '!']]},
+    piston: {glow: '#38d6ff', em: [[9.5, 7]], spread: true, cd: 10, cap: 1,                            // ninja: three shurikens fanned out
+      alt: [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']],   // headband tails flutter
+      blink: [[6, 11, 'f'], [12, 11, 'f']],
+      fire: [[6, 11, '@'], [12, 11, '@'], [7, 7, '!'], [8, 7, '@'], [9, 7, '!']]},
     snail: {glow: '#ff9a3c', em: [[9.5, 1]], shake: true, boom: 10,                                // fireballs out of the blower scoop, zoomie pipes flare, the whole engine shudders
       blink: rows => pxWhere(rows, c => c === 'e', 'R'),
       fire: rows => [...pxWhere(rows, (c, x, y) => 'yof'.includes(c) && y < 5, (c, x, y) => (x + y) & 1 ? '@' : '!'), ...pxWhere(rows, c => c === 'e', '@')]},

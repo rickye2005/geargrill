@@ -1013,8 +1013,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .tdots button[aria-current=true]{background:#ffd23f}
 @media (max-width:560px){.tnav{display:none}.tcard{grid-template-columns:64px minmax(0,1fr)}.tpic{width:64px;height:64px}}
 .abrk{margin:40px 0 6px;text-align:center;font:400 26px/1 "VT323",monospace;color:#7e5f9a}
-#brkgo{cursor:default;transition:color .3s,text-shadow .3s}
-#brkgo:hover,#brkgo:focus-visible{color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.45);outline:0}
+#brkgo,.brkgo{cursor:default;transition:color .3s,text-shadow .3s}
+#brkgo:hover,#brkgo:focus-visible,.brkgo:hover,.brkgo:focus-visible{color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.45);outline:0}
+.brkband{padding:0 16px 34px}.brkband .abrk{margin:30px 0 0}
 </style>
 </main>
 
@@ -5323,6 +5324,7 @@ setInterval(presSync, 1000); setTimeout(presSync, 300);
 
 // developer account: question numbers + full question browser (UI only)
 function isDev() { const u = window.__auth && window.__auth.user(); return !!u && String(u.username || '').toLowerCase() === 'ricksleaf'; }
+window.__ggIsDev = () => isDev();
 const DEVF = {q: '', type: 'all', d: 'all', t: 'all'};
 const devRows = () => {
   const typ = q => q.type === 'spot' ? 'Click' : q.type === 'draw' ? 'Draw' : q.type === 'graph' ? 'Graph' : 'MC';
@@ -6334,7 +6336,7 @@ const COG = (() => {
   let fireTapQ = false, touch = null;
   let best = 0;
   const loadBest = () => { let b = 0; try { b = +(localStorage.getItem('gg-cogstorm-best') || 0) || 0; } catch (e) {} try { if (window.__ggCog) b = Math.max(b, window.__ggCog.get() || 0); } catch (e) {} best = Math.max(best, b); return best; };
-  const saveBest = () => { try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} try { if (window.__ggCog) window.__ggCog.set(best); } catch (e) {} try { if (window.__ggCogHi) window.__ggCogHi(best); } catch (e) {} };
+  const saveBest = () => { if (G && G.dev) return; try { localStorage.setItem('gg-cogstorm-best', best); } catch (e) {} try { if (window.__ggCog) window.__ggCog.set(best); } catch (e) {} try { if (window.__ggCogHi) window.__ggCogHi(best); } catch (e) {} };
   loadBest();
   let mode = 'over', mt = 0, frameN = 0;
   let G = null, P = null, stars = [];
@@ -6468,7 +6470,7 @@ const COG = (() => {
   const addScore = v => {
     G.score += v;
     if (G.score >= G.nextLife) { G.lives = Math.min(G.lives + 1, 6); G.nextLife += G.nextLife === 20000 ? 50000 : 70000; AU.fx('oneup'); popup(P.x, P.y - 22, '1UP!', '#4ee08a', 80); }
-    if (G.score > best) { best = G.score; }
+    if (G.score > best && !G.dev) { best = G.score; }
   };
 
   /* ---------------- dives ---------------- */
@@ -7809,13 +7811,14 @@ const COG = (() => {
 
   /* ---------------- flow ---------------- */
   const isTouch = () => matchMedia('(hover: none)').matches;
-  const startGame = () => {
-    newGame(); buildShip(); nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false; songI = (Math.random() * POOL.length) | 0;
+  let devStage = 1;
+  const startGame = st => {
+    newGame(); buildShip(); if (st > 1) { G.stage = st - 1; G.dev = true; } nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false; songI = (Math.random() * POOL.length) | 0;
     AU.fx('start'); AU.play(song());
   };
   const press = () => {
     AU.init();
-    if (mode === 'over') { if (mt > 40) startGame(); }
+    if (mode === 'over') { if (mt > 40) startGame(G && G.dev ? devStage : 0); }
     else fireTapQ = true;
   };
 
@@ -7830,6 +7833,10 @@ const COG = (() => {
   .cog-bar{display:flex;align-items:center;justify-content:flex-end;gap:14px;font:400 18px/1 "VT323",monospace;color:#7e5f9a}
   .cog-bar button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
   .cog-bar button:hover{color:#ffd23f}
+  .cog-dev{display:flex;align-items:center;gap:6px;color:#ff4df0}
+  .cog-dev[hidden]{display:none}
+  .cog-dev b{min-width:2ch;font-weight:400;color:#ffd23f}
+  .cog-dev .cog-dg{margin-left:4px;padding:2px 6px;box-shadow:0 0 0 2px #ff4df0;color:#ff4df0}
   @media (hover:none){.cog-bar .kb{display:none}}
   `;
 
@@ -7839,11 +7846,18 @@ const COG = (() => {
     root = document.createElement('div'); root.className = 'cog'; root.hidden = true;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Cog Storm arcade game');
     root.innerHTML = `<div class="cog-scr"><canvas class="cog-main" aria-label="Game screen"></canvas><canvas class="cog-bloom" aria-hidden="true"></canvas><i class="cog-crt"></i></div>
-      <div class="cog-bar"><span class="kb">esc to close</span><button class="cog-mute" type="button"></button><button class="cog-x" type="button" aria-label="Close the game">close ✕</button></div>`;
+      <div class="cog-bar"><span class="cog-dev" hidden>dev: stage <button class="cog-dm" type="button" aria-label="Previous stage">&#9664;</button><b class="cog-dn">1</b><button class="cog-dp" type="button" aria-label="Next stage">&#9654;</button><button class="cog-dg" type="button">play it</button></span><span class="kb">esc to close</span><button class="cog-mute" type="button"></button><button class="cog-x" type="button" aria-label="Close the game">close ✕</button></div>`;
     document.body.appendChild(root);
     scr = root.querySelector('.cog-scr'); cv = root.querySelector('.cog-main'); bl = root.querySelector('.cog-bloom');
     ctx = cv.getContext('2d'); bctx = bl.getContext('2d'); bl.width = 112; bl.height = 144;
     root.querySelector('.cog-x').addEventListener('click', close);
+    // dev accounts: pick any stage and jump straight in (those runs don't count toward your best)
+    const dn = root.querySelector('.cog-dn'), showSt = () => { dn.textContent = devStage + (isBossSt(devStage) ? ' ' + BOSS_NAME[bossKindOf(devStage)].toLowerCase() : isBonus(devStage) ? ' stress test' : ''); };
+    const stepSt = d => { devStage = clamp(devStage + d, 1, 40); showSt(); };
+    root.querySelector('.cog-dm').addEventListener('click', e => { stepSt(-1); e.currentTarget.blur(); });
+    root.querySelector('.cog-dp').addEventListener('click', e => { stepSt(1); e.currentTarget.blur(); });
+    root.querySelector('.cog-dg').addEventListener('click', e => { e.currentTarget.blur(); AU.init(); startGame(devStage); });
+    root.__showSt = showSt;
     const mb = root.querySelector('.cog-mute');
     const syncMute = () => { mb.textContent = AU.isMuted() ? 'sound off' : 'sound on'; };
     mb.addEventListener('click', () => { AU.init(); AU.toggle(); syncMute(); }); syncMute();
@@ -7915,6 +7929,7 @@ const COG = (() => {
     if (opened) return;
     opened = true; root.hidden = false; prevFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     fit(); paused = false;
+    { const dv = root.querySelector('.cog-dev'), isD = !!(window.__ggIsDev && window.__ggIsDev()); dv.hidden = !isD; if (isD) root.__showSt(); }
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true);
     const go = () => { running = true; last = performance.now(); acc = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); AU.init(); startGame(); };
     if (document.fonts && document.fonts.load) document.fonts.load('8px "Press Start 2P"').then(go, go); else go();
@@ -7932,6 +7947,13 @@ const COG = (() => {
   return {open, close, best: () => loadBest(), _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS, SPR, keys, fires, infs, rakes}), _halt: () => { running = false; cancelAnimationFrame(raf); }, _step: n => { for (let i = 0; i < n; i++) { if (G && G.hs > 0) G.hs--; else update(); } }, _boss: () => BOSS, _ab: () => { abQ = true; }, _draw: () => draw()};
 })();
 { const b = document.getElementById('brkgo');
-  if (b) { b.addEventListener('click', () => COG.open()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); } }
+  // the same quiet "take a break." line at the foot of every tab
+  document.querySelectorAll('section.view').forEach(sec => {
+    if (sec.contains(b)) return;
+    const d = document.createElement('div'); d.className = 'brkband';
+    d.innerHTML = '<p class="abrk"><span class="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span></p>';
+    sec.appendChild(d);
+  });
+  document.querySelectorAll('#brkgo, .brkgo').forEach(el => { el.addEventListener('click', () => COG.open()); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); }); }
 </script>
 </body>

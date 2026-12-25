@@ -4071,10 +4071,10 @@ const PFART = {
     '..b..........b......', '.c.....kkkkkk.c.....', 'ccc..kkwwlllLkkccc..', '.c..kwwlllkkkkLkc...', 'b..kwkklllllllLLkb..', '..kwlllkkllkkkllLk..', '..kwllllllkWWWklLk..', 'c.kllkkkllkWkWkllLk.',
     '.ckllkWkllkWWWklLLkc', 'c.kLklkllllkkklkLokb', '..kLlkkkkkkkkkklLokc', '..kLLkWWkWWkWWkLook.', '...kLLkWkWWkWkLook..', '....kLLLkkkkkLook...', '.....kksshssSkk.....', '......kyyyyyYk......',
     '......kSsssSSk......', '......kyyyyyYk......', '.......kSssSk.......', '........kkkk........']},
-  piston: {bg: '#0e1220', p: {h: '#262c42', l: '#46527a', d: '#141826', f: '#f1c9a0', F: '#c8946a', s: '#c5cee6', S: '#7d86a8', W: '#ffffff', r: '#e0283c', R: '#86142a', o: '#ff9a3c', y: '#ffd23f', c: '#9fe8ff', g: '#d9b44a', m: '#2f3650'}, r: [
-    'kk..................', 'ksk.................', '.ksk..kkkkkkk.......', '..kgkkhhhhhllkk.....', '...kkhhhhhhhhllk....', '...khhhhhhhhhhhlk...', '..khkkkkkkkkkkkhk.k.', '..khSsssWsssSskhkkRk',
-    '..khkkkkkkkkkkkhkRrk', '..khkkkfffffkkkhkkRr', '..khkfkkfffkkfFhk.kR', '..khkfWkfffkWfFhk...', '..khkkkkkkkkkkkhk...', '..khmmmmmmmmmmmhk...', '...kmmmmdmmmmmkkkkk.', '...kkrrrrrrrrrrrrrRk',
-    '..khkRRrrrrrrRkkkRRk', '.khhhkkRRRRRRkhhhkk.', 'khlhhhhkkkkkkhhhhhk.', 'khlhhhhhhhhhhhhhhhhk']},
+  piston: {bg: '#0d1120', p: {h: '#eef1fb', s: '#c5cee6', m: '#8a93b8', d: '#4a5170', f: '#161a28', e: '#ff5a3c', E: '#ffd23f', r: '#e0283c', R: '#86142a', y: '#ffb03c', g: '#d9b44a', c: '#9fe8ff'}, r: [
+    'kk..................', 'ksk.....kkk.........', '.ksk..kkhsmkk.......', '..kgkkhhmsssmkk.....', '...khhsssyEmsmmk....', '...khssssgysssmdk...', '..khsmkkkkkkkkmdk.k.', '..khskffffffffkdkkRk',
+    '..khkfeEffffEefkkRrk', '..khkffeeffeefkdkkRr', '..khsmkffffffkdsdk.R', '..khsmkdkdkdkdmsdk..', '..kdhsmkdkdkdkmsdk..', '...kdhsmmmmmmsddk...', '...kkrrrrrrrrrrrkkkk', '..kdkRRrrrrrrRkkkRRk',
+    '.kmhskkRRRRRRkhsmkk.', 'kmhsssmkkkkkkmssmdk.', 'khssmmsdkyykdsmmsdk.', 'khsmmmsddkkddsmmmsdk']},
   snail: {bg: '#22100e', p: {r: '#e8303d', R: '#8f1a22', h: '#ff7a7a', s: '#c5cee6', S: '#6f7aa3', w: '#ffffff', y: '#ffd23f', o: '#ff7a1a', f: '#ff4f45', c: '#eef1fb', e: '#ffe66b', m: '#3a0f14', b: '#2b2b3a'}, r: [
     '.y................y.', 'yoy..kkkkkkkkkk..yoy', 'ofo.kSwkkkkkkwSk.ofo', '.o..kssssssssssk..o.', 'kfk.kkkkkkkkkkkk.kfk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kkkkkkkkkkkk.ksk',
     'kskkrrhhrrbrrhhrrksk', 'kssrrrrrrrbrrrrrrssk', '.kskkkkrrrrrrkkkksk.', '.kskeekkrrrrkkeeksk.', '.ksrkekrrrrrrkekrsk.', '..krrrrrrrrrrrrrrk..', '..krkkkkkkkkkkkkrk..', '..krkwcwcwcwcwckrk..',
@@ -4124,7 +4124,7 @@ const PFANI = {
   spring: [['pa-wee', () => [...[4, 5, 6, 9, 10, 11].flatMap(x => [3, 4, 5].map(y => [x, y, 'y'])), [4, 4, 'k'], [5, 3, 'k'], [6, 4, 'k'], [9, 4, 'k'], [10, 3, 'k'], [11, 4, 'k'], [7, 7, 'p'], [8, 7, 'p']]]],
   wrench: [['pa-wink', () => [[11, 7, 's'], [12, 7, 's'], [11, 8, 'k'], [12, 8, 'k'], [9, 11, 't'], [10, 11, 't'], [10, 12, 't']]]],
   grem: [['pa-spk', A => pxw(A, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c')], ['pa-flk', A => pxw(A, c => c === 'l', 'w')], ['pa-twitch', () => [[12, 7, 'W'], [13, 6, 'k'], [6, 8, 'k'], [10, 3, 'l'], [10, 2, 'k'], [11, 2, 'k']]]],
-  piston: [['pa-tail', () => [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']]], ['pa-glint', () => [[5, 7, 'W'], [6, 7, 'W'], [7, 7, 'W']]]],
+  piston: [['pa-tail', () => [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']]], ['pa-glint', () => [[6, 8, 'E'], [13, 8, 'E'], [8, 9, 'E'], [11, 9, 'E'], [9, 5, 'E']]]],
   snail: [['pa-flm', A => pxw(A, (c, x, y) => y < 5 && 'yof'.includes(c), c => ({y: 'o', o: 'f', f: 'y'})[c])], ['pa-glare', A => pxw(A, c => c === 'e', 'w')]],
   knight: [['pa-eye', () => [[11, 10, 'e'], [12, 10, 'w'], [12, 9, 'r']]]],
   rex: [['pa-eye', () => [[8, 6, 'W'], [9, 6, 'W'], [10, 6, 'W'], [11, 6, 'g']]], ['pa-maw', A => pxw(A, (c, x, y) => y >= 11 && y <= 13 && c === 'n', 'g')]],
@@ -4607,7 +4607,7 @@ const PFINFO = {
   bolt: ['Bolts fired from his shades', 'None. Just bolts.'],
   wrench: ['Spinning wrenches', 'None. Flings wrenches end over end.'],
   spring: ['Springs', '1 in 10 hits, the spring boings off into a random enemy nearby.'],
-  piston: ['Shurikens', 'Throws three shurikens at once in a fan.'],
+  piston: ['Shurikens', 'Robot ninja. Throws three shurikens at once in a fan.'],
   snail: ['Fireballs', 'Every 10th hit that lands explodes and blows up everything around it.'],
   grem: ['Lightning bolts', 'Lightning chains through up to 3 enemies.'],
   rex: ['Neon eye lasers', 'None.', 'FRENZY: turns into Frenzy Rex. Rapid lasers that pierce, plus claw slashes across the field.'],
@@ -5949,10 +5949,10 @@ const COG = (() => {
     grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 18, cap: 2,                                  // lightning that arcs through the three closest enemies
       alt: rows => pxWhere(rows, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c'),
       fire: rows => [...pxWhere(rows, c => c === 'l', '!'), ...pxWhere(rows, c => c === 'c' || c === 'b', '@')]},
-    piston: {glow: '#38d6ff', em: [[9.5, 7]], spread: true, cd: 10, cap: 1,                            // ninja: three shurikens fanned out
-      alt: [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']],   // headband tails flutter
-      blink: [[6, 11, 'f'], [12, 11, 'f']],
-      fire: [[6, 11, '@'], [12, 11, '@'], [7, 7, '!'], [8, 7, '@'], [9, 7, '!']]},
+    piston: {glow: '#ffb03c', em: [[9.5, 4]], spread: true, cd: 10, cap: 1,                            // robot ninja: three shurikens fanned out from the forehead gem
+      alt: [[18, 6, 'R'], [19, 6, 'r'], [18, 7, 'r'], [19, 7, 'R'], [17, 8, 'k'], [18, 8, 'R'], [19, 8, '.'], [17, 9, 'k'], [18, 9, 'k'], [19, 9, '.'], [18, 10, '.'], [19, 10, '.']],   // scarf tails flutter
+      blink: [[6, 8, 'R'], [7, 8, 'R'], [12, 8, 'R'], [13, 8, 'R'], [7, 9, 'R'], [8, 9, 'R'], [11, 9, 'R'], [12, 9, 'R']],
+      fire: [[6, 8, '!'], [7, 8, '@'], [12, 8, '@'], [13, 8, '!'], [9, 4, '@'], [10, 4, '@'], [9, 5, '!'], [10, 5, '!']]},
     snail: {glow: '#ff9a3c', em: [[9.5, 1]], shake: true, boom: 10,                                // fireballs out of the blower scoop, zoomie pipes flare, the whole engine shudders
       blink: rows => pxWhere(rows, c => c === 'e', 'R'),
       fire: rows => [...pxWhere(rows, (c, x, y) => 'yof'.includes(c) && y < 5, (c, x, y) => (x + y) & 1 ? '@' : '!'), ...pxWhere(rows, c => c === 'e', '@')]},

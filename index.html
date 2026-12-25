@@ -5605,6 +5605,8 @@ const COG = (() => {
       thud: () => { const t = ac.currentTime; osc(sfx, 'triangle', 80, t, .25, .3, 38); noise(sfx, t, .18, .2, 'lowpass', 800, 100); },
       bang: () => { const t = ac.currentTime; noise(sfx, t, .1, .14, 'lowpass', 1600, 200); osc(sfx, 'p50', 150, t, .07, .07, 60); },
       arc: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 60, t, .6, .05, 120); noise(sfx, t, .6, .06, 'highpass', 6000); for (let i = 0; i < 5; i++) noise(sfx, t + Math.random() * .55, .015, .07, 'highpass', 4000); },
+      shift: () => { const t = ac.currentTime; osc(sfx, 'triangle', 110, t, .12, .3, 55); noise(sfx, t, .12, .25, 'bandpass', 900, 300); osc(sfx, 'sawtooth', 90, t + .12, .5, .07, 200); },
+      clutch: () => { const t = ac.currentTime; osc(sfx, 'sine', 880, t, .5, .06, 1320); osc(sfx, 'p12', 1760, t, .3, .03, 2200); noise(sfx, t, .2, .08, 'highpass', 5000); },
       gust: () => { const t = ac.currentTime; noise(sfx, t, 1.4, .16, 'bandpass', 400, 1400); noise(sfx, t + .3, 1.1, .1, 'bandpass', 900, 500); },
       jam: () => { const t = ac.currentTime; for (let i = 0; i < 4; i++) osc(sfx, 'p12', 300 - i * 50, t + i * .05, .05, .09); noise(sfx, t, .25, .2, 'bandpass', 1500, 400); osc(sfx, 'p25', 523, t + .22, .08, .06); osc(sfx, 'p25', 784, t + .3, .12, .06); },
       wave: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 160, t, .6, .1, 60); osc(sfx, 'p25', 1200, t, .3, .04, 300); noise(sfx, t, .4, .12, 'lowpass', 1200, 200); },
@@ -6328,9 +6330,9 @@ const COG = (() => {
     return [3, 4, 5, 6].flatMap(r => full.map(c => ({c, r})));
   };
   const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400], boing: [100, 200], screw: [60, 120],
-    valve: [90, 180], drill: [70, 220], ball: [60, 120], mini: [40, 80], plug: [150, 350], fan: [80, 180], pump: [70, 160], saw: [90, 260], gauge: [100, 240], magnet: [100, 240], blk: [300, 300], pist: [200, 200]};
-  const FOE_HP = {boss: 2, plug: 2, blk: 3, pist: 2};
-  const UPRIGHT = {boing: 1, gauge: 1, magnet: 1, plug: 1, pump: 1, fan: 1, saw: 1, valve: 1, ball: 1, mini: 1};
+    valve: [90, 180], drill: [70, 220], ball: [60, 120], mini: [40, 80], plug: [150, 350], fan: [80, 180], pump: [70, 160], saw: [90, 260], gauge: [100, 240], magnet: [100, 240], blk: [300, 300], pist: [200, 200], gsaw: [300, 300]};
+  const FOE_HP = {boss: 2, plug: 2, blk: 3, pist: 2, gsaw: 3};
+  const UPRIGHT = {gsaw: 1, boing: 1, gauge: 1, magnet: 1, plug: 1, pump: 1, fan: 1, saw: 1, valve: 1, ball: 1, mini: 1};
   // the order pics unlock in: the further down, the tougher the stages get
   const TIER = {gear: 0, nut: 1, bolt: 2, wrench: 3, spring: 4, snail: 5, piston: 6, rex: 7, grem: 8, rocket: 9, knight: 10, logo: 11};
   // which new faces can stand in for which old ones, and from which stage each turns up
@@ -6646,6 +6648,10 @@ const COG = (() => {
     // collisions: shots vs foes
     for (const s of shots) {
       if (s.hop) continue;
+      if (BOSS && BOSS.clutchOn && !BOSS.dying && Math.abs(s.x - BOSS.x) < 49 && Math.abs(s.y - BOSS.y) < 23) {   // clutch in: your shot bounces straight back at you
+        s.hit = true; AU.fx('clink'); burst(s.x, s.y, ['#ffffff', '#38d6ff'], 4, 1.2);
+        const dx = P.x - s.x, dy = Math.max(30, P.y - s.y), m = Math.hypot(dx, dy); eshots.push({x: s.x, y: s.y + 8, vx: dx / m * 2.3, vy: dy / m * 2.3, k: 'spark'}); continue;
+      }
       if (BOSS && !BOSS.dying && !foes.some(e => e.t === 'mech' && Math.abs(s.x - e.x) < e.hw && Math.abs(s.y - e.y) < e.hh) && bossHull(s.x, s.y)) { s.hit = true; AU.fx('clink'); burst(s.x, s.y - 2, ['#ffffff', '#c5cee6'], 3, 1); continue; }
       for (const e of foes) {
         if (e.dead || e.y < -8) continue;
@@ -6696,7 +6702,7 @@ const COG = (() => {
 
     // player death sequence
     if (mode === 'dead') {
-      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck' || f.t === 'mech' || f.t === 'blk' || f.t === 'mini' || f.t === 'pist') || mt > 360)) {
+      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck' || f.t === 'mech' || f.t === 'blk' || f.t === 'mini' || f.t === 'pist' || f.t === 'gsaw') || mt > 360)) {
         if (G.lives > 0) { mode = 'ready'; mt = 0; eshots = []; }
         else { mode = 'over'; mt = 0; AU.play(SONGS.over); saveBest(); }
       }
@@ -6830,8 +6836,8 @@ const COG = (() => {
     if (hitL.length > 1) G.hs = Math.max(G.hs, 3);
   };
   /* ---- BOSSES: a different machine every 4th stage, each one a character from the home-page animations ----
-     stage 3 GEARBOX · 7 STRANDBEAST (the walking linkage) · 11 MAX MOMENT (the loaded beam) · 15 BIG BANG (the radial engine), then round again, tougher */
-  const BOSS_KINDS = ['gear', 'beest', 'beam', 'engine'];
+     stage 3 STRANDBEAST (the walking linkage) · 7 MAX MOMENT (the loaded beam) · 11 BIG BANG (the radial engine) · 15 GEARBOX (the final transmission), then round again, tougher */
+  const BOSS_KINDS = ['beest', 'beam', 'engine', 'gear'];
   const BOSS_NAME = {gear: 'GEARBOX', beest: 'STRANDBEAST', beam: 'MAX MOMENT', engine: 'BIG BANG'};
   const BOSS_OPEN = {gear: 'CORE EXPOSED!', beest: 'HAYWIRE!', beam: 'CRACKED!', engine: 'REDLINE!'};
   const BOSS_EXT = {gear: [42, 0, 18], beest: [62, 20, 30], beam: [74, 8, 12], engine: [36, 0, 36]};
@@ -6866,7 +6872,7 @@ const COG = (() => {
   const spawnBoss = () => {
     const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .03, H_ = v => Math.round(v * hm);
     BOSS = {kind, x: W / 2, y: -50, ty: 60, t: 0, lv, mk: Math.floor((st - 3) / 16), agg: 1 - tier * .01, rage: false, dying: 0, open: false, fL: 70, fR: 110, fan: 60};
-    if (kind === 'gear') { const hg = v => Math.round(v * (1 + tier * (st > 3 ? .045 : .02))); foes.push(mkPart('L', -35, 12, hg(14 + lv * 6), 11, 10), mkPart('R', 35, 12, hg(14 + lv * 6), 11, 10), mkPart('C', 0, 4, hg(40 + lv * 16), 12, 12, true)); }
+    if (kind === 'gear') { Object.assign(BOSS, {gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -35, 12, H_(16 + lv * 7), 11, 10), mkPart('R', 35, 12, H_(16 + lv * 7), 11, 10), mkPart('C', 0, 4, H_(44 + lv * 16), 12, 12, true)); }
     else if (kind === 'beest') {
       Object.assign(BOSS, {y: -70, ty: 60, th: 0, dir: 1, punchT: 110, pun: [], dy: 0, dv: 0, an: 0, av: 0, feet: {}, zapT: 90, blink: 0, gustT: 380, gust: 0, gdir: 1, wind: 0, sail: 0, stun: 0});
       foes.push(mkPart('L', -BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('R', BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('C', 0, -1, H_(24 + lv * 7), 17, 11, true));
@@ -7262,6 +7268,89 @@ const COG = (() => {
     });
   };
 
+
+  /* -- GEARBOX, the final transmission. It works up through the gears as it takes damage:
+        1ST: two meshed turrets.   2ND: kill one and the other FREEWHEELS, spinning out spirals.
+        3RD: the core opens.       OVERDRIVE: it SLAMS down at you, and if it misses it's GROUNDED (double damage).
+        All the way through: it TOSSES ricocheting gear saws, and engages the CLUTCH, which bounces your shots back at you. Hold fire! -- */
+  const GEAR_LBL = ['1ST', '2ND', '3RD', 'OD!'];
+  const gearShift = (B, n) => { if (n <= B.gearN) return; B.gearN = n; B.clunk = 44; popup(W / 2, 112, n === 4 ? 'OVERDRIVE!' : GEAR_LBL[n - 1] + ' GEAR!', n === 4 ? '#ff4f45' : '#ffd23f', 70); AU.fx('shift'); G.shake = Math.max(G.shake, 10); B.clutch = 0; B.clutchOn = false; };
+  const gearToss = B => {
+    const C = bp('C') || {x: B.x, y: B.y};
+    foes.push({t: 'gsaw', st: 'pist', x: C.x, y: C.y + 14, vx: (P.x > C.x ? 1 : -1) * rnd(1.2, 1.9), vy: rnd(1, 1.3), a: 0, va: .3, hp: 3, hw: 7, hh: 7, bn: 3, flash: 0, fo: 0});
+    popup(C.x, C.y + 26, 'GEAR TOSS!', '#ff9a3c', 34); AU.fx('fling');
+  };
+  const gearUpd = (B, act) => {
+    const L = bp('L'), R = bp('R'), C = bp('C');
+    // which gear is it in?
+    const n = !B.open ? (L && R ? 1 : 2) : (C && C.hp < C.hpMax * .4 ? 4 : 3);
+    if (n > B.gearN) gearShift(B, n);
+    if (B.gearN === 4) B.rage = true;
+    // movement: sways, faster each gear; holds still while slamming
+    if (!B.lunge) { B.ph = (B.ph || 0) + 1 / [66, 58, 52, 40][B.gearN - 1]; B.x = W / 2 + Math.sin(B.ph) * (B.open ? 50 : 46); }
+    if (B.grounded > 0) {   // GROUNDED after a missed slam: stuck at the bottom, sparking, taking double damage
+      B.grounded--;
+      if (!(B.grounded % 4) && parts.length < 250) parts.push({x: B.x + rnd(-44, 44), y: B.y + 20, vx: rnd(-1, 1), vy: rnd(-1.6, -.4), life: 16, max: 16, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+      if (!B.grounded) { B.lunge = {ph: 3, t: 0}; AU.fx('rev'); }
+      return;
+    }
+    if (B.lunge) {   // the SLAM: warning column, crash down to your row, then climb back up
+      const lg = B.lunge; lg.t++;
+      if (lg.ph === 0) { B.x += ((frameN & 2) ? 1 : -1) * .6; if (lg.t > 46) { lg.ph = 1; lg.t = 0; AU.fx('sawgo'); } }
+      else if (lg.ph === 1) {
+        B.y += 5.5;
+        if (canHurt() && Math.abs(P.x - B.x) < 44 && B.y + 21 > P.y - 6) { hurtPlayer(); lg.hitP = true; }
+        if (B.y >= P.y - 18) {
+          B.y = P.y - 18; G.shake = 18; AU.fx('punch'); burst(B.x, B.y + 22, ['#ffffff', '#ffd23f', '#9aa3c7'], 24, 2.4);
+          [-1, 1].forEach(d => { for (let k = 0; k < 3; k++) eshots.push({x: B.x + d * 30, y: B.y + 18, vx: d * (.8 + k * .5), vy: -2.2 - k * .3, g: .08, k: 'rivet'}); });
+          if (lg.hitP) { lg.ph = 3; lg.t = 0; } else { B.lunge = null; B.grounded = 100; popup(W / 2, 150, 'GROUNDED!  x2 DAMAGE', '#4ee08a', 80); AU.fx('stall'); }
+        }
+      } else if (lg.ph === 3) { B.y -= 2.4; if (B.y <= B.ty) { B.y = B.ty; B.lunge = null; B.lungeT = 330 * B.agg; } }
+      return;
+    }
+    if (!act) return;
+    if (B.clunk > 0) { B.clunk--; return; }   // a breath between gears
+    // CLUTCH: the plate glows blue, then every shot that hits it bounces straight back at you
+    if (B.gearN >= 2) {
+      if (B.clutch > 0) { B.clutch--; if (B.clutch === 100) { B.clutchOn = true; AU.fx('clutch'); } if (!B.clutch) { B.clutchOn = false; B.clutchT = (B.gearN >= 3 ? 400 : 460) * B.agg; } }
+      else if (--B.clutchT <= 0) { B.clutch = 130; popup(W / 2, 120, 'CLUTCH IN: HOLD FIRE!', '#38d6ff', 80); AU.fx('creak'); }
+    }
+    if (--B.tossT <= 0) { gearToss(B); B.tossT = (B.gearN >= 3 ? 230 : 300) * B.agg; }
+    const fire = !B.clutchOn;
+    if (B.gearN <= 2) {
+      // 1ST: meshed turrets trade aimed bursts; every fourth is a wide fan
+      [[L, 'fL'], [R, 'fR']].forEach(([T, k]) => {
+        if (!T || --B[k] > 0) return;
+        const free = B.gearN === 2;
+        if (fire) { if ((B.vol = (B.vol || 0) + 1) % 4 === 0) { for (let q = -2; q <= 2; q++) { const a = Math.atan2(P.y - T.y, P.x - T.x) + q * .3, sp = 1.6 + B.lv * .1; eshots.push({x: T.x, y: T.y + 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); } } else aimed3(T.x, T.y); AU.fx('eshot'); }
+        B[k] = (free ? 62 : 96 - B.lv * 6) * B.agg;
+      });
+      // 2ND: the surviving turret FREEWHEELS, spitting a two-armed spiral in bursts
+      if (B.gearN === 2 && fire) { const T = L || R; if (T && B.t % 210 < 70 && !(B.t % 7)) { const a = B.t * .13; [a, a + Math.PI].forEach(q => eshots.push({x: T.x, y: T.y, vx: Math.cos(q) * 1.3, vy: Math.sin(q) * 1.3 + .2})); } }
+    } else if (C) {
+      // 3RD and OVERDRIVE: the open core: rotating rings, a grinding spiral, and saw blades called in
+      if (fire && --B.fan <= 0) { ringShot(C.x, C.y + 4, B.gearN === 4 ? 10 : 8, B.t * .07, 1.4 + B.lv * .1); B.fan = (B.gearN === 4 ? 70 : 88) * B.agg; AU.fx('eshot'); }
+      if (fire && B.t % 240 < 100 && !(B.t % 7)) { const a = -B.t * .1; [a, a + Math.PI].forEach(q => eshots.push({x: C.x, y: C.y, vx: Math.cos(q) * 1.25, vy: Math.sin(q) * 1.25 + .15})); }
+      if (!(B.t % 450)) callIn('saw', 3);
+      if (B.gearN === 4 && !B.clutch && --B.lungeT <= 0) { B.lunge = {ph: 0, t: 0}; popup(B.x, B.y + 40, 'SLAM!', '#ff4f45', 46); AU.fx('windup'); }
+    }
+  };
+  const drawGearFx = B => {
+    const x = Math.round(B.x), y = Math.round(B.y);
+    if (B.lunge && B.lunge.ph === 0 && (frameN >> 2) & 1) {   // the slam's landing zone
+      ctx.fillStyle = '#ff4f45'; for (let q = y + 26; q < P.y + 6; q += 6) { ctx.fillRect(x - 44, q, 2, 2); ctx.fillRect(x + 43, q, 2, 2); }
+      ctx.globalAlpha = .12; ctx.fillRect(x - 44, y + 24, 89, P.y + 6 - y - 24); ctx.globalAlpha = 1;
+    }
+    if (B.clutch > 0) {   // the clutch plate: a flicker of warning, then a solid blue shimmer over the whole housing
+      const on = B.clutchOn; if (on || (frameN >> 2) & 1) {
+        ctx.globalAlpha = on ? .32 : .18; ctx.fillStyle = '#38d6ff'; ctx.fillRect(x - 49, y - 23, 98, 46);
+        ctx.globalAlpha = on ? .7 : .4; ctx.fillStyle = '#bff4ff'; for (let k = -60; k < 60; k += 9) { const o = (k + frameN) % 90 - 45; for (let q = 0; q < 46; q += 2) { const px = x + o + q * .5 - 12; if (px > x - 49 && px < x + 49) ctx.fillRect(Math.round(px), y - 23 + q, 1, 1); } }
+        ctx.globalAlpha = 1; ctx.fillStyle = '#38d6ff'; ctx.fillRect(x - 49, y - 23, 98, 1); ctx.fillRect(x - 49, y + 22, 98, 1); ctx.fillRect(x - 49, y - 23, 1, 46); ctx.fillRect(x + 48, y - 23, 1, 46);
+      }
+    }
+    if (B.gearN === 2) { const T = bp('L') || bp('R'); if (T) { ctx.fillStyle = '#ffd23f'; for (let k = 0; k < 6; k++) { const a = frameN * .3 + k * TAU / 6; ctx.fillRect(Math.round(T.x + Math.cos(a) * 13), Math.round(T.y + Math.sin(a) * 13), 2, 2); } } }
+    if (B.grounded) { for (let k = 0; k < 3; k++) { const a = frameN * .15 + k * TAU / 3; ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(x + Math.cos(a) * 20) - 1, Math.round(y - 26 + Math.sin(a) * 3), 3, 1); ctx.fillRect(Math.round(x + Math.cos(a) * 20), Math.round(y - 27 + Math.sin(a) * 3), 1, 3); } if ((frameN >> 3) & 1) txt('x2', x, y - 40, '#4ee08a', 'center'); }
+  };
   const BUPD = {gear: null, beest: beestUpd, beam: beamUpd, engine: engineUpd};
   const bossUpdate = () => {
     if (G.bossSt && !BOSS && !G.bossDone && mode === 'play' && G.t >= 70) spawnBoss();
@@ -7280,22 +7369,7 @@ const COG = (() => {
       bossFollow(); return;
     }
     const act = mode === 'play' && P.alive;
-    if (B.kind === 'gear') {
-      B.ph = (B.ph || 0) + 1 / (B.open ? (B.rage ? 40 : 56) : 66); B.x = W / 2 + Math.sin(B.ph) * (B.open ? 50 : 46);
-      bossFollow();
-      if (!act) return;
-      const L = bp('L'), R = bp('R'), C = bp('C');
-      if (!B.open) {   // phase 1: the turrets fire aimed bursts
-        if (L && --B.fL <= 0) { aimed3(L.x, L.y); B.fL = (100 - B.lv * 8) * B.agg; AU.fx('eshot'); }
-        if (R && --B.fR <= 0) { aimed3(R.x, R.y); B.fR = (100 - B.lv * 8) * B.agg; AU.fx('eshot'); }
-      } else if (C) {   // phase 2+: the open core sprays rotating rings and calls in help
-        if (!B.rage && C.hp < C.hpMax * .4) { B.rage = true; popup(W / 2, 96, 'OVERHEATING!', '#ff4f45', 80); AU.fx('expose'); G.shake = 10; }
-        if (--B.fan <= 0) { ringShot(C.x, C.y + 4, B.rage ? 10 : 8, B.t * .07, 1.5 + B.lv * .15); B.fan = (B.rage ? 54 : 76) * B.agg; AU.fx('eshot'); }
-        if (B.rage && !(B.t % 160)) aimed3(C.x, C.y);
-        if (!(B.t % 420)) callIn('nut', 4);
-      }
-      return;
-    }
+    if (B.kind === 'gear') { gearUpd(B, act); bossFollow(); return; }
     BUPD[B.kind](B, act);
     bossFollow();
   };
@@ -7310,6 +7384,8 @@ const COG = (() => {
         popup(e.x, e.y + 18, 'JAMMED!', '#4ee08a', 60); AU.fx('jam'); burst(e.x, e.y, ['#ffffff', '#4ee08a', '#ffd23f'], 14, 1.8); G.shake = Math.max(G.shake, 6); addScore(500);
       }
     }
+    if (BOSS && BOSS.clutchOn && dmg > 0) { e.flash = 3; AU.fx('clink'); return; }
+    if (BOSS && BOSS.grounded > 0 && e.part === 'C') dmg *= 2;
     e.hp -= dmg; e.flash = 6; if (dmg) { AU.fx('clank'); burst(e.x, e.y, ['#ffffff', e.part === 'C' ? '#ff4f45' : '#ffd23f'], 4, 1.2); }
     if (e.hp > 0) return;
     e.dead = true; G.chain++; G.chainT = 90;
@@ -7331,7 +7407,7 @@ const COG = (() => {
         if (eng) { B.fan = 60; B.arcT = Math.min(B.arcT, 60); if (C) { C.hw = 12; C.hh = 12; } }
       }
     }
-    if (e.part === 'C') { B.dying = 100; eshots = []; foes.forEach(f => { if (f.t === 'blk') f.dead = true; }); if (B.pun) B.pun = []; if (B.arcs) B.arcs = []; if (B.waves) B.waves = []; B.wind = 0; foes.forEach(f => { if (f.t === 'pist') f.dead = true; }); }
+    if (e.part === 'C') { B.dying = 100; eshots = []; foes.forEach(f => { if (f.t === 'blk') f.dead = true; }); if (B.pun) B.pun = []; if (B.arcs) B.arcs = []; if (B.waves) B.waves = []; B.wind = 0; foes.forEach(f => { if (f.t === 'pist' || f.t === 'gsaw') f.dead = true; }); if (B.kind === 'gear') { B.clutch = 0; B.clutchOn = false; B.lunge = null; B.grounded = 0; } }
   };
   const drawBoss = () => {
     const B = BOSS; if (!B) return;
@@ -7373,8 +7449,8 @@ const COG = (() => {
     let hp = 0, mx = 0; for (const f of foes) if (f.t === 'mech') { hp += Math.max(0, f.hp); mx += f.hpMax; }
     if (!BOSS) return; if (!mx) mx = 1;
     const w = 150, x0 = (W - w) >> 1, y0 = 26;
-    const angry = BOSS.rage || (BOSS.open && BOSS.kind !== 'gear');
-    txt(BOSS_NAME[BOSS.kind] + ' MK-' + ROMAN[Math.min(BOSS.mk, 6)], W / 2, y0 - 1, angry ? '#ff4f45' : '#ffd23f', 'center');
+    const angry = BOSS.rage || (BOSS.open && BOSS.kind !== 'gear') || BOSS.grounded > 0;
+    txt(BOSS_NAME[BOSS.kind] + ' MK-' + ROMAN[Math.min(BOSS.mk, 6)] + (BOSS.kind === 'gear' ? ' ' + GEAR_LBL[BOSS.gearN - 1] : ''), W / 2, y0 - 1, angry ? '#ff4f45' : '#ffd23f', 'center');
     ctx.fillStyle = '#14122b'; ctx.fillRect(x0 - 1, y0 + 9, w + 2, 6); ctx.fillStyle = '#3a2152'; ctx.fillRect(x0, y0 + 10, w, 4);
     ctx.fillStyle = angry ? ((frameN >> 2) & 1 ? '#ff4f45' : '#ffd23f') : '#ff4d8d'; ctx.fillRect(x0, y0 + 10, Math.round(w * hp / mx), 4);
   };
@@ -7634,6 +7710,7 @@ const COG = (() => {
     if (e.t === 'gauge') fr = e.st === 'dive' && !e.rang ? ((frameN >> 1) & 1) : 0;
     if (e.t === 'blk') return SPR.blk[e.c];
     if (e.t === 'pist') return SPR.pist;
+    if (e.t === 'gsaw') return SPR.saw[(frameN >> 1) & 1];
     return SPR[e.t][fr];
   };
   const draw = () => {
@@ -7657,7 +7734,7 @@ const COG = (() => {
     // capsules
     caps.forEach(c => { if ((c.t >> 2) & 1 || c.y < 240) spr(SPR.cap[c.k], c.x, c.y); });
     // foes
-    if (mode !== 'over') drawBoss();
+    if (mode !== 'over') { drawBoss(); if (BOSS && BOSS.kind === 'gear') drawGearFx(BOSS); }
     if (mode !== 'over') for (const e of foes) {
       if (e.t === 'mech') continue;
       const img = foeImg(e);

@@ -1066,17 +1066,13 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .pfm-wrench .pa-wink{animation:pfwink 3.4s steps(1) infinite}
 .pfm-grem{animation:pfjit 1.9s steps(1) infinite}
 .pfm-grem .pa-twitch{animation:pftwitch 2.3s steps(1) infinite}
-.pau{animation:pfaura 1.7s ease-in-out infinite}
-.paw rect{opacity:0;animation:pfwisp 1.5s linear infinite}
 .pfm-grem .pa-spk{animation:pfalt .3s steps(1) infinite}
 .pfm-grem .pa-flk{animation:pfflk 2.7s steps(1) infinite}
-.pfm-piston{animation:pfbob 1.5s steps(1) infinite}
 .pfm-piston .pa-tail{animation:pfalt .5s steps(1) infinite}
 .pfm-piston .pa-glint{animation:pfglint 3.1s steps(1) infinite}
 .pfm-snail{animation:pfrev 2.6s steps(1) infinite}
 .pfm-snail .pa-flm{animation:pfalt .22s steps(1) infinite}
 .pfm-snail .pa-glare{animation:pfglare 2.6s steps(1) infinite}
-.pfm-knight{animation:pfbob 2.4s steps(1) infinite}
 .pfm-knight .pa-eye{animation:pfsans 4.6s steps(1) infinite}
 .pfm-rex{animation:pfroar 3.2s steps(1) infinite}
 .pfm-rex .pa-eye{animation:pfalt 1.3s steps(1) infinite}
@@ -1090,8 +1086,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 @keyframes pfzip{0%,100%{transform:none}50%{transform:translateY(-1px)}}
 @keyframes pfjit{0%,100%{transform:none}8%{transform:translate(1px,0)}11%{transform:translate(-1px,-1px)}14%{transform:none}40%{transform:translateY(-1px)}52%{transform:none}70%{transform:translate(-1px,0)}72%{transform:translate(1px,1px)}74%{transform:translate(0,-1px)}77%{transform:none}}
 @keyframes pftwitch{0%,30%{opacity:0}31%,34%{opacity:1}35%,64%{opacity:0}65%,67%{opacity:1}68%,70%{opacity:0}71%,73%{opacity:1}74%,100%{opacity:0}}
-@keyframes pfaura{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes pfwisp{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
 @keyframes pfalt{0%,49%{opacity:0}50%,100%{opacity:1}}
 @keyframes pfflk{0%,78%{opacity:0}79%,81%{opacity:1}82%,84%{opacity:0}85%,90%{opacity:1}91%,100%{opacity:0}}
 @keyframes pfglint{0%,86%{opacity:0}87%,93%{opacity:1}94%,100%{opacity:0}}
@@ -4062,16 +4056,18 @@ const PFART = {
     '..b..........b......', '.c.....kkkkkk.c.....', 'ccc..kkwwlllLkkccc..', '.c..kwwlllkkkkLkc...', 'b..kwkklllllllLLkb..', '..kwlllkkllkkkllLk..', '..kwllllllkWWWklLk..', 'c.kllkkkllkWkWkllLk.',
     '.ckllkWkllkWWWklLLkc', 'c.kLklkllllkkklkLokb', '..kLlkkkkkkkkkklLokc', '..kLLkWWkWWkWWkLook.', '...kLLkWkWWkWkLook..', '....kLLLkkkkkLook...', '.....kksshssSkk.....', '......kyyyyyYk......',
     '......kSsssSSk......', '......kyyyyyYk......', '.......kSssSk.......', '........kkkk........']},
-  piston: {bg: '#0f1830', p: {h: '#2c4a78', l: '#4f78b8', d: '#172a4a', n: '#202a44', N: '#141b30', r: '#ff3d4d', R: '#a3122a', s: '#c5cee6', y: '#ffd23f', c: '#38d6ff', W: '#ffffff', m: '#f5eafd', o: '#ffffff'}, r: [
+  piston: {bg: '#0b0f1c', p: {h: '#2d3550', l: '#5a6890', d: '#161a2a', n: '#202638', N: '#11141f', r: '#b3203a', R: '#5e0f1c', s: '#c5cee6', y: '#9aa6c4', c: '#7fd0ff', W: '#eaf6ff', m: '#f5eafd', o: '#ffffff'}, r: [
     '..................ky', '.....kkkkkkkk....kRk', '...kkhllllhhhkk.krk.', '..khllhhhhhhhhhkyy..', '..khlhhhhhhhhhhdk...', '.krrrrrrksyskrrrrk..', '.kRRRRRRkyskyRRRRkrk', '..khhhhhkkkkkhhhdkRr',
-    '..khhckkkkkkkckhdk.R', '..khkcWckkkcWckkdk..', '..khkkkkkkkkkkkkdk..', '..khnnnnnnnnnnnndk..', '..khnnNnnNNnnNnndk..', '...khnnnnnnnnnndk...', '...kdhhhhhhhhhhdk...', '..kkkddddddddddkkk..',
+    '..khhkkkkkkkkkkhdk.R', '..khkWcWkkkWcWkkdk..', '..khkkkkkkkkkkkkdk..', '..khnnnnnnnnnnnndk..', '..khnnNnnNNnnNnndk..', '...khnnnnnnnnnndk...', '...kdhhhhhhhhhhdk...', '..kkkddddddddddkkk..',
     '.khhhhhhhkkhhhhhhhk.', 'khhlhhhhkrrkhhhhhdhk', 'khlhhhhhhkkhhhhhhhdk', 'khhhhhhhhhhhhhhhhhdk']},
   snail: {bg: '#22100e', p: {r: '#e8303d', R: '#8f1a22', h: '#ff7a7a', s: '#c5cee6', S: '#6f7aa3', w: '#ffffff', y: '#ffd23f', o: '#ff7a1a', f: '#ff4f45', c: '#eef1fb', e: '#ffe66b', m: '#3a0f14', b: '#2b2b3a'}, r: [
     '.y................y.', 'yoy..kkkkkkkkkk..yoy', 'ofo.kSwkkkkkkwSk.ofo', '.o..kssssssssssk..o.', 'kfk.kkkkkkkkkkkk.kfk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kwSwSwSwSwSk.ksk', 'ksk.kkkkkkkkkkkk.ksk',
     'kskkrrhhrrbrrhhrrksk', 'kssrrrrrrrbrrrrrrssk', '.kskkkkrrrrrrkkkksk.', '.kskeekkrrrrkkeeksk.', '.ksrkekrrrrrrkekrsk.', '..krrrrrrrrrrrrrrk..', '..krkkkkkkkkkkkkrk..', '..krkwcwcwcwcwckrk..',
     '..krkkkkkkkkkkkkrk..', '..kRRRRRRRRRRRRRRk..', '..kmmmmmmmmmmmmmmk..', '...kkkkkkkkkkkkkk...']},
-  knight: {bg: '#1a0f14', p: {a: '#3d4466', b: '#5b6390', h: '#8a93b8', l: '#c5cee6', g: '#ffd23f', d: '#c99a1a', e: '#ff3d4d', w: '#ffe0e0', r: '#e0303a', q: '#8f1a22', o: '#efe3c4', n: '#b5a47a'}, r: [
-    '.........rr.........', '........rrqr........', '........rqqr........', '.o......kkkk......o.', '.on...kkhhhhkk...no.', '..on.khhlhhhhhk.no..', '..onkhhhhgghhhhkno..', '...nkbhhgddghhbkn...', '....kbbhhgghhbbk....', '....kkkkkkkkkkkk....', '....kkkkkkkkkkkk....', '....kkkkkkkkkkkk....', '....kbbhhhhhhbbk....', '....kbkkkkkkkkbk....', '...gkabbbbbbbbakg...', '.kkgddkkkkkkkkddgkk.', 'khhlhhbkaaaakbhhlhhk', 'kbbbbbbkaaaakbbbbbbk', '.kkkkkk.kkkk.kkkkkk.', '....................']},
+  knight: {bg: '#0c0d14', p: {a: '#22273a', b: '#363e56', h: '#5a6584', l: '#c9d3ee', g: '#c5cee6', d: '#6f7a98', e: '#ff3d4d', w: '#ffe0e0', r: '#9b1b2a', q: '#4f0d17', o: '#6d7590', n: '#3b4154'}, r: [
+    '.........rr.........', '........rrqr........', '........rqqr........', '.o......kkkk......o.', '.on...kkhhhhkk...no.', '..on.khhlhhhhhk.no..', '..onkhhhhgghhhhkno..', '...nkbhhgddghhbkn...',
+    '....kbbhhgghhbbk....', '....kbbhhhhhhbbk....', '....kkkkkkkkkkkk....', '....kbbbhkkhbbbk....', '....kabbhkkhbbak....', '....kaabbkkbbaak....', '...gkaabbbbbbaakg...', '.kkgddkkkkkkkkddgkk.',
+    'khhlhhbkaaaakbhhlhhk', 'kbbbbbbkaaaakbbbbbbk', '.kkkkkk.kkkk.kkkkkk.', '....................']},
   rex: {bg: '#120a26', p: {v: '#7a45ff', V: '#3d1f99', u: '#b79dff', U: '#e4d8ff', s: '#c5cee6', S: '#6f7aa3', h: '#eef1fb', n: '#ff4df0', N: '#a01fd0', W: '#ffffff', m: '#1a0830', g: '#ffb3fa', y: '#ffd23f'}, r: [
     '..k..k..............', '.knkknk.............', '.knNknNkkkkkk.......', '..kvvvvvvvuuukkk....', '.kvvvvvvvvvvvvvuukk.', 'nkVvvvvvkkkkkvvvvvuk', 'kkVvvvvkWWgnkkvvvvvk', 'nkVvvvvvkkkkvvvvvkvk',
     'kkVVvvvvvvvvvvvvvvvk', 'nkVVvvvvvkkkkkkkkkkk', 'kkVVVvvvkhkkhkkhkkhk', '.khVVvvkmhmmhmmhmmk.', 'nkVVVvvkgnnnnnnnnnk.', 'kkkkVVvkNnnnnnnnnNk.', 'nkVVVVvvkhmmhmmhmhk.', 'kkhVVVVvvkkhkkhkkhk.',
@@ -4118,24 +4114,6 @@ const PFANI = {
   rex: [['pa-eye', () => [[8, 6, 'W'], [9, 6, 'W'], [10, 6, 'W'], [11, 6, 'g']]], ['pa-maw', A => pxw(A, (c, x, y) => y >= 11 && y <= 13 && c === 'n', 'g')]],
   rocket: [['pa-thr', A => pxw(A, (c, x, y) => y >= 16 && 'yof'.includes(c), c => ({y: 'o', o: 'y', f: 'y'})[c])]]
 };
-// glowing auras: a pulsing outline hugging the character plus wisps drifting up off it
-const PFAURA = {piston: ['#38d6ff', '#bff4ff'], knight: ['#ff3d4d', '#ff9a3c']};
-const auraRings = A => {
-  const N = A.r.length, on = (x, y) => x >= 0 && y >= 0 && x < N && y < N && A.r[y][x] !== '.', r1 = [], r2 = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (on(x, y)) continue;
-    let d = 9; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (on(x + dx, y + dy)) d = Math.min(d, Math.abs(dx) + Math.abs(dy));
-    if (d === 1) r1.push([x, y]); else if (d === 2) r2.push([x, y]);
-  }
-  return [r1, r2];
-};
-const pfAura = (id, A) => {
-  const C = PFAURA[id]; if (!C) return '';
-  const [r1, r2] = auraRings(A), R = (x, y, c, op) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}" opacity="${op}"/>`;
-  let o = '<g class="pau">' + r2.map(([x, y]) => R(x, y, C[0], .28)).join('') + r1.map(([x, y]) => R(x, y, C[0], .7)).join('') + '</g><g class="paw">';
-  r2.filter(([x, y], i) => y < A.r.length - 3 && i % 5 === 2).slice(0, 6).forEach(([x, y], i) => { o += `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[i & 1]}" style="animation-delay:-${(i * .37).toFixed(2)}s"/>`; });
-  return o + '</g>';
-};
 const SILBG = '#1c2547', SILF = '<filter id="pfsil" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .04 0 0 0 1 0"/></filter>';
 const pfpBody = (id, sil) => {
   const g = f => sil ? `${SILF}<g filter="url(#pfsil)">${f}</g>` : f;
@@ -4146,7 +4124,7 @@ const pfpBody = (id, sil) => {
   let o = `<rect width="${N}" height="${N}" fill="${sil ? SILBG : A.bg}"/>`;
   if (sil) { o += SILF + '<g filter="url(#pfsil)">'; A.r.forEach((row, y) => { for (let x = 0; x < N; x++) if (row[x] !== '.') o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#05050a"/>`; }); return o + '</g>'; }
   if (PFTIER[id] >= 10000) o += `<g class="pfs" transform="scale(${z})"><rect x="1" y="2" width="1" height="1" fill="#fff"/><rect x="14" y="4" width="1" height="1" fill="#ffd23f"/><rect x="2" y="13" width="1" height="1" fill="#38d6ff"/><rect x="13" y="14" width="1" height="1" fill="#fff"/></g>`;
-  o += `<g class="pfb pfm-${id}">` + pfAura(id, A);
+  o += `<g class="pfb pfm-${id}">`;
   A.r.forEach((row, y) => { for (let x = 0; x < N; x++) { const c = row[x]; if (c !== '.') o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c === 'k' ? PFK : A.p[c]}"/>`; } });
   (PFANI[id] || []).forEach(([cls, f]) => { o += `<g class="pfo ${cls}">`; f(A).forEach(([x, y, c]) => { o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c === 'k' ? PFK : c === '.' ? A.bg : A.p[c]}"/>`; }); o += '</g>'; });
   return o + '</g>';
@@ -5920,14 +5898,14 @@ const COG = (() => {
     grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 18, cap: 2,                                  // lightning that arcs through the three closest enemies
       alt: rows => pxWhere(rows, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c'),
       fire: rows => [...pxWhere(rows, c => c === 'l', '!'), ...pxWhere(rows, c => c === 'c' || c === 'b', '@')]},
-    piston: {glow: '#38d6ff', em: [[9.5, 6]], spread: true, cd: 10, cap: 1, aura: '#38d6ff', aura2: '#bff4ff',                                     // ninja: three shurikens fanned out
+    piston: {glow: '#38d6ff', em: [[9.5, 6]], spread: true, cd: 10, cap: 1,                                     // ninja: three shurikens fanned out
       alt: [[18, 6, 'k'], [19, 6, '.'], [18, 7, 'r'], [19, 7, 'r'], [19, 8, '.'], [18, 8, 'R'], [18, 9, 'R']],   // headband tails flutter
       blink: rows => pxWhere(rows, (c, x, y) => (y === 8 || y === 9) && (c === 'c' || c === 'W'), 'k'),
       fire: rows => [...pxWhere(rows, (c, x, y) => (y === 8 || y === 9) && (c === 'c' || c === 'W'), '@'), [9, 5, '!'], [10, 5, '!'], [9, 6, '!'], [10, 6, '!']]},
     snail: {glow: '#ff9a3c', em: [[9.5, 1]], shake: true, boom: 10,                                // fireballs out of the blower scoop, zoomie pipes flare, the whole engine shudders
       blink: rows => pxWhere(rows, c => c === 'e', 'R'),
       fire: rows => [...pxWhere(rows, (c, x, y) => 'yof'.includes(c) && y < 5, (c, x, y) => (x + y) & 1 ? '@' : '!'), ...pxWhere(rows, c => c === 'e', '@')]},
-    knight: {glow: '#ff4f45', em: [[19, 4]], fp: 4, guard: true, aura: '#ff3d4d', aura2: '#ff9a3c',                                      // a free guard every stage; one red eye burns while it holds
+    knight: {glow: '#ff4f45', em: [[19, 4]], fp: 4, guard: true,                                      // a free guard every stage; one red eye burns while it holds
       idle: [[19, 5, '@'], [19, 6, 'l'], [19, 7, 'l'], [19, 8, 'l'], [19, 9, 'l'], [19, 10, 'l'], [19, 11, 'l'], [19, 12, 'l'], [18, 13, 'g'], [19, 13, 'g'], [19, 14, 'q'], [19, 15, 'q']],
       eyeOn: [[11, 10, 'e'], [12, 10, 'w']], eyeHot: [[11, 10, '@'], [12, 10, '@'], [10, 10, 'e'], [13, 10, 'e']]},
     rex: {glow: '#ffb3fa', eye: [9, 6], ab: 'frenzy',                                                  // rears his head up and fires neon from his eye
@@ -6765,13 +6743,11 @@ const COG = (() => {
         const sx = Math.round(P.x) + jx - (shipImg.width >> 1), sy = Math.round(P.y) + rc + bob - (shipImg.height >> 1);
         // aura while an ability is live (or Sir Torque's guard holds)
         const armedS = rig.boom && P.hitN === rig.boom - 1;
-        const auraC = P.fz > 0 ? '#ff4df0' : P.chg > 0 || P.beam > 0 ? '#38d6ff' : armedS ? '#ff7a1a' : infs.length && shipId === 'logo' ? '#ff4f45' : rig.aura || null;
-        if (auraC) {   // a glowing outline; Weldo and Sir Torque always carry one, everyone else while an ability is live
-          const ti = tintOf(shipImg, auraC), still = rig.aura && auraC === rig.aura, o = still ? 1 : 1 + ((frameN >> 2) & 1);
-          const al = still ? (rig.guard && P.shield ? .85 : .6) + .2 * Math.sin(frameN / 8) : .78;
-          ctx.globalAlpha = al; ctx.drawImage(ti, sx - o, sy); ctx.drawImage(ti, sx + o, sy); ctx.drawImage(ti, sx, sy - o); ctx.drawImage(ti, sx, sy + o);
-          ctx.globalAlpha = al * .35; ctx.drawImage(ti, sx - o - 1, sy); ctx.drawImage(ti, sx + o + 1, sy); ctx.drawImage(ti, sx, sy - o - 1); ctx.drawImage(ti, sx - 1, sy - 1); ctx.drawImage(ti, sx + 1, sy - 1); ctx.globalAlpha = 1;
-          if (still && !(frameN % 4) && parts.length < 240) parts.push({x: P.x + rnd(-10, 10), y: P.y + rnd(-6, 9), vx: rnd(-.15, .15), vy: rnd(-1.1, -.45), life: 18, max: 18, c: pick([rig.aura, rig.aura2, rig.aura]), s: 1});
+        const auraC = P.fz > 0 ? '#ff4df0' : P.chg > 0 || P.beam > 0 ? '#38d6ff' : armedS ? '#ff7a1a' : infs.length && shipId === 'logo' ? '#ff4f45' : null;
+        if (auraC) {   // a glowing outline while an ability is live
+          const ti = tintOf(shipImg, auraC), o = 1 + ((frameN >> 2) & 1);
+          ctx.globalAlpha = .78; ctx.drawImage(ti, sx - o, sy); ctx.drawImage(ti, sx + o, sy); ctx.drawImage(ti, sx, sy - o); ctx.drawImage(ti, sx, sy + o);
+          ctx.globalAlpha = .27; ctx.drawImage(ti, sx - o - 1, sy); ctx.drawImage(ti, sx + o + 1, sy); ctx.drawImage(ti, sx, sy - o - 1); ctx.drawImage(ti, sx - 1, sy - 1); ctx.drawImage(ti, sx + 1, sy - 1); ctx.globalAlpha = 1;
           if (P.fz > 0 && !(frameN % 3) && parts.length < 240) parts.push({x: P.x + rnd(-10, 10), y: P.y + rnd(-8, 8), vx: 0, vy: rnd(-1.2, -.5), life: 12, max: 12, c: pick(['#ff4df0', '#ffffff', '#c08bff']), s: 1});
         }
         const showImg = P.chg > 0 && (frameN >> 1) & 1 ? flashOf(shipImg) : shipImg;

@@ -6073,14 +6073,14 @@ const COG = (() => {
   Object.entries(RAW).forEach(([k, pts]) => { PATH[k + 'R'] = spline(pts); PATH[k + 'L'] = spline(pts.map(([x, y]) => [W - x, y])); });
 
   /* ---------------- formation ---------------- */
-  const COLS = 9, SX = 18, X0 = (W - (COLS - 1) * SX) / 2, ROWY = [44, 62, 78, 94, 110];
+  const COLS = 11, SX = 17, X0 = (W - (COLS - 1) * SX) / 2, ROWY = [36, 51, 65, 79, 93, 107, 121];
   const SLOT_ORDER = (t) => {
-    if (t === 'boss') return [3, 5, 1, 7].map(c => ({c, r: 0}));
-    const mid = [3.5, 4.5, 2.5, 5.5, 1.5, 6.5, .5, 7.5], full = [4, 3, 5, 2, 6, 1, 7, 0, 8];
+    if (t === 'boss') return [4, 6, 2, 8, 0, 10].map(c => ({c, r: 0}));
+    const mid = [4.5, 5.5, 3.5, 6.5, 2.5, 7.5, 1.5, 8.5, .5, 9.5], full = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
     if (t === 'gear') return mid.map(c => ({c, r: 1}));
     if (t === 'boing') return mid.map(c => ({c, r: 2}));
-    if (t === 'screw') return full.map(c => ({c, r: 4}));
-    const o = []; [3, 4].forEach(r => full.forEach(c => o.push({c, r}))); return o;
+    if (t === 'screw') return [6, 5].flatMap(r => full.map(c => ({c, r})));   // screws fill from the bottom up, nuts from the top down
+    return [3, 4, 5, 6].flatMap(r => full.map(c => ({c, r})));
   };
   const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400], boing: [100, 200], screw: [60, 120]};
 
@@ -6124,26 +6124,28 @@ const COG = (() => {
       }
     } else {
       const v = (st - 1) % 3, set = [['A', 'B', 'C'], ['D', 'C', 'B'], ['B', 'D', 'A']][v];
-      const g1 = []; for (let i = 0; i < 4; i++) { g1.push({t: 'nut', path: set[0] + 'R'}); g1.push({t: 'gear', path: set[0] + 'L'}); }
-      stream(g1, 30, 8);
-      const g2 = []; for (let i = 0; i < 4; i++) { g2.push({t: 'boss', path: set[1] + 'L'}); g2.push({t: 'gear', path: set[1] + 'L'}); }
-      stream(g2, 230, 9);
-      const g3 = []; for (let i = 0; i < 8; i++) g3.push({t: 'boing', path: set[1] + 'R'});
-      stream(g3, 420, 9);
-      const g4 = []; for (let i = 0; i < (st === 1 ? 7 : 5); i++) g4.push({t: 'nut', path: set[2] + 'R'});
-      stream(g4, 600, 8);
-      const g5 = []; for (let i = 0; i < (st === 1 ? 7 : 9); i++) g5.push({t: st === 1 ? 'nut' : 'screw', path: set[2] + 'L'});
-      stream(g5, 770, 8);
+      const g1 = []; for (let i = 0; i < 6; i++) { g1.push({t: 'nut', path: set[0] + 'R'}); g1.push({t: 'gear', path: set[0] + 'L'}); }
+      stream(g1, 30, 7);
+      const g2 = []; for (let i = 0; i < 6; i++) { g2.push({t: 'boss', path: set[1] + 'L'}); if (i < 4) g2.push({t: 'gear', path: set[1] + 'L'}); }
+      stream(g2, 230, 8);
+      const g3 = []; for (let i = 0; i < 10; i++) g3.push({t: 'boing', path: set[1] + 'R'});
+      stream(g3, 410, 8);
+      const g4 = []; for (let i = 0; i < (st === 1 ? 11 : 8); i++) g4.push({t: 'nut', path: set[2] + 'R'});
+      stream(g4, 580, 7);
+      const g5 = []; for (let i = 0; i < 11; i++) g5.push({t: st === 1 ? 'nut' : 'screw', path: set[2] + 'L'});
+      stream(g5, 740, 7);
+      const g6a = [], g6b = []; for (let i = 0; i < 6; i++) { g6a.push({t: 'nut', path: set[0] + 'R'}); g6b.push({t: st === 1 ? 'nut' : 'screw', path: set[0] + 'L'}); }
+      stream(g6a, 900, 8); stream(g6b, 904, 8);
     }
     plan.sort((a, b) => a.at - b.at);
     G.spawn = plan;
     G.diff = {
       sp: Math.min(2.15 + st * .06, 3.1),               // flight speed
       bs: Math.min(1.9 + st * .1, 3.2),                  // enemy bullet speed
-      every: Math.max(150 - st * 9, 50),                  // frames between dive launches
+      every: Math.max(150 - st * 9, 50) * 1.15,           // frames between dive launches (a touch slower: the stages are longer now)
       maxDiv: Math.min(2 + Math.floor(st / 2), 6),
       shots: Math.min(1 + Math.floor(st / 3), 3),
-      entryFire: st >= 2 ? Math.min(.0012 * st, .006) : 0,
+      entryFire: st >= 2 ? Math.min(.0012 * st, .006) * .5 : 0,   // scaled down for the bigger swarm
     };
     if (P && SHIPV && SHIPV.rig.guard && !P.shield) { P.shield = 1; AU.fx('guard'); }
   };

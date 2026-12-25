@@ -4080,8 +4080,8 @@ const PFART = {
 const PFPS = [
   // [id, name, needed, 's' = Endless best streak (10 streak ~ 500 pts), otherwise Classic hi-score]
   // ordered by how strong each one's COG STORM ability is, weakest first
-  ['gear', 'Gear', 0], ['nut', 'Nutty', 500], ['bolt', 'Bolt Bro', 10, 's'], ['wrench', 'Wrenchy', 1000], ['spring', 'Sproing', 20, 's'], ['piston', 'Weldo', 3000], ['knight', 'Sir Torque', 60, 's'],
-  ['snail', 'Big Block', 10000], ['grem', 'Sparky', 200, 's'], ['rex', 'Robo Rex', 15000], ['rocket', 'Afterburner', 300, 's'], ['logo', 'GearGrill', 30000]
+  ['gear', 'Gear', 0], ['nut', 'Nutty', 500], ['bolt', 'Bolt Bro', 10, 's'], ['wrench', 'Wrenchy', 1000], ['spring', 'Sproing', 20, 's'], ['piston', 'Weldo', 3000], ['snail', 'Big Block', 60, 's'],
+  ['grem', 'Sparky', 10000], ['rex', 'Robo Rex', 200, 's'], ['rocket', 'Afterburner', 15000], ['knight', 'Sir Torque', 300, 's'], ['logo', 'GearGrill', 30000]
 ];
 const PFNEED = Object.fromEntries(PFPS.map(([id, , at, k]) => [id, [at, k]]));
 const PFTIER = Object.fromEntries(PFPS.map(([id, , at, k]) => [id, k ? at * 50 : at]));
@@ -5497,6 +5497,10 @@ const COG = (() => {
       oneup: () => { const t = ac.currentTime; [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => osc(sfx, 'p25', f, t + i * .07, .1, .08)); },
       start: () => { const t = ac.currentTime; osc(sfx, 'p50', 523, t, .08, .08); osc(sfx, 'p50', 1046, t + .08, .16, .08); },
       // ---- character abilities ----
+      parry: () => { const t = ac.currentTime; noise(sfx, t, .07, .4, 'highpass', 3200); osc(sfx, 'p12', 2637, t, .55, .09, 2580); osc(sfx, 'p25', 1319, t, .4, .07, 1250); osc(sfx, 'triangle', 220, t, .3, .22, 80); noise(sfx, t + .04, .35, .12, 'bandpass', 5200, 1400); },
+      wrath: () => { const t = ac.currentTime; noise(sfx, t, .06, .3, 'highpass', 4000); osc(sfx, 'p12', 2200, t, .2, .05, 1400); osc(sfx, 'triangle', 82, t + .05, 1, .36, 38); noise(sfx, t + .05, .6, .3, 'lowpass', 1000, 70);
+        growl(t + .18, .8, .5); [0, .12, .24].forEach((d, i) => osc(sfx, 'p25', 196 * Math.pow(1.5, i), t + .35 + d, .3, .06, 190 * Math.pow(1.5, i))); },
+      dragon: () => { const t = ac.currentTime; noise(sfx, t, .26, .22, 'bandpass', 2800, 450); osc(sfx, 'sawtooth', 950, t, .24, .07, 170); osc(sfx, 'p25', 1500, t, .12, .04, 600); },
       lick: () => { const t = ac.currentTime; noise(sfx, t, .22, .22, 'bandpass', 380, 2600); osc(sfx, 'triangle', 140, t, .18, .12, 320); },
       sizzle: () => { const t = ac.currentTime; noise(sfx, t, .45, .1, 'highpass', 5200, 2600); for (let i = 0; i < 5; i++) noise(sfx, t + Math.random() * .4, .02, .07, 'highpass', 7000); },
       cook: () => { const t = ac.currentTime; osc(sfx, 'sine', 520, t, .14, .22, 90); noise(sfx, t, .3, .3, 'lowpass', 2600, 160); osc(sfx, 'p25', 300, t, .08, .06, 80); },
@@ -5827,6 +5831,7 @@ const COG = (() => {
       lance: [skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', 'ry.', 'rrr', '.rr', '.Y.']), skC(['.W.', '.l.', 'lyl', 'yyy', 'kYk', '.y.', '.y.', '.yr', 'rrr', 'rr.', '.Y.'])],
       spring: [skC(['.lyl.', 'kpppk', '.PPP.', 'kpppk', '.PPP.', 'kpppk', '.PPP.', 'kpppk', '.lyl.']), skC(['.....', '.lyl.', 'kpppk', '.PPP.', 'kpppk', '.PPP.', 'kpppk', '.lyl.', '.....'])],
       shuriken: [skC(['...W...', '...s...', '..sSs..', 'WsSkSsW', '..sSs..', '...s...', '...W...']), skC(['W.....W', '.s...s.', '..sSs..', '..SkS..', '..sSs..', '.s...s.', 'W.....W'])],
+      swordR: [skC(['..W..', '.kpk.', '.kWk.', '.krk.', '.kpk.', '.krk.', '.kpk.', 'kyyyk', '.krk.', '.krk.', '..y..']), skC(['..W..', '.krk.', '.kpk.', '.krk.', '.kWk.', '.krk.', '.kpk.', 'kyyyk', '.krk.', '.krk.', '..y..'])],
       sword: [skC(['..W..', '.khk.', '.kWk.', '.khk.', '.khk.', '.khk.', '.khk.', 'kyyyk', '.krk.', '.krk.', '..y..']), skC(['..W..', '.khk.', '.khk.', '.khk.', '.kWk.', '.khk.', '.khk.', 'kyyyk', '.krk.', '.krk.', '..y..'])],
       neonX: [skC(['..W..', '.WWW.', 'vWWWv', 'vWWWv', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', 'VvWvV', '.vWv.', '.vWv.', '..v..', '..V..']),
         skC(['..W..', '.nWn.', 'vWWWv', 'VvWvV', 'vWWWv', 'VvWvV', 'vWWWv', 'VvWvV', 'VvWvV', '.vWv.', '.vnv.', '..v..', '..V..'])],
@@ -5886,7 +5891,7 @@ const COG = (() => {
     nut: {glow: '#ffd23f', em: [[7.5, 8]],                                                           // fires out of its "O" mouth
       blink: [[4, 5, 'g'], [5, 5, 'g'], [10, 5, 'g'], [11, 5, 'g'], [4, 6, 'k'], [5, 6, 'k'], [10, 6, 'k'], [11, 6, 'k']],
       fire: [[7, 9, '!'], [8, 9, '!'], [7, 10, '@'], [8, 10, '@'], [7, 11, '!'], [8, 11, '!'], [5, 5, 'k'], [5, 6, 'w'], [10, 5, 'k'], [10, 6, 'w']]},
-    spring: {glow: '#ffd23f', em: [[7.5, 6]], squash: true, bounce: 64, cd: 13,                       // springs ricochet once into the next closest enemy
+    spring: {glow: '#ffd23f', em: [[7.5, 6]], squash: true, bounce: 110, cd: 9,                       // 1 in 10 hits, the spring boings off into a random enemy
       blink: [4, 5, 6, 9, 10, 11].flatMap(x => [[x, 3, 'y'], [x, 4, 'k'], [x, 5, 'y']]),
       fire: [[5, 4, 'w'], [5, 3, 'k'], [10, 4, 'w'], [10, 3, 'k'], [7, 7, '!'], [8, 7, '@']]},
     bolt: {glow: '#9fc0ff', em: [[4.5, 4], [10.5, 4]],                                                // bolts fly out of the shades
@@ -5905,7 +5910,8 @@ const COG = (() => {
     snail: {glow: '#ff9a3c', em: [[9.5, 1]], shake: true, boom: 10,                                // fireballs out of the blower scoop, zoomie pipes flare, the whole engine shudders
       blink: rows => pxWhere(rows, c => c === 'e', 'R'),
       fire: rows => [...pxWhere(rows, (c, x, y) => 'yof'.includes(c) && y < 5, (c, x, y) => (x + y) & 1 ? '@' : '!'), ...pxWhere(rows, c => c === 'e', '@')]},
-    knight: {glow: '#ff4f45', em: [[19, 4]], fp: 4, guard: true,                                      // a free guard every stage; one red eye burns while it holds
+    knight: {glow: '#ff4f45', em: [[19, 4]], fp: 4, guard: true, parry: true, ab: 'wrath',                // DRAGON FRENZY: helmet off, a skull with two red eyes; swords burst into dragons
+      skull: ['....................', '.......kkkkkk.......', '.....kkBBBBBBkk.....', '....kBBBBBBBBBOk....', '...kBBBBBBBBBBBOk...', '...kBBBBBBBBBBOOk...', '...kBBkkkBBkkkBOk...', '...kBkkEkkBkkEkkOk..', '...kBkEWEkBkEWEkOk..', '...kBkkEkkkkkEkkOk..', '...kBOkkkBNBkkkOOk..', '....kOBBBNkNBBBOk...', '.....kOOBBBBBOOk....', '......kBkBkBkBk.....', '...gkakkkkkkkkakg...', '.kkgddkkkkkkkkddgkk.', 'khhlhhbkaaaakbhhlhhk', 'kbbbbbbkaaaakbbbbbbk', '.kkkkkk.kkkk.kkkkkk.', '....................'], skullPal: {B: '#e8e0c8', O: '#a89f86', E: '#ff2a3d', W: '#ffffff', N: '#0a0a10'}, skullEyes: [[7, 8], [13, 8]],                                      // a free guard every stage; one red eye burns while it holds
       idle: [[19, 5, '@'], [19, 6, 'l'], [19, 7, 'l'], [19, 8, 'l'], [19, 9, 'l'], [19, 10, 'l'], [19, 11, 'l'], [19, 12, 'l'], [18, 13, 'g'], [19, 13, 'g'], [19, 14, 'q'], [19, 15, 'q']],
       eyeOn: [[11, 10, 'e'], [12, 10, 'w']], eyeHot: [[11, 10, '@'], [12, 10, '@'], [10, 10, 'e'], [13, 10, 'e']]},
     rex: {glow: '#ffb3fa', eye: [9, 6], ab: 'frenzy',                                                  // rears his head up and fires neon from his eye
@@ -5923,6 +5929,7 @@ const COG = (() => {
     frenzy: {cd: 600, dur: 270, col: '#ff4df0', name: 'FRENZY'},
     beam: {cd: 720, charge: 42, dur: 150, col: '#38d6ff', name: 'OVERDRIVE'},
     inferno: {cd: 540, col: '#ff4f45', name: 'INFERNO'},
+    wrath: {cd: 720, dur: 300, col: '#ff3d4d', name: 'DRAGON FRENZY'},
   };
   const applyPx = (rows, list) => { const g = fromRows(rows); (list || []).forEach(([x, y, c]) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }); return g; };
   const rotCCW = g => { const h = g.length, w = g[0].length, o = grid(h, w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[w - 1 - x][y] = g[y][x]; return o; };
@@ -5956,19 +5963,21 @@ const COG = (() => {
         V.idle = [V.R.idle];
       } else {
         V.idle = [mkC(gI, pal)]; if (rig.alt) V.idle.push(mkC(applyPx(rows, [...idle, ...L(rig.alt)]), pal)); V.blink = gB && mkC(gB, pal); V.fire = mkC(gF, pal);
+        if (rig.skull) { const sp = {...pal, ...rig.skullPal}; V.skull = {idle: mkC(applyPx(rig.skull, idle), sp), fire: mkC(fromRows(rig.skull), sp)}; }
         if (rig.eyeOn) { V.idleE = mkC(applyPx(rows, [...idle, ...rig.eyeOn]), pal); V.fireE = mkC(applyPx(rows, [...L(rig.fire), ...rig.eyeHot]), pal); V.eye = rig.eyeOn[0]; }
         V.em = rig.em || [[rows[0].length / 2, 0]];
       }
     }
     SHIPV = V; SPR.ship = V.idle[0];
-    if (P) { P.skin = SKIN_OF[id] || 'beam'; P.snd = id; P.emI = 0; P.fp = 0; P.face = 1; P.blinkPh = (Math.random() * 200) | 0; P.ab = rig.ab || null; P.abT = 0; P.fz = 0; P.chg = 0; P.beam = 0; P.hitN = 0; }
+    if (P) { P.skin = SKIN_OF[id] || 'beam'; P.snd = id; P.emI = 0; P.fp = 0; P.face = 1; P.blinkPh = (Math.random() * 200) | 0; P.ab = rig.ab || null; P.abT = 0; P.fz = 0; P.chg = 0; P.beam = 0; P.hitN = 0; P.wr = 0; }
   };
   // which picture to draw this frame, and where its shots leave from
   const shipFrame = () => {
     const V = SHIPV, firing = P.fp > 0, blinking = ((frameN + (P.blinkPh || 0)) % 210) < 7;
     if (!V) return {img: SPR.ship, em: [[8, 0]]};
     if (V.id === 'rex') { const sd = P.fz > 0 ? (P.face < 0 ? V.FL : V.FR) : (P.face < 0 ? V.L : V.R); return {img: firing ? sd.fire : blinking ? sd.blink : sd.idle, em: sd.em}; }
-    if (V.idleE && P.shield) return {img: firing ? V.fireE : V.idleE, em: V.em};
+    if (V.skull && P.wr > 0) return {img: firing ? V.skull.fire : V.skull.idle, em: V.em};
+    if (V.idleE && (P.twin > 0 || P.eyeT > 0)) return {img: firing ? V.fireE : V.idleE, em: V.em};
     if (V.id === 'logo') return {img: firing ? V.fire : V.idle[(frameN >> 2) % 3], em: V.em};
     return {img: firing ? V.fire : (blinking && V.blink) ? V.blink : V.idle[(frameN >> 3) % V.idle.length], em: V.em};
   };
@@ -5996,6 +6005,8 @@ const COG = (() => {
       blast: skC(['....y....', '.y..o..y.', '..yoooy..', '.yoWWWoy.', 'yoWWWWWoy', '.yoWWWoy.', '..yoooy..', '.y..o..y.', '....y....']),
       frenzy: skC((() => { const g = Array.from({length: 9}, () => Array(14).fill('.')); [0, 3, 6].forEach(o => { for (let i = 0; i < 9; i++) g[i][o + 7 - Math.round(i * 7 / 8)] = i < 2 ? 'W' : i < 7 ? 'p' : 'P'; }); return g.map(r => r.join('')); })()),
       beam: skC(['...WWW...', '..cWWWc..', '..cWWWc..', '.ccWWWcc.', '..cWWWc..', '..cWWWc..', '.c.WWW.c.', '...c.c...']),
+      wrath: skC(['..hhhhh..', '.hWWWWWh.', 'hWkkWkkWh', 'hWkrWrkWh', 'hWWWkWWWh', '.hWWWWWh.', '..WkWkW..', '..hhhhh..']),
+      dragonS: [skC(['.rr..', 'rrrr.', 'rWrrr', 'rrrr.', '.r.r.'])],
       inferno: skC(['....y....', '...yy....', '...yoy...', '..yooy.y.', '.yoorroy.', '.yorWWroy', '.yorWWry.', '..yorry..', '...yyy...'])};
     SPR.fl = [skC(['...y...', '..yly..', '..yoy..', '.yoooy.', 'yoorooy', 'yorrroy', '.yrrry.', '..yry..']), skC(['..y....', '..yy...', '.yloy..', '.yoooy.', 'yoorroy', 'yorrroy', '.yrrry.', '..yry..']), skC(['....y..', '...yy..', '..yoly.', '.yoooy.', 'yoroooy', 'yorrroy', '.yrrry.', '..yry..'])];
     SPR.shellB = [skC(['..yWy..', '.yWWWy.', 'yoWWWoy', 'yoWlWoy', '.yoooy.', '..ror..', '..r.r..']), skC(['..yWy..', '.yWlWy.', 'yoWWWoy', 'yoWWWoy', '.yoooy.', '..rrr..', '...r...'])];
@@ -6084,7 +6095,7 @@ const COG = (() => {
   let mode = 'over', mt = 0, frameN = 0;
   let G = null, P = null, stars = [];
   let shots = [], eshots = [], foes = [], parts = [], pops = [], caps = [], rings = [], bits = [];
-  let licks = [], zaps = [], booms = [], rakes = [], infs = [], fires = [], abQ = false;
+  let drags = [], slashes = [], licks = [], zaps = [], booms = [], rakes = [], infs = [], fires = [], abQ = false;
 
   const newStars = () => {
     stars = []; const cols = ['#ffffff', '#ffd23f', '#38d6ff', '#ff4d8d', '#4ee08a', '#b07cff', '#ff9a3c'];
@@ -6095,7 +6106,7 @@ const COG = (() => {
     G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0, chain: 0, chainT: 0, bestChain: 0, hs: 0};
     P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0, skin: 'beam'};
     shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = []; bits = [];
-    licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
+    drags = []; slashes = []; licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
   };
   const isBonus = st => st % 4 === 0;
   const nextStage = () => {
@@ -6134,7 +6145,7 @@ const COG = (() => {
       shots: Math.min(1 + Math.floor(st / 3), 3),
       entryFire: st >= 2 ? Math.min(.0012 * st, .006) : 0,
     };
-    if (P && SHIPV && SHIPV.rig.guard && !P.shield) { P.shield = 1; P.eyeT = 70; AU.fx('guard'); setTimeout(() => AU.fx('eye'), 260); }
+    if (P && SHIPV && SHIPV.rig.guard && !P.shield) { P.shield = 1; AU.fx('guard'); }
   };
 
   const slotXY = (c, r) => [W / 2 + (X0 + c * SX - W / 2) * G.spread + G.sway, ROWY[r] + (G.spread - 1) * (r - 2) * 14];
@@ -6262,12 +6273,12 @@ const COG = (() => {
       fireTapQ = false;
       if (wantFire && P.cd <= 0 && mode === 'play' && !(P.beam > 0)) {
         const rg = (SHIPV && SHIPV.rig) || {}, fz = P.fz > 0, tw = P.twin > 0, n = rg.spread ? (tw ? 5 : 3) : (tw ? 2 : 1);
-        const cap = fz ? 6 : rg.spread ? n * (rg.cap || 2) : (rg.cap || 2) * (tw ? 2 : 1);
+        const cap = fz ? 6 : P.wr > 0 ? 3 : rg.spread ? n * (rg.cap || 2) : (rg.cap || 2) * (tw ? 2 : 1);
         if (shots.length + n <= cap) {
           P.fp = rg.fp || 8;
           const {img, em} = shipFrame(), ox = Math.round(P.x) - (img.width >> 1), oy = Math.round(P.y) - (img.height >> 1);
           const at = e => ({x: ox + e[0] + .5, y: oy + e[1] - 3}), ph = (Math.random() * 8) | 0;
-          const xtra = {}; if (rg.bounce) xtra.bounce = rg.bounce; if (rg.chain) xtra.chain = rg.chain; if (fz) xtra.pierce = 1;
+          const xtra = {}; if (rg.bounce) xtra.bounce = rg.bounce; if (rg.chain) xtra.chain = rg.chain; if (fz) xtra.pierce = 1; if (P.wr > 0) xtra.drag = true;
           if (rg.spread) {
             const a = at(em[0]), angs = tw ? [-32, -16, 0, 16, 32] : [-16, 0, 16];
             angs.forEach((d, k) => { const r = d * Math.PI / 180; shots.push({x: a.x, y: a.y, vx: Math.sin(r) * 5.4, vy: -Math.cos(r) * 5.4, ph: ph + k, side: d !== 0}); });
@@ -6283,12 +6294,12 @@ const COG = (() => {
     }
     if (P) abilitiesUpdate();
     shots.forEach(s => {
-      if (s.hop) {
+      if (s.hop) {   // straight at its target, slower than a normal shot so you can follow it
         const hp = s.hop; hp.t++;
-        if (hp.tg.dead || !foes.includes(hp.tg)) { const n = nearest(s.x, s.y, 70, s.skip || []); if (n) hp.tg = n; else { s.hit = true; AU.fx('fizz'); return; } }
-        const q = Math.min(1, hp.t / hp.T), nx = hp.x0 + (hp.tg.x - hp.x0) * q, ny = hp.y0 + (hp.tg.y - hp.y0) * q - Math.sin(Math.PI * q) * hp.h;
-        s.vx = nx - s.x; s.vy = ny - s.y; s.x = nx; s.y = ny; s.trail.push([nx, ny]); if (s.trail.length > 14) s.trail.shift();
-        if (q >= 1) { s.hit = true; AU.fx('sprong'); burst(hp.tg.x, hp.tg.y, ['#ff4d8d', '#ffd23f', '#ffffff'], 10, 1.6); hitFoe(hp.tg); }
+        if (hp.tg.dead || !foes.includes(hp.tg)) { const pool = foes.filter(o => !o.dead && o.y > 4 && o.t !== 'duck' && !(s.skip || []).includes(o)); if (pool.length) hp.tg = pick(pool); else { s.hit = true; AU.fx('fizz'); return; } }
+        const dx = hp.tg.x - s.x, dy = hp.tg.y - s.y, m = Math.hypot(dx, dy) || 1, v = Math.min(3.4, m);
+        s.vx = dx / m * v; s.vy = dy / m * v; s.x += s.vx; s.y += s.vy; s.trail.push([s.x, s.y]); if (s.trail.length > 14) s.trail.shift();
+        if (m < 5) { s.hit = true; AU.fx('sprong'); burst(hp.tg.x, hp.tg.y, ['#ff4d8d', '#ffd23f', '#ffffff'], 10, 1.6); hitFoe(hp.tg); }
         return;
       }
       if (s.tgt) {
@@ -6336,17 +6347,17 @@ const COG = (() => {
         const hw = e.t === 'boss' || e.t === 'duck' ? 9 : 8;
         if (s.skip && s.skip.includes(e)) continue;
         if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < 9) {
-          if (s.bounce) {
-            const best = nearest(e.x, e.y, s.bounce, [e]);
-            s.bounce = 0; s.skip = [e]; s.side = true;
-            if (best) {   // BOING: the spring pops up off the enemy and arcs slowly into the next one
-              const d = Math.hypot(best.x - s.x, best.y - s.y);
-              s.hop = {x0: s.x, y0: s.y, t: 0, T: clamp(Math.round(d / 2.4), 16, 30), h: 14 + d * .3, tg: best}; s.trail = [];
+          if (s.bounce) {   // 1 in 10 hits, the spring boings off toward a random enemy nearby
+            const rng = s.bounce; s.bounce = 0;
+            const pool = Math.random() < .1 ? foes.filter(o => o !== e && !o.dead && o.y > 4 && o.t !== 'duck') : [], near = pool.filter(o => Math.hypot(o.x - e.x, o.y - e.y) < rng);
+            const best = near.length ? pick(near) : pool.length ? pick(pool) : null;
+            if (best) {
+              s.skip = [e]; s.side = true; s.hop = {tg: best, t: 0}; s.trail = [];
               AU.fx('boingS'); popup(e.x, e.y + 10, 'BOING!', '#ff4d8d', 44); rings.push({x: e.x, y: e.y, r: 2, life: 12, c: '#ff4d8d'}); G.hs = Math.max(G.hs, 3);
-            }
-            else { s.hit = true; AU.fx('fizz'); }
+            } else s.hit = true;
             hitFoe(e);
           } else if (s.chain) { s.hit = true; chainZap(s, e); }
+          else if (s.drag) { s.hit = true; hitFoe(e); dragonBurst(e.x, e.y); }
           else if (s.pierce > 0) { s.pierce--; (s.skip = s.skip || []).push(e); hitFoe(e); }
           else { s.hit = true; hitFoe(e); if (SHIPV && SHIPV.rig.heat) overheat(e); const bm = SHIPV && SHIPV.rig.boom; if (bm && ++P.hitN >= bm) { P.hitN = 0; explode(e.x, e.y); } }
           break;
@@ -6478,6 +6489,12 @@ const COG = (() => {
     for (let k = 0; k < SHIPV.rig.heat; k++) { const n = nearest(e.x, e.y, 60, got.concat(foes.filter(o => o.heat > 0 || o.hot))); if (!n) break; got.push(n); n.hot = true; licks.push({x0: e.x, y0: e.y, tg: n, t: 0, T: 9}); }
     if (got.length > 1) AU.fx('lick');
   };
+  // Sir Torque's frenzy: a sword bursts into five fire dragons that fly off in every direction
+  const dragonBurst = (x, y) => {
+    const a0 = Math.random() * TAU;
+    for (let k = 0; k < 5; k++) { const a = a0 + k * TAU / 5; drags.push({x, y, vx: Math.cos(a) * 3.1, vy: Math.sin(a) * 3.1, t: 0, ph: Math.random() * 6, tr: []}); }
+    AU.fx('dragon'); burst(x, y, ['#ffffff', '#ff3d4d', '#ffd23f'], 12, 2); rings.push({x, y, r: 3, life: 10, c: '#ff3d4d'});
+  };
   // abilities hit hard: anything they touch goes down, bosses included
   const killFoe = e => { if (e.dead) return; if (e.t === 'boss') e.hp = 1; hitFoe(e); };
   const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
@@ -6486,13 +6503,16 @@ const COG = (() => {
     const tg = cand.length ? pick(cand) : {x: rnd(50, W - 50), y: rnd(60, 170)};
     rakes.push({x: clamp(tg.x, 20, W - 20), y: tg.y, a: Math.PI / 2 + (Math.random() < .5 ? 1 : -1) * rnd(.55, .8), t: 0});
   };
-  const busy = () => P.chg > 0 || P.beam > 0 || P.fz > 0;
+  const busy = () => P.chg > 0 || P.beam > 0 || P.fz > 0 || P.wr > 0;
   const useAbility = () => {
     if (!P || !P.ab || !P.alive || mode !== 'play') return;
     if (P.abT > 0 || busy()) { AU.fx('nope'); P.abNo = 10; return; }
     const A = ABIL[P.ab]; P.abPop = 14;
     rings.push({x: W - 17, y: H - 17, r: 4, life: 14, c: A.col});
-    if (P.ab === 'frenzy') {
+    if (P.ab === 'wrath') {
+      P.wr = A.dur; AU.fx('wrath'); G.shake = 14; G.hs = 8; popup(P.x, P.y - 26, 'DRAGON FRENZY!', '#ff3d4d', 80);
+      rings.push({x: P.x, y: P.y, r: 4, life: 20, c: '#ff3d4d'}); burst(P.x, P.y - 6, ['#ffffff', '#ff3d4d', '#e8e0c8', '#6d7590'], 30, 2.6);
+    } else if (P.ab === 'frenzy') {
       P.fz = A.dur; rake(); AU.fx('frenzy'); G.shake = 14; G.hs = 6; popup(P.x, P.y - 26, 'FRENZY!', '#ff4df0', 70);
       burst(P.x, P.y, ['#ff4df0', '#ffffff', '#c08bff'], 30, 2.4); rings.push({x: P.x, y: P.y, r: 4, life: 18, c: '#ff4df0'});
     } else if (P.ab === 'beam') {
@@ -6565,6 +6585,20 @@ const COG = (() => {
     });
     fires = fires.filter(f => f.life > 0);
     zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0);
+    if (P.wr > 0) { if (!P.alive) P.wr = 0; else if (live && --P.wr === 0) { P.abT = ABIL.wrath.cd; AU.fx('pwrdn'); } }
+    drags.forEach(d => {
+      d.t++; const w = Math.sin(d.t * .45 + d.ph) * 1.3, m = Math.hypot(d.vx, d.vy) || 1;   // slither as they fly
+      d.x += d.vx - d.vy / m * w; d.y += d.vy + d.vx / m * w; d.tr.push([d.x, d.y]); if (d.tr.length > 12) d.tr.shift();
+      if (live) for (const e of foes) if (!e.dead && e.y > -6 && Math.abs(e.x - d.x) < 8 && Math.abs(e.y - d.y) < 8) { d.gone = true; burst(e.x, e.y, ['#ff3d4d', '#ffd23f', '#ffffff'], 8, 1.8); if (e.t === 'boss' && e.hp > 1) hitFoe(e); else killFoe(e); break; }
+      if (live) eshots = eshots.filter(b => Math.abs(b.x - d.x) > 5 || Math.abs(b.y - d.y) > 5);
+    });
+    drags = drags.filter(d => !d.gone && d.t < 75 && d.x > -12 && d.x < W + 12 && d.y > -12 && d.y < H + 12);
+    slashes.forEach(sl => {
+      sl.t++; sl.y -= 6;
+      if (live) for (const e of foes) if (!e.dead && e.y > -6 && Math.abs(e.x - sl.x) < 12 && Math.abs(e.y - sl.y) < 8) { killFoe(e); burst(e.x, e.y, ['#ffffff', '#ff3d4d'], 8, 2); }
+      eshots = eshots.filter(b => Math.abs(b.x - sl.x) > 11 || Math.abs(b.y - sl.y) > 7);
+    });
+    slashes = slashes.filter(sl => sl.y > -20);
     licks.forEach(l => { l.t++; if (l.t >= l.T) { if (!l.tg.dead && foes.includes(l.tg)) { l.tg.heat = 24; AU.fx('sizzle'); } else l.tg.hot = false; } });
     licks = licks.filter(l => l.t < l.T);
     for (const e of foes) {
@@ -6584,6 +6618,7 @@ const COG = (() => {
     const img = foeImg(e);
     if (e.t === 'boss' && e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, ['#ffffff', '#b07cff'], 6, 1.1); G.hs = 2; return; }
     e.dead = true;
+    if (P && SHIPV && SHIPV.rig.guard) P.eyeT = 30;
     if (!crash) { G.chain++; G.chainT = 90; G.bestChain = Math.max(G.bestChain, G.chain); if (G.chain >= 4 && G.chain % 4 === 0) { AU.fx('chain', G.chain); popup(W / 2, 58, 'x' + mult() + ' CHAIN!', '#ff4d8d', 55); } }
     const m = crash ? 1 : mult(), pitch = Math.pow(2, Math.min(G.chain - 1, 14) / 12);
     shatter(e, img);
@@ -6621,9 +6656,16 @@ const COG = (() => {
   };
 
   const hurtPlayer = () => {
-    if (P.shield) { P.shield = 0; P.inv = 70; AU.fx('shield'); burst(P.x, P.y, SHIPV && SHIPV.rig.guard ? ['#ff4f45', '#ffd23f', '#ffffff'] : ['#38d6ff', '#ffffff'], 18, 2); return; }
+    if (P.shield) {
+      P.shield = 0; P.inv = 70;
+      if (SHIPV && SHIPV.rig.parry) {
+        slashes.push({x: P.x, y: P.y - 10, t: 0}); AU.fx('parry'); G.hs = 9; G.shake = 12;
+        popup(P.x, P.y - 22, 'PARRY!', '#ffffff', 60); rings.push({x: P.x, y: P.y, r: 6, life: 14, c: '#ffffff'}); burst(P.x, P.y - 6, ['#ffffff', '#ff3d4d', '#c5cee6'], 24, 2.6);
+      } else { AU.fx('shield'); burst(P.x, P.y, SHIPV && SHIPV.rig.guard ? ['#ff4f45', '#ffd23f', '#ffffff'] : ['#38d6ff', '#ffffff'], 18, 2); }
+      return;
+    }
     P.alive = false; G.lives--; P.twin = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = []; eshots = [];
-    infs = []; if (P.chg > 0 || P.beam > 0) { P.chg = 0; P.beam = 0; P.abT = ABIL.beam.cd >> 1; } if (P.fz > 0) { P.fz = 0; P.abT = ABIL.frenzy.cd >> 1; }
+    infs = []; drags = []; if (P.wr > 0) { P.wr = 0; P.abT = ABIL.wrath.cd >> 1; } if (P.chg > 0 || P.beam > 0) { P.chg = 0; P.beam = 0; P.abT = ABIL.beam.cd >> 1; } if (P.fz > 0) { P.fz = 0; P.abT = ABIL.frenzy.cd >> 1; }
     // everyone goes straight back to their slot and holds still until you're back in
     for (const e of foes) {
       if (e.t === 'duck') { e.dead = true; continue; }
@@ -6689,7 +6731,7 @@ const COG = (() => {
     // enemy shots
     eshots.forEach(b => spr(SPR.eshot, b.x, b.y));
     // player shots
-    const sk = P && P.fz > 0 ? 'neonX' : (P && P.skin) || 'beam', fr = SPR.sk[sk], bmN = SHIPV && SHIPV.rig.boom, armed = bmN && P.hitN === bmN - 1;
+    const sk = P && P.fz > 0 ? 'neonX' : P && P.wr > 0 ? 'swordR' : (P && P.skin) || 'beam', fr = SPR.sk[sk], bmN = SHIPV && SHIPV.rig.boom, armed = bmN && P.hitN === bmN - 1;
     shots.forEach(s => {
       const f = sk === 'wrench' ? ((frameN + s.ph) >> 2) & 3 : ((frameN + s.ph) >> 2) % fr.length, img = fr[f];
       const x = Math.round(s.x), y = Math.round(s.y);
@@ -6707,6 +6749,22 @@ const COG = (() => {
     });
     // lingering fire from the inferno
     fires.forEach(f => { if (f.life < 50 && (f.life & 2)) return; const im = SPR.fl[((frameN + f.ph) >> 2) % 3], j = ((frameN + f.ph) >> 3) & 1; ctx.globalAlpha = Math.min(1, f.life / 40); ctx.drawImage(im, Math.round(f.x) - 3 + j, Math.round(f.y) - 6); ctx.globalAlpha = 1; });
+    // Sir Torque's dragons: a fiery serpent body trailing a horned head
+    drags.forEach(d => {
+      d.tr.forEach(([x, y], i) => { ctx.fillStyle = i < 4 ? '#7a0f1c' : i < 8 ? '#c21f30' : '#ff3d4d'; disc(Math.round(x), Math.round(y), i < 3 ? 1 : i < 9 ? 2 : 3); if (!(i % 3) && i > 2) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(x), Math.round(y) - 2, 1, 1); } });
+      const hx = Math.round(d.x), hy = Math.round(d.y), a = Math.atan2(d.vy, d.vx);
+      ctx.fillStyle = '#ff3d4d'; disc(hx, hy, 3); ctx.fillStyle = '#c21f30'; disc(hx + Math.round(Math.cos(a) * 2), hy + Math.round(Math.sin(a) * 2), 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(hx + Math.round(Math.cos(a - .6) * 2), hy + Math.round(Math.sin(a - .6) * 2), 1, 1); ctx.fillRect(hx + Math.round(Math.cos(a + .6) * 2), hy + Math.round(Math.sin(a + .6) * 2), 1, 1);
+      ctx.fillStyle = '#ffd23f'; for (const q of [2.4, -2.4]) { ctx.fillRect(hx + Math.round(Math.cos(a + q) * 4), hy + Math.round(Math.sin(a + q) * 4), 1, 1); ctx.fillRect(hx + Math.round(Math.cos(a + q * .9) * 5), hy + Math.round(Math.sin(a + q * .9) * 5), 1, 1); }
+      if (d.t & 2) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(hx + Math.round(Math.cos(a) * 5), hy + Math.round(Math.sin(a) * 5), 1, 1); ctx.fillStyle = '#ff9a3c'; ctx.fillRect(hx + Math.round(Math.cos(a) * 6), hy + Math.round(Math.sin(a) * 6), 1, 1); }
+    });
+    // the parry: a crescent slash flying straight up
+    slashes.forEach(sl => {
+      for (let dx = -12; dx <= 12; dx++) {
+        const y = Math.round(sl.y + dx * dx / 16), x = Math.round(sl.x) + dx, edge = Math.abs(dx) > 9;
+        ctx.fillStyle = '#ff3d4d'; ctx.fillRect(x, y + 2, 1, edge ? 1 : 3); ctx.fillStyle = edge ? '#c5cee6' : '#ffffff'; ctx.fillRect(x, y, 1, edge ? 1 : 2);
+        ctx.globalAlpha = .35; ctx.fillStyle = '#ff3d4d'; ctx.fillRect(x, y + 6, 1, 4); ctx.globalAlpha = 1;
+      }
+    });
     // heat leaping from enemy to enemy
     licks.forEach(l => {
       const q = l.t / l.T, tx = l.tg.x, ty = l.tg.y;
@@ -6743,11 +6801,12 @@ const COG = (() => {
         const sx = Math.round(P.x) + jx - (shipImg.width >> 1), sy = Math.round(P.y) + rc + bob - (shipImg.height >> 1);
         // aura while an ability is live (or Sir Torque's guard holds)
         const armedS = rig.boom && P.hitN === rig.boom - 1;
-        const auraC = P.fz > 0 ? '#ff4df0' : P.chg > 0 || P.beam > 0 ? '#38d6ff' : armedS ? '#ff7a1a' : infs.length && shipId === 'logo' ? '#ff4f45' : null;
+        const auraC = P.fz > 0 ? '#ff4df0' : P.wr > 0 ? '#ff3d4d' : P.chg > 0 || P.beam > 0 ? '#38d6ff' : armedS ? '#ff7a1a' : infs.length && shipId === 'logo' ? '#ff4f45' : null;
         if (auraC) {   // a glowing outline while an ability is live
           const ti = tintOf(shipImg, auraC), o = 1 + ((frameN >> 2) & 1);
           ctx.globalAlpha = .78; ctx.drawImage(ti, sx - o, sy); ctx.drawImage(ti, sx + o, sy); ctx.drawImage(ti, sx, sy - o); ctx.drawImage(ti, sx, sy + o);
           ctx.globalAlpha = .27; ctx.drawImage(ti, sx - o - 1, sy); ctx.drawImage(ti, sx + o + 1, sy); ctx.drawImage(ti, sx, sy - o - 1); ctx.drawImage(ti, sx - 1, sy - 1); ctx.drawImage(ti, sx + 1, sy - 1); ctx.globalAlpha = 1;
+          if (P.wr > 0 && rig.skullEyes && parts.length < 250) rig.skullEyes.forEach(([x, y]) => { if (!(frameN & 1)) parts.push({x: sx + x + .5 + rnd(-.6, .6), y: sy + y - 1, vx: rnd(-.15, .15), vy: rnd(-1, -.5), life: 10, max: 10, c: pick(['#ff2a3d', '#ff9a3c', '#ff2a3d']), s: 1}); });
           if (P.fz > 0 && !(frameN % 3) && parts.length < 240) parts.push({x: P.x + rnd(-10, 10), y: P.y + rnd(-8, 8), vx: 0, vy: rnd(-1.2, -.5), life: 12, max: 12, c: pick(['#ff4df0', '#ffffff', '#c08bff']), s: 1});
         }
         const showImg = P.chg > 0 && (frameN >> 1) & 1 ? flashOf(shipImg) : shipImg;
@@ -6755,10 +6814,10 @@ const COG = (() => {
         else ctx.drawImage(showImg, sx + (P.rev > 0 ? ((frameN & 2) ? 1 : -1) : 0), sy);
         if (P.chg > 0) { const r = Math.round(18 * P.chg / ABIL.beam.charge) + 3; ctx.fillStyle = (frameN >> 1) & 1 ? '#ffffff' : '#38d6ff'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + frameN * .1; ctx.fillRect(Math.round(P.x + Math.cos(a) * r), Math.round(P.y + Math.sin(a) * r), 2, 2); } }
         // Sir Torque's one red eye, burning while the guard holds
-        if (rig.guard && P.shield && SHIPV.eye) {
+        if (rig.guard && (P.twin > 0 || P.eyeT > 0) && !(P.wr > 0) && SHIPV.eye) {
           const ex = sx + SHIPV.eye[0], ey = sy + SHIPV.eye[1];
           ctx.fillStyle = (frameN >> 2) & 1 ? '#ff4f45' : '#ff9a3c'; ctx.fillRect(ex + 1, ey - 1 - ((frameN >> 3) & 1), 1, 1); ctx.fillRect(ex + 2, ey - 2 - ((frameN >> 2) & 1), 1, 1);
-          if (P.eyeT > 0) { ctx.globalAlpha = P.eyeT / 70; ctx.fillStyle = '#ff4f45'; ctx.fillRect(ex - 2, ey, 6, 1); ctx.fillRect(ex, ey - 2, 2, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex, ey, 2, 1); ctx.globalAlpha = 1; }
+          if (P.eyeT > 14) { ctx.globalAlpha = (P.eyeT - 14) / 16; ctx.fillStyle = '#ff4f45'; ctx.fillRect(ex - 2, ey, 6, 1); ctx.fillRect(ex, ey - 2, 2, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex, ey, 2, 1); ctx.globalAlpha = 1; }
         }
         spr(SPR.flame[(frameN >> 2) & 1], P.x, sy + shipImg.height + 2);
         if (shipId === 'logo' && !(frameN % 3) && parts.length < 220) parts.push({x: P.x + rnd(-7, 7), y: sy + rnd(0, 6), vx: rnd(-.3, .3), vy: rnd(-.9, -.4), life: (rnd(10, 18)) | 0, max: 18, c: pick(['#ffd23f', '#ff9a3c', '#ff4f45', '#fff3b0']), s: 1});

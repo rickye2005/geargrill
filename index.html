@@ -7563,7 +7563,7 @@ const COG = (() => {
       if (!(f.life % 9) && Math.random() < .5 && parts.length < 260) parts.push({x: f.x + rnd(-3, 3), y: f.y - 3, vx: rnd(-.2, .2), vy: rnd(-.9, -.4), life: 14, max: 14, c: pick(['#ffd23f', '#ff9a3c']), s: 1});
     });
     fires = fires.filter(f => f.life > 0);
-    zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0); if (G.zf > 0) G.zf--;
+    zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0); if (G.zf > 0) G.zf--; if (G.imp > 0) G.imp--;
     if (G.stun > 0) G.stun--; if (G.stompY != null) { G.stompY -= 9; if (G.stompY < -10) G.stompY = null; }
     ghosts.forEach(g => g.life--); ghosts = ghosts.filter(g => g.life > 0);
     missiles.forEach(m => {   // Afterburner's homing missiles curve into the nearest enemy
@@ -7583,7 +7583,7 @@ const COG = (() => {
         if (el === 180 || el === 360) {
           const tg = foes.filter(e => !e.dead && e.y > 2 && e.y < H && e.x > -4 && e.x < W + 4);
           tg.forEach(e => { zaps.push({pts: [[P.x, P.y - 10], [e.x, e.y]], life: 12}); burst(e.x, e.y, ['#ffffff', '#38d6ff', '#bff4ff'], 6, 1.5); killFoe(e); });
-          eshots = []; G.zf = 14; G.shake = 16; G.hs = 5; AU.fx('arcstrike'); AU.fx('zapc', 4);
+          eshots = []; G.zf = 6; G.shake = 16; G.hs = 9; G.imp = 54; G.impX = P.x; G.impY = P.y - 10; AU.fx('arcstrike'); AU.fx('zapc', 4);
           popup(P.x, P.y - 30, el === 180 ? 'ZAP!' : 'ZAP!!', '#bff4ff', 50); rings.push({x: P.x, y: P.y - 6, r: 4, life: 26, c: '#bff4ff'}); burst(P.x, P.y - 8, ['#ffffff', '#38d6ff'], 24, 2.6);
           if (el === 180) AU.fx('tcharge');
         }
@@ -7722,7 +7722,13 @@ const COG = (() => {
     if (e.t === 'gsaw') return SPR.saw[(frameN >> 1) & 1];
     return SPR[e.t][fr];
   };
+  let impF = '';
+  const impact = () => {   // anime-style impact frame on the Tesla zap: a filter on the whole screen, so it costs nothing to draw
+    const n = G && G.imp > 0 ? G.imp : 0, f = !n ? '' : n > 44 ? 'grayscale(1) contrast(9) invert(1)' : n > 38 ? 'grayscale(1) contrast(9)' : n > 32 ? 'grayscale(1) contrast(9) invert(1)' : 'grayscale(1) contrast(2.4) brightness(1.08)';
+    if (f !== impF) { impF = f; if (scr) scr.style.filter = f; }
+  };
   const draw = () => {
+    impact();
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#05020a'; ctx.fillRect(0, 0, W, H);
@@ -7928,6 +7934,10 @@ const COG = (() => {
     if (P.twin > 0) { txt('TWIN', hx, H - 14, '#ffd23f', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(hx - 70, H - 11, 34, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(hx - 70, H - 11, Math.round(34 * P.twin / 720), 4); }
     else if (P.shield) txt(SHIPV && SHIPV.rig.guard ? 'GUARD' : 'SHIELD', hx, H - 14, SHIPV && SHIPV.rig.guard ? '#ff4f45' : '#38d6ff', 'right');
     if (P.ab) drawAbBtn(); else if (bmH) drawFuse(bmH);
+    if (G && G.imp > 32) {   // speed lines bursting out from Sparky
+      ctx.fillStyle = '#ffffff'; const cx = G.impX, cy = G.impY, seed = G.imp >> 2;
+      for (let k = 0; k < 28; k++) { const a = k * TAU / 28 + ((k * 7 + seed) % 5) * .03, r0 = 26 + ((k * 13 + seed) % 4) * 8; for (let r = r0; r < 330; r += 2) { const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (x < 0 || x > W || y < 0 || y > H) break; ctx.fillRect(Math.round(x), Math.round(y), r > 120 ? 2 : 1, 1); } }
+    }
     if (G && G.zf > 0) { ctx.globalAlpha = G.zf / 36; ctx.fillStyle = '#e6fbff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     drawBossBar();
     // centre messages
@@ -8120,7 +8130,7 @@ const COG = (() => {
   const close = () => {
     if (!opened) return;
     saveBest();
-    opened = false; running = false; cancelAnimationFrame(raf); root.hidden = true; paused = false; touch = null;
+    opened = false; running = false; cancelAnimationFrame(raf); root.hidden = true; paused = false; touch = null; if (G) G.imp = 0; impF = ''; scr.style.filter = '';
     keys.L = keys.R = keys.F = false;
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true);
     document.body.style.overflow = prevOverflow; AU.suspend();

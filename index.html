@@ -5586,6 +5586,24 @@ const COG = (() => {
       wrath: () => { const t = ac.currentTime; noise(sfx, t, .06, .3, 'highpass', 4000); osc(sfx, 'p12', 2200, t, .2, .05, 1400); osc(sfx, 'triangle', 82, t + .05, 1, .36, 38); noise(sfx, t + .05, .6, .3, 'lowpass', 1000, 70);
         growl(t + .18, .8, .5); [0, .12, .24].forEach((d, i) => osc(sfx, 'p25', 196 * Math.pow(1.5, i), t + .35 + d, .3, .06, 190 * Math.pow(1.5, i))); },
       eshot: () => { const t = ac.currentTime; osc(sfx, 'p25', 520, t, .1, .05, 180); },
+      // ---- the new enemies ----
+      pump: () => { const t = ac.currentTime; noise(sfx, t, .1, .1, 'bandpass', 900, 300); osc(sfx, 'p50', 180, t, .08, .06, 90); },
+      sawrev: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 220, t, .5, .07, 900); osc(sfx, 'sawtooth', 226, t, .5, .05, 920); noise(sfx, t, .5, .05, 'bandpass', 3000, 6000); },
+      sawgo: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 900, t, .35, .07, 400); noise(sfx, t, .3, .12, 'bandpass', 5000, 2000); },
+      magnet: () => { const t = ac.currentTime; osc(sfx, 'sine', 110, t, .35, .06, 118); osc(sfx, 'sine', 220, t, .35, .03, 236); },
+      gauge: () => { const t = ac.currentTime; noise(sfx, t, .35, .22, 'highpass', 2500, 6000); osc(sfx, 'p12', 1900, t, .12, .04, 2600); },
+      split: () => { const t = ac.currentTime; osc(sfx, 'p12', 2093, t, .06, .05); osc(sfx, 'p12', 2637, t + .05, .06, .05); noise(sfx, t, .05, .1, 'highpass', 5000); },
+      crack: () => { const t = ac.currentTime; noise(sfx, t, .18, .3, 'bandpass', 2400, 600); osc(sfx, 'p12', 900, t, .06, .07, 300); },
+      // ---- the new bosses ----
+      foot: () => { const t = ac.currentTime; osc(sfx, 'triangle', 90, t, .09, .14, 50); noise(sfx, t, .05, .06, 'lowpass', 900); },
+      windup: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 90, t, .6, .06, 260); for (let i = 0; i < 6; i++) osc(sfx, 'p12', 1400 + i * 120, t + i * .09, .03, .04); },
+      punch: () => { const t = ac.currentTime; noise(sfx, t, .12, .25, 'bandpass', 500, 3500); osc(sfx, 'triangle', 120, t + .05, .35, .4, 35); noise(sfx, t + .05, .3, .3, 'lowpass', 1200, 80); },
+      creak: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 70, t, .55, .07, 52); osc(sfx, 'p12', 300, t, .55, .02, 240); },
+      fling: () => { const t = ac.currentTime; osc(sfx, 'triangle', 330, t, .4, .2, 82); osc(sfx, 'p25', 660, t, .3, .05, 160); noise(sfx, t, .2, .1, 'bandpass', 700, 2500); },
+      thud: () => { const t = ac.currentTime; osc(sfx, 'triangle', 80, t, .25, .3, 38); noise(sfx, t, .18, .2, 'lowpass', 800, 100); },
+      bang: () => { const t = ac.currentTime; noise(sfx, t, .1, .14, 'lowpass', 1600, 200); osc(sfx, 'p50', 150, t, .07, .07, 60); },
+      arc: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 60, t, .6, .05, 120); noise(sfx, t, .6, .06, 'highpass', 6000); for (let i = 0; i < 5; i++) noise(sfx, t + Math.random() * .55, .015, .07, 'highpass', 4000); },
+      arcstrike: () => { const t = ac.currentTime; noise(sfx, t, .4, .38, 'highpass', 1800, 300); osc(sfx, 'sawtooth', 1200, t, .2, .07, 80); osc(sfx, 'triangle', 70, t, .4, .3, 30); },
       siren: () => { const t = ac.currentTime; for (let i = 0; i < 3; i++) { osc(sfx, 'p25', 440, t + i * .5, .25, .07, 880); osc(sfx, 'p25', 880, t + i * .5 + .25, .25, .07, 440); } },
       clink: () => { const t = ac.currentTime; osc(sfx, 'p12', 3200, t, .05, .04, 2600); noise(sfx, t, .03, .06, 'highpass', 6000); },
       partboom: () => { const t = ac.currentTime; noise(sfx, t, .8, .55, 'lowpass', 2200, 60); osc(sfx, 'triangle', 110, t, .7, .4, 30); for (let i = 0; i < 6; i++) noise(sfx, t + .08 + Math.random() * .4, .03, .1, 'highpass', 3000); },
@@ -5890,6 +5908,102 @@ const COG = (() => {
     'y....yyyyyy....', 'yy..yyYYYyyy...', 'yyyyyYYYYyyyy..', '.yyyyyyyyyyyy..', '.yyyyyyyyyyyy..', '..yyyyyyyyyyy..', '...YYYYYYYYY...'] : [
     '......lyy......', '.....yyyyy.....', '.....yyWky.....', '.....yyyyyooo..', '......yyyyOO...', '......yyyy.....',
     'y....yyyyyy....', 'yy..yyyyyyyy...', 'yyyyyyyyyyyyy..', '.yyyYYYYyyyyy..', '.yyyyYYYyyyyy..', '..yyyyyyyyyyy..', '...YYYYYYYYY...']);
+  /* ---- the wider cast: every engineering part brings its own face and its own trick ---- */
+  const px = (g, list, c) => list.forEach(([x, y]) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; });
+  // VALVY: a red handwheel valve; the spokes spin, the grumpy hub glares. Fires a 3-way spread when it dives
+  const valveG = rot => {
+    const g = shape(15, (x, y) => {
+      const r = Math.hypot(x, y), a = Math.atan2(y, x) - rot;
+      if (r > 7.2) return null;
+      if (r > 5.5) return x + y < -3 ? 'p' : (x + y > 3 ? 'R' : 'r');
+      if (r > 3.7) return Math.abs(Math.sin(a * 2)) < .3 ? (x + y > 0 ? 'S' : 's') : null;
+      return r > 3.1 ? 'S' : 's';
+    });
+    px(g, [[5, 6], [6, 7], [9, 6], [8, 7]], 'k'); px(g, [[5, 8], [9, 8]], 'k'); px(g, [[6, 8], [8, 8]], 'W'); px(g, [[6, 10], [7, 10], [8, 10]], 'k'); px(g, [[5, 11], [9, 11]], 'S');
+    return g;
+  };
+  // DRILLBIT: a gold twist drill; the flutes spin and the shank squints. Corkscrews straight down at you, fast
+  const drillG = f => {
+    const g = fromRows(['...sssss...', '..swwwwwS..', '..skkSkkS..', '..sWkSkWS..', '..sSSSSSS..', '..kkkkkkk..'].concat(Array(10).fill('...........')));
+    [7, 7, 6, 6, 5, 5, 4, 3, 2, 1].forEach((w, j) => { const y = 6 + j, x0 = Math.round(5.5 - w / 2); for (let x = x0; x < x0 + w; x++) g[y][x] = ((x + y + f * 2) & 3) < 2 ? 'y' : 'Y'; });
+    g[15][5] = 'W';
+    return g;
+  };
+  // BEARINGS: a ball bearing whose balls roll round the race; two eyes peek out of the bore. Pops into two mini bearings
+  const ballG = rot => {
+    const g = shape(13, (x, y) => {
+      const r = Math.hypot(x, y);
+      if (r > 6.3) return null;
+      if (r > 5) return x + y < -3 ? 'w' : (x + y > 3 ? 'S' : 's');
+      if (r > 2.7) {
+        for (let k = 0; k < 7; k++) { const a = rot + k * TAU / 7, bx = Math.cos(a) * 3.85, by = Math.sin(a) * 3.85, d = Math.hypot(x - bx, y - by); if (d < 1.2) return d < .6 && x - bx + y - by < 0 ? 'w' : 'b'; }
+        return 'n';
+      }
+      return r > 2 ? 's' : 'k';
+    });
+    px(g, [[5, 6], [7, 6]], 'W');
+    return g;
+  };
+  const miniG = f => fromRows(f ? ['..sss..', '.swssS.', 'swWsWSS', 'sskskSS', 'ssssSSS', '.sSSSS.', '..SSS..'] : ['..sss..', '.swssS.', 'sWksWkS', 'sssssSS', 'sssssSS', '.sSSSS.', '..SSS..']);
+  // SPARKY PLUG: a spark plug with a stony glare; armoured, takes two hits, and its tip crackles
+  const plugG = f => fromRows(['...sss...', '...sSs...', '..wwwww..', '.wwwwwwS.', '.kkwwwkkS', '.wWkwWkwS', '.wwwwwwwS', '.wwkkkwwS', '..wwwwwS.', 'sssssssss', 'sSsSsSsSs', '..yYyYy..', '..YyYyY..', '....s....', f ? '...lWl...' : '...yly...', f ? '..y.l.y..' : '....y....']);
+  // PROPELLA: a three-bladed fan with a sleepy hub; sweeps across the screen in big S-curves
+  const fanG = rot => {
+    const g = shape(15, (x, y) => {
+      const r = Math.hypot(x, y);
+      if (r > 7.3) return null;
+      if (r < 2.7) return r < 2.1 ? 'c' : 'C';
+      for (let k = 0; k < 3; k++) {
+        const a = rot + k * TAU / 3, ux = Math.cos(a), uy = Math.sin(a), al = x * ux + y * uy, pe = -x * uy + y * ux;
+        if (al > 0 && Math.abs(pe - al * .3) < 2.1 - al * .14) return pe > al * .3 ? 'B' : 'b';
+      }
+      return null;
+    });
+    px(g, [[6, 7], [8, 7]], 'k'); px(g, [[7, 8]], 'k');
+    return g;
+  };
+  // PUMPY: a hydraulic cylinder; the rod strokes in and out. Dives in stop-start pumping bursts
+  const pumpG = f => {
+    const top = f ? ['....sss....', '....sks....', '....sws....', '....sws....', '....sws....', '....sws....'] : ['...........', '...........', '....sss....', '....sks....', '....sws....', '....sws....'];
+    return fromRows(top.concat(['..SSSSSSS..', '.bbbbbbbbB.', '.bWkbbbWkB.', '.bbbbbbbbB.', '.bbkkkkbbB.', '.bbbbbbbbB.', '.BBBBBBBBB.', '..SSSSSSS..', '....sSs....', '...sSSSs...']));
+  };
+  // SAWBONES: a circular saw blade with angry slit eyes; hovers, shudders, then lunges straight at you
+  const sawG = rot => {
+    const g = shape(15, (x, y) => {
+      const r = Math.hypot(x, y), a = Math.atan2(y, x) - rot, n = 12, ph = (((a % (TAU / n)) + TAU) % (TAU / n)) / (TAU / n);
+      if (r > 5.5 + (1 - ph) * 1.9) return null;
+      if (r > 5.4) return 'w';
+      if (r < 1.1) return 'k';
+      return x + y < 0 ? 's' : 'S';
+    });
+    px(g, [[4, 5], [5, 5], [4, 6], [5, 6], [9, 5], [10, 5], [9, 6], [10, 6]], 'W'); px(g, [[5, 6], [9, 6]], 'k'); px(g, [[3, 4], [4, 4], [5, 5], [11, 4], [10, 4], [9, 5]], 'k'); px(g, [[6, 10], [7, 10], [8, 10]], 'k'); px(g, [[6, 11], [8, 11]], 'W');
+    return g;
+  };
+  // GAUGEY: a pressure gauge whose needle twitches towards the red; when it dives the pressure blows: a ring of shots
+  const gaugeG = f => {
+    const g = shape(13, (x, y) => {
+      const r = Math.hypot(x, y);
+      if (r > 6.3) return null;
+      if (r > 5.2) return x + y < 0 ? 'y' : 'Y';
+      if (r > 4.2 && y < -.5 && x > .5) return 'r';
+      return 'w';
+    });
+    const a = f ? -.75 : -2.3; for (let t = 0; t <= 3.6; t += .5) px(g, [[Math.round(6 + Math.cos(a) * t), Math.round(6 + Math.sin(a) * t)]], 'k');
+    px(g, [[6, 6]], 'r'); px(g, [[4, 8], [8, 8]], 'k'); px(g, [[5, 10], [6, 10], [7, 10]], 'k');
+    return g.concat([[...'.....yYy.....'], [...'....yYYYy....']]);
+  };
+  // MAGGIE: a horseshoe magnet; while it dives it drags your ship sideways towards it
+  const magnetG = f => {
+    const g = shape(13, (x, y) => {
+      const r = Math.hypot(x, y + 1);
+      if (y + 1 <= 0) return r <= 6.3 && r >= 2.7 ? (x + y < -4 ? 'p' : 'r') : null;
+      if (Math.abs(x) >= 2.7 && Math.abs(x) <= 6.3) return y > 3.5 ? (x < 0 ? 's' : 'S') : (x > 0 ? 'R' : 'r');
+      return null;
+    });
+    px(g, [[3, 2], [4, 3], [9, 2], [8, 3]], 'k'); px(g, [[4, 2], [8, 2]], 'W');
+    if (f) px(g, [[5, 9], [6, 10], [7, 9], [5, 12], [6, 11], [7, 12]], 'c');
+    return g;
+  };
   const SPR = {};
   // which shot each profile picture fires: tier 1 plain beams, then themed skins that get flashier with the tier.
   // Every skin moves at the same speed, uses the same hitbox and fits the same small box: only the look and sound change.
@@ -6098,9 +6212,26 @@ const COG = (() => {
     SPR.boing = [0, 1].map(f => mkC(outline(boingG(f))));
     SPR.screw = [0, 1].map(f => mkC(outline(screwG(f))));
     SPR.duck = [0, 1].map(f => mkC(outline(duckG(f))));
+    SPR.valve = [0, Math.PI / 4].map(r => mkC(outline(valveG(r))));
+    SPR.blk = [['#fff3b0', '#ffd23f', '#c98a1a'], ['#b4f7cf', '#4ee08a', '#1f9a55'], ['#a9c4ff', '#5c94fc', '#2f4fb0'], ['#ffb3a8', '#ff4f45', '#a8262e']].map(([a, b, c]) => mkC(fromRows(['....kkkkkk....', '....ksSSsk....', 'kkkkkkkkkkkkkk', 'k111111111112k', 'k122222222223k', 'k122222222223k', 'k122222222223k', 'k233333333333k', 'kkkkkkkkkkkkkk']), {...PAL, 1: a, 2: b, 3: c}));
+    SPR.cyl = mkC(outline(fromRows(['....WW....', '....ss....', '...SSSS...', '..wwwwww..', '.wwwwwwww.', 'bsssssssso', 'bSSSSSSSSo', '.SSSSSSSS.', '.kkkkkkkk.', '.sknnnnks.', 'wwknnnnkww', 'SSknnnnkSS', '.sknnnnks.', 'wwknnnnkww', 'SSknnnnkSS', '.sknnnnks.', 'wwknnnnkww', 'SSknnnnkSS', '.sknnnnks.', '.sknnnnks.', '.SSSSSSSS.', '..SSSSSS..'])));
+    SPR.drill = [0, 1].map(f => mkC(outline(drillG(f))));
+    SPR.ball = [0, TAU / 14].map(r => mkC(outline(ballG(r))));
+    SPR.mini = [0, 1].map(f => mkC(outline(miniG(f))));
+    SPR.plug = [0, 1].map(f => mkC(outline(plugG(f))));
+    SPR.plugH = [0, 1].map(f => mkC(outline(plugG(f)), {...PAL, w: '#ffb38a', s: '#ff9a3c'}));
+    SPR.fan = [0, TAU / 6].map(r => mkC(outline(fanG(r))));
+    SPR.pump = [0, 1].map(f => mkC(outline(pumpG(f))));
+    SPR.saw = [0, TAU / 24].map(r => mkC(outline(sawG(r))));
+    SPR.gauge = [0, 1].map(f => mkC(outline(gaugeG(f))));
+    SPR.magnet = [0, 1].map(f => mkC(outline(magnetG(f))));
     SPR.cap = {twin: mkC(outline(capsuleG('twin'))), shield: mkC(outline(capsuleG('shield'))), rampage: mkC(outline(capsuleG('rampage')))};
     SPR.shot = mkC(fromRows(['w', 'y', 'y', 'o', 'p']));
-    SPR.eshot = mkC(fromRows(['.W.', 'WrW', 'rRr', '.R.']));
+    // enemy bullets: dark outline, white-hot core and a pulsing red/yellow rim so they read against anything
+    SPR.eshot = [['.kkk.', 'kyWyk', 'kWWWk', 'kyWyk', 'krRrk', '.kRk.', '..k..'], ['.kkk.', 'krWrk', 'kWWWk', 'krWrk', 'kRrRk', '.kRk.', '..k..']].map(r => mkC(fromRows(r)));
+    SPR.spark = [['...k...', '..kck..', '.kcWck.', 'kcWWWck', '.kcWck.', '..kck..', '...k...'], ['..k.k..', '.kckck.', '..kWk..', 'kcWWWck', '..kWk..', '.kckck.', '..k.k..']].map(r => mkC(fromRows(r)));
+    SPR.rivet = [['.kkk.', 'kSsSk', 'ksWsk', 'kSsSk', '.kok.', '..k..'], ['.kkk.', 'kSsSk', 'ksWsk', 'kSsSk', '.kyk.', '..k..']].map(r => mkC(fromRows(r)));
+    SPR.shard = ['y', 'g', 'b', 'r'].map(c => [0, 1].map(f => mkC(fromRows(f ? ['.kk.', 'k' + c + 'Wk', 'k' + c + c + 'k', '.kk.'] : ['kkk.', 'kW' + c + 'k', 'k' + c + 'k.', 'kk..']))));
     SPR.flame = [mkC(fromRows(['.y.', 'yoy', '.o.', '.p.'])), mkC(fromRows(['.l.', 'yyy', '.o.', '...']))];
     SPR.missile = skC(['.W.', 'sWs', 'shs', 'sSs', 'srs', 'r.r']);
     SPR.fgear = skC((() => { const g = []; for (let y = 0; y < 11; y++) { let row = ''; for (let x = 0; x < 11; x++) { const dx = x - 5, dy = y - 5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); let c = '.';
@@ -6180,6 +6311,7 @@ const COG = (() => {
   /* ---------------- formation ---------------- */
   const COLS = 11, SX = 17, X0 = (W - (COLS - 1) * SX) / 2, ROWY = [36, 51, 65, 79, 93, 107, 121];
   const SLOT_ORDER = (t) => {
+    t = {plug: 'boss', valve: 'gear', gauge: 'gear', fan: 'boing', magnet: 'boing', drill: 'screw', saw: 'screw'}[t] || t;
     if (t === 'boss') return [4, 6, 2, 8, 0, 10].map(c => ({c, r: 0}));
     const mid = [4.5, 5.5, 3.5, 6.5, 2.5, 7.5, 1.5, 8.5, .5, 9.5], full = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
     if (t === 'gear') return mid.map(c => ({c, r: 1}));
@@ -6187,7 +6319,14 @@ const COG = (() => {
     if (t === 'screw') return [6, 5].flatMap(r => full.map(c => ({c, r})));   // screws fill from the bottom up, nuts from the top down
     return [3, 4, 5, 6].flatMap(r => full.map(c => ({c, r})));
   };
-  const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400], boing: [100, 200], screw: [60, 120]};
+  const PTS = {nut: [50, 100], gear: [80, 160], boss: [150, 400], boing: [100, 200], screw: [60, 120],
+    valve: [90, 180], drill: [70, 220], ball: [60, 120], mini: [40, 80], plug: [150, 350], fan: [80, 180], pump: [70, 160], saw: [90, 260], gauge: [100, 240], magnet: [100, 240], blk: [300, 300]};
+  const FOE_HP = {boss: 2, plug: 2, blk: 3};
+  const UPRIGHT = {boing: 1, gauge: 1, magnet: 1, plug: 1, pump: 1, fan: 1, saw: 1, valve: 1, ball: 1, mini: 1};
+  // the order pics unlock in: the further down, the tougher the stages get
+  const TIER = {gear: 0, nut: 1, bolt: 2, wrench: 3, spring: 4, snail: 5, piston: 6, rex: 7, grem: 8, rocket: 9, knight: 10, logo: 11};
+  // which new faces can stand in for which old ones, and from which stage each turns up
+  const SUBS = {nut: [['ball', 1], ['pump', 2]], gear: [['valve', 1], ['gauge', 5]], boss: [['plug', 2]], boing: [['fan', 2], ['magnet', 5]], screw: [['drill', 2], ['saw', 5]]};
 
   /* ---------------- state ---------------- */
   let root, scr, cv, ctx, bl, bctx, K = 3, scale = 3, running = false, raf = 0, last = 0, acc = 0, opened = false, paused = false;
@@ -6267,6 +6406,17 @@ const COG = (() => {
       stream(g6a, 900, 8); stream(g6b, 904, 8);
       }
     }
+    if (!G.bonus) {
+      const tier = TIER[shipId] || 0, chance = Math.min(.66, (st >= 6 ? .5 : [0, tier < 3 ? 0 : .2, .34, 0, 0, .42][st]) + tier * .02), pickd = {};
+      const cnt = {};
+      plan.forEach(it => {
+        const opts = (SUBS[it.t] || []).filter(o => st >= o[1]); if (!opts.length) return;
+        const key = it.t + '|' + it.path;
+        if (pickd[key] === undefined) pickd[key] = Math.random() < chance ? pick(opts)[0] : null;
+        cnt[key] = (cnt[key] || 0) + 1;
+        if (pickd[key] && cnt[key] % 3) it.t = pickd[key];   // two in three swap over, so the old faces still mix in
+      });
+    }
     plan.sort((a, b) => a.at - b.at);
     G.spawn = plan;
     G.bossSt = !G.bonus && isBossSt(st); G.bossDone = false; BOSS = null;
@@ -6292,7 +6442,7 @@ const COG = (() => {
     const taken = new Set(); for (const f of foes) if (!f.dead && f.c != null) taken.add(f.c + ',' + f.r);
     const slot = SLOT_ORDER(it.t).find(o => !taken.has(o.c + ',' + o.r));
     if (!slot) return;
-    const f = {t: it.t, c: slot.c, r: slot.r, path: PATH[it.path], d: 0, x: -50, y: -50, a: 0, st: 'enter', hp: it.t === 'boss' ? 2 : 1, fo: (Math.random() * 16) | 0, sp: G.diff.sp, flash: 0};
+    const f = {t: it.t, c: slot.c, r: slot.r, path: PATH[it.path], d: 0, x: -50, y: -50, a: 0, st: 'enter', hp: FOE_HP[it.t] || 1, fo: (Math.random() * 16) | 0, sp: G.diff.sp, flash: 0};
     foes.push(f);
   };
 
@@ -6326,7 +6476,8 @@ const COG = (() => {
     e.st = 'dive'; e.ph = 'loop'; e.side = e.x < W / 2 ? -1 : 1; e.R = 13;
     e.cx = e.x + e.side * e.R; e.cy = e.y; e.ang = e.side > 0 ? Math.PI : 0; e.turned = 0;
     e.vx = 0; e.vy = 0; e.dt = 0; e.offs = rnd(-30, 30);
-    e.fireYs = []; for (let i = 0; i < G.diff.shots; i++) e.fireYs.push(rnd(110, 200));
+    e.fireYs = []; if (!{saw: 1, magnet: 1, drill: 1, gauge: 1}[e.t]) for (let i = 0; i < G.diff.shots; i++) e.fireYs.push(rnd(110, 200));
+    e.mv = null; e.scx = null; e.rang = 0;
     e.fireYs.sort((a, b) => a - b);
     e.lead = lead || null; e.esc = 0;
     if (lead) { e.ox = e.x - lead.x; e.oy = e.y - lead.y; }
@@ -6336,23 +6487,24 @@ const COG = (() => {
     if (!home.length) return;
     const left = foes.filter(f => f.t !== 'part' && f.t !== 'duck').length;
     let e;
-    const r = Math.random(), bosses = home.filter(f => f.t === 'boss'), gears = home.filter(f => f.t === 'gear'), nuts = home.filter(f => f.t === 'nut');
-    if (r < .2 && bosses.length) e = pick(bosses); else if (r < .55 && gears.length) e = pick(gears); else e = pick(nuts.length ? nuts : home);
+    const r = Math.random(), bosses = home.filter(f => f.r === 0), gears = home.filter(f => f.r === 1), nuts = home.filter(f => f.t === 'nut'), rest = home.filter(f => f.r >= 2);
+    if (r < .2 && bosses.length) e = pick(bosses); else if (r < .5 && gears.length) e = pick(gears);
+    else { const pool = Math.random() < .25 && nuts.length ? nuts : rest; e = pick(pool.length ? pool : home); }
     AU.fx('dive');
     startDive(e);
     if (e.t === 'boss') {
       // bring up to two gears from the row below as escorts
-      const esc = gears.filter(g => g.r === 1 && Math.abs(g.c - e.c) <= 1.5).slice(0, 2);
+      const esc = gears.filter(g => Math.abs(g.c - e.c) <= 1.5).slice(0, 2);
       esc.forEach(g => { startDive(g, e); g.st = 'esc'; e.esc++; });
       e.escKilled = 0;
     }
     if (left <= 6) e.offs *= .3;
   };
-  const fireAt = (e, spread) => {
+  const fireAt = (e, spread, k) => {
     const dx = P.x - e.x, dy = Math.max(30, P.y - e.y), m = Math.hypot(dx, dy), bs = G.diff.bs;
     const vx = clamp(dx / m * bs, -1.3, 1.3), vy = dy / m * bs;
-    eshots.push({x: e.x, y: e.y + 6, vx, vy});
-    if (spread) { eshots.push({x: e.x, y: e.y + 6, vx: vx - .7, vy}); eshots.push({x: e.x, y: e.y + 6, vx: vx + .7, vy}); }
+    eshots.push({x: e.x, y: e.y + 6, vx, vy, k});
+    if (spread) { eshots.push({x: e.x, y: e.y + 6, vx: vx - .7, vy, k}); eshots.push({x: e.x, y: e.y + 6, vx: vx + .7, vy, k}); }
   };
 
   /* ---------------- update ---------------- */
@@ -6400,6 +6552,8 @@ const COG = (() => {
       if (dashQ) { const rg = (SHIPV && SHIPV.rig) || {}; if (rg.dash && P.dashCd <= 0 && mode === 'play') { P.dash = 9; P.dashDir = dashQ; P.dashCd = 40; P.dashInv = 14; AU.fx('dash'); } dashQ = 0; }
       if (P.dash > 0) { vx = P.dashDir * 5.2; P.dash--; ghosts.push({x: P.x, y: P.y, life: 12}); if (!P.dash && touch) { touch.px = clamp(P.x + vx, 10, W - 10); touch.sx = touch.lx ?? touch.sx; P.tx = touch.px; } }
       if (P.dashCd > 0) P.dashCd--; if (P.dashInv > 0) P.dashInv--;
+      if (P.pull && !(P.dash > 0)) { vx += clamp(P.pull, -.8, .8); if (touch && P.tx != null) P.tx = clamp(P.tx + clamp(P.pull, -.8, .8), 10, W - 10); }
+      P.pull = 0;
       P.x = clamp(P.x + vx, 10, W - 10);
       if (vx < -.3) P.face = -1; else if (vx > .3) P.face = 1;
       if (P.inv > 0) P.inv--;
@@ -6450,7 +6604,7 @@ const COG = (() => {
     });
     shots = shots.filter(s => !(s.hop && s.hit));
     shots = shots.filter(s => { if (s.y > -10 && s.y < H + 10 && s.x > -10 && s.x < W + 10) return true; if (s.side) return false; if (G.chain >= 4) popup(s.x, 30, 'MISS', '#7d86a8', 30); G.chain = 0; G.chainT = 0; return false; });
-    eshots.forEach(b => { b.x += b.vx; b.y += b.vy; }); eshots = eshots.filter(b => b.y < H + 8 && b.x > -8 && b.x < W + 8);
+    eshots.forEach(b => { if (b.g) b.vy = Math.min(b.vy + b.g, 3.2); b.x += b.vx; b.y += b.vy; }); eshots = eshots.filter(b => b.y < H + 8 && b.y > -70 && b.x > -8 && b.x < W + 8);
     caps.forEach(c => { c.y += .75; c.t++; }); caps = caps.filter(c => c.y < H + 10);
 
     if (!frozen && !(G.stun > 0)) { foesUpdate(); bossUpdate(); }   // a stomp freezes the whole swarm (and the boss) for a second
@@ -6483,7 +6637,7 @@ const COG = (() => {
     // collisions: shots vs foes
     for (const s of shots) {
       if (s.hop) continue;
-      if (BOSS && !BOSS.dying && !foes.some(e => e.t === 'mech' && Math.abs(s.x - e.x) < e.hw && Math.abs(s.y - e.y) < e.hh) && Math.abs(s.x - BOSS.x) < 47 && Math.abs(s.y - BOSS.y) < 21) { s.hit = true; AU.fx('clink'); burst(s.x, s.y - 2, ['#ffffff', '#c5cee6'], 3, 1); continue; }
+      if (BOSS && !BOSS.dying && !foes.some(e => e.t === 'mech' && Math.abs(s.x - e.x) < e.hw && Math.abs(s.y - e.y) < e.hh) && bossHull(s.x, s.y)) { s.hit = true; AU.fx('clink'); burst(s.x, s.y - 2, ['#ffffff', '#c5cee6'], 3, 1); continue; }
       for (const e of foes) {
         if (e.dead || e.y < -8) continue;
         const hw = e.hw || (e.t === 'boss' || e.t === 'duck' ? 9 : 8), hh = e.hh || 9;
@@ -6533,7 +6687,7 @@ const COG = (() => {
 
     // player death sequence
     if (mode === 'dead') {
-      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck' || f.t === 'mech') || mt > 360)) {
+      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck' || f.t === 'mech' || f.t === 'blk' || f.t === 'mini') || mt > 360)) {
         if (G.lives > 0) { mode = 'ready'; mt = 0; eshots = []; }
         else { mode = 'over'; mt = 0; AU.play(SONGS.over); saveBest(); }
       }
@@ -6554,6 +6708,7 @@ const COG = (() => {
     for (const e of foes) {
       if (e.t === 'mech') continue;
       e.flash > 0 && e.flash--;
+      if (e.st === 'blk') { e.vy += e.g; e.x += e.vx; e.y += e.vy; e.a += e.va; if (e.y > 258) { e.dead = true; blkSmash(e); } continue; }
       if (e.st === 'enter' || e.st === 'fly') {
         e.d += e.sp;
         const [x, y, a] = along(e.path, e.d); e.x = x; e.y = y; e.a = a;
@@ -6597,16 +6752,53 @@ const COG = (() => {
           const tx = P.alive ? P.x : e.scx; e.scx += clamp((tx - e.scx) * .015, -.9, .9);
           e.scr = Math.min(18, e.scr + .35);
           e.x = e.scx + Math.sin(e.dt * .16) * e.scr; e.y += e.sp * .9; e.a = Math.PI / 2 + Math.cos(e.dt * .16) * .5;
+        } else if (e.t === 'drill') {
+          // a tight, fast corkscrew straight at you
+          if (e.scx == null) { e.scx = e.x; e.scr = 0; }
+          const tx = P.alive ? P.x : e.scx; e.scx += clamp((tx - e.scx) * .03, -1.4, 1.4);
+          e.scr = Math.min(7, e.scr + .4);
+          e.x = e.scx + Math.sin(e.dt * .42) * e.scr; e.y += e.sp * 1.45; e.a = Math.PI / 2;
+          if (!(e.dt % 4) && parts.length < 250) parts.push({x: e.x + rnd(-2, 2), y: e.y - 8, vx: rnd(-.3, .3), vy: -.4, life: 12, max: 12, c: pick(['#ffd23f', '#c98a1a', '#fff3b0']), s: 1});
+        } else if (e.t === 'mini') {
+          // the little bearings spat out of a big one: they pop up, then fall fast toward you
+          e.vy = Math.min(e.vy + .09, e.sp * 1.4);
+          if (P.alive) e.vx = clamp(e.vx + clamp((P.x - e.x) * .004, -.05, .05), -1.6, 1.6);
+          if (e.x < 6 || e.x > W - 6) e.vx = -e.vx;
+          e.x += e.vx; e.y += e.vy; e.a = Math.PI / 2;
+        } else if (e.t === 'fan') {
+          // sweeps across the whole screen in long S-curves
+          if (e.scx == null) { e.scx = clamp(e.x, 70, W - 70); e.sph = e.x < W / 2 ? 0 : Math.PI; }
+          if (P.alive) e.scx += clamp((P.x - e.scx) * .004, -.3, .3);
+          e.x = clamp(e.scx + Math.sin(e.dt * .045 + e.sph) * 72, 8, W - 8); e.y += e.sp * .7; e.a = Math.PI / 2;
+        } else if (e.t === 'pump') {
+          // stop-start: it strokes down in hard bursts, the rod slamming out each time
+          const bst = Math.max(0, Math.sin(e.dt * .14)); e.pb = bst;
+          const tx = P.alive ? P.x + e.offs * .4 : e.x; e.x += clamp((tx - e.x) * .03, -1.3, 1.3) * (bst > .3 ? 1 : .25);
+          e.y += e.sp * (.2 + bst * 2); e.a = Math.PI / 2;
+          if (e.pb > .97 && !e.pk) { e.pk = 1; if (e.y > 0 && e.y < H) AU.fx('pump'); } else if (e.pb < .5) e.pk = 0;
+        } else if (e.t === 'saw') {
+          // drops in, revs up shaking (that's your warning), then rips straight at where you were
+          if (!e.mv) e.mv = {ph: 0, t: 0};
+          const m = e.mv;
+          if (m.ph === 0) { const tx = P.alive ? P.x : e.x; e.x += clamp((tx - e.x) * .02, -1.1, 1.1); e.y += e.sp * .8; if (e.y > 118 + e.offs) { m.ph = 1; m.t = 0; AU.fx('sawrev'); m.tx = P.x; m.ty = P.y; } }
+          else if (m.ph === 1) { m.t++; e.shk = (m.t & 2) ? 1 : -1; if (m.t > 30) { const dx = m.tx - e.x, dy = Math.max(40, m.ty - e.y), d = Math.hypot(dx, dy); e.vx = dx / d * 4.3; e.vy = dy / d * 4.3; m.ph = 2; e.shk = 0; AU.fx('sawgo'); } }
+          else { e.x += e.vx; e.y += e.vy; if (!(frameN & 1) && parts.length < 250) parts.push({x: e.x, y: e.y, vx: rnd(-.6, .6), vy: rnd(-.6, .6), life: 10, max: 10, c: pick(['#ffffff', '#ffd23f']), s: 1}); if (e.x < -20 || e.x > W + 20) e.y = H + 20; }
+          e.a = Math.PI / 2;
+        } else if (e.t === 'magnet') {
+          // drifts down and drags your ship sideways toward it
+          const tx = P.alive ? P.x : e.x; e.x += clamp((tx - e.x) * .01, -.6, .6); e.y += e.sp * .62; e.a = Math.PI / 2;
+          if (P.alive && mode === 'play' && e.y > 20 && e.y < P.y - 16 && Math.abs(P.x - e.x) < 100) { e.pulling = 1; P.pull = (P.pull || 0) + Math.sign(e.x - P.x) * .5 * (1 - Math.abs(P.x - e.x) / 140); if (!(frameN % 40)) AU.fx('magnet'); } else e.pulling = 0;
         } else {
           const tx = P.alive ? P.x + e.offs : e.x;
-          const ax = clamp((tx - e.x) * .012, -.09, .09) + (e.t === 'gear' ? Math.sin(e.dt / 9) * .07 : 0);
+          if (e.t === 'gauge' && !e.rang && e.y > 112) { e.rang = 1; AU.fx('gauge'); burst(e.x, e.y, ['#ffffff', '#ff4f45', '#ffd23f'], 10, 1.6); popup(e.x, e.y - 10, 'PSSH!', '#ff4f45', 34); const a0 = rnd(0, TAU); for (let k = 0; k < 6; k++) { const a = a0 + k * TAU / 6; eshots.push({x: e.x, y: e.y, vx: Math.cos(a) * 1.15, vy: Math.sin(a) * 1.15 + .35}); } }
+          const ax = clamp((tx - e.x) * .012, -.09, .09) + (e.t === 'gear' || e.t === 'valve' ? Math.sin(e.dt / 9) * .07 : 0);
           e.vx = clamp(e.vx + ax, -1.9, 1.9);
-          e.vy += ((e.t === 'nut' && e.y > 150 ? e.sp * 1.25 : e.sp) - e.vy) * .05;
+          e.vy += ((e.t === 'nut' && e.y > 150 ? e.sp * 1.25 : e.t === 'gauge' ? e.sp * .7 : e.sp) - e.vy) * .05;
           e.x += e.vx; e.y += e.vy; e.a = Math.atan2(e.vy, e.vx);
         }
         if (e.ph === 'atk') {
-          if (e.fireYs.length && e.y > e.fireYs[0] && mode === 'play' && P.alive) { e.fireYs.shift(); fireAt(e, e.t === 'boss'); }
-          if (e.y > H + 12) { e.y = -14; e.x = slotXY(e.c, e.r)[0]; e.st = 'ret'; e.hv = null; e.scx = null; }
+          if (e.fireYs.length && e.y > e.fireYs[0] && mode === 'play' && P.alive) { e.fireYs.shift(); fireAt(e, e.t === 'boss' || e.t === 'valve' || e.t === 'plug', e.t === 'plug' ? 'spark' : null); }
+          if (e.y > H + 12 || e.t === 'mini' && (e.x < -14 || e.x > W + 14)) { if (e.t === 'mini' || e.c == null) { e.dead = true; e.gone = true; continue; } e.y = -14; e.x = slotXY(e.c, e.r)[0]; e.st = 'ret'; e.hv = null; e.scx = null; e.mv = null; e.shk = 0; }
         }
       }
     }
@@ -6627,58 +6819,439 @@ const COG = (() => {
     hitL.forEach(o => { burst(o.x, o.y, ['#ffffff', '#38d6ff', '#bff4ff'], 6, 1.3); hitFoe(o); });
     if (hitL.length > 1) G.hs = Math.max(G.hs, 3);
   };
-  /* ---- the GEARBOX boss: two turrets guard an armoured core; kill the turrets, the core opens, then it gets angry ---- */
+  /* ---- BOSSES: a different machine every 4th stage, each one a character from the home-page animations ----
+     stage 3 GEARBOX · 7 STRANDBEAST (the walking linkage) · 11 MAX MOMENT (the loaded beam) · 15 BIG BANG (the radial engine), then round again, tougher */
+  const BOSS_KINDS = ['gear', 'beest', 'beam', 'engine'];
+  const BOSS_NAME = {gear: 'GEARBOX', beest: 'STRANDBEAST', beam: 'MAX MOMENT', engine: 'BIG BANG'};
+  const BOSS_OPEN = {gear: 'CORE EXPOSED!', beest: 'HAYWIRE!', beam: 'CRACKED!', engine: 'REDLINE!'};
+  const BOSS_EXT = {gear: [42, 0, 18], beest: [62, 20, 30], beam: [74, 8, 12], engine: [36, 0, 36]};
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  const bossKindOf = st => BOSS_KINDS[Math.floor((st - 3) / 4) % 4];
+  const canHurt = () => P.alive && mode === 'play' && P.inv <= 0 && !(P.tc > 0) && !(P.dashInv > 0);
+  const mkPart = (part, ox, oy, hp, hw, hh, armored) => ({t: 'mech', part, ox, oy, hp, hpMax: hp, hw, hh, st: 'mech', x: BOSS.x + ox, y: BOSS.y + oy, fo: 0, flash: 0, abCd: 0, armored: !!armored});
+  const bp = k => foes.find(f => f.t === 'mech' && f.part === k && !f.dead);
+  // pixel line and pixel-filled triangle, so the big machines stay as crisp as the sprites
+  const ln = (x0, y0, x1, y1, c, t = 1) => { ctx.fillStyle = c; const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))), o = t >> 1; for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(x0 + (x1 - x0) * k / n) - o, Math.round(y0 + (y1 - y0) * k / n) - o, t, t); };
+  const tri = (a, b, c, col) => {
+    const e = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]), ar = e(a, b, c[0], c[1]); if (!ar) return;
+    ctx.fillStyle = col;
+    const x0 = Math.floor(Math.min(a[0], b[0], c[0])), x1 = Math.ceil(Math.max(a[0], b[0], c[0])), y0 = Math.floor(Math.min(a[1], b[1], c[1])), y1 = Math.ceil(Math.max(a[1], b[1], c[1]));
+    for (let y = y0; y <= y1; y++) { let s = -1, f = -1; for (let x = x0; x <= x1; x++) { const px = x + .5, py = y + .5; if (e(b, c, px, py) * ar >= 0 && e(c, a, px, py) * ar >= 0 && e(a, b, px, py) * ar >= 0) { if (s < 0) s = x; f = x; } } if (s >= 0) ctx.fillRect(s, y, f - s + 1, 1); }
+  };
+  // the real Jansen linkage, same lengths as the walking machine on the home page
+  const JN = {a: 38, b: 41.5, c: 39.3, d: 40.1, e: 55.8, f: 39.4, g: 36.7, h: 65.7, i: 49, j: 50, k: 61.9, l: 7.8, m: 15}, JS = .32, JGMIN = -91.8, BX = 33, BCY = 30;
+  const jcc = (p0, r0, p1, r1, pk) => {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], d = Math.hypot(dx, dy), a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r0 * r0 - a * a));
+    const mx = p0[0] + a * dx / d, my = p0[1] + a * dy / d, s1 = [mx + h * dy / d, my - h * dx / d], s2 = [mx - h * dy / d, my + h * dx / d];
+    return pk(s1, s2) ? s1 : s2;
+  };
+  const jansen = th => {
+    const A = [JN.m * Math.cos(th), JN.m * Math.sin(th)], B = [-JN.a, -JN.l];
+    const C = jcc(A, JN.j, B, JN.b, (p, q) => p[1] > q[1]), E = jcc(A, JN.k, B, JN.c, (p, q) => p[1] < q[1]);
+    const D = jcc(B, JN.d, C, JN.e, (p, q) => p[0] < q[0]), F = jcc(D, JN.f, E, JN.g, (p, q) => p[0] < q[0]), Gp = jcc(F, JN.h, E, JN.i, (p, q) => p[1] < q[1]);
+    return {O: [0, 0], A, B, C, D, E, F, G: Gp};
+  };
+  const legAng = (u, sd, far, th) => { const ph = (u > 0 ? Math.PI : 0) + (far ? Math.PI / 2 : 0); return sd > 0 ? th + ph : Math.PI - (th + ph); };
+
   const spawnBoss = () => {
-    const lv = Math.floor(G.stage / 4);
-    BOSS = {x: W / 2, y: -40, t: 0, lv, fL: 70, fR: 110, fan: 40, rage: false, dying: 0, open: false};
-    const mk = (part, ox, oy, hp, hw, hh) => ({t: 'mech', part, ox, oy, hp, hpMax: hp, hw, hh, st: 'mech', x: W / 2 + ox, y: -40 + oy, fo: 0, flash: 0, abCd: 0, armored: part === 'C'});
-    foes.push(mk('L', -35, 12, 14 + lv * 6, 11, 10), mk('R', 35, 12, 14 + lv * 6, 11, 10), mk('C', 0, 4, 40 + lv * 16, 12, 12));
+    const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .045, H_ = v => Math.round(v * hm);
+    BOSS = {kind, x: W / 2, y: -50, ty: 60, t: 0, lv, mk: Math.floor((st - 3) / 16), agg: 1 - tier * .02, rage: false, dying: 0, open: false, fL: 70, fR: 110, fan: 60};
+    if (kind === 'gear') { const hg = v => Math.round(v * (1 + tier * (st > 3 ? .045 : .02))); foes.push(mkPart('L', -35, 12, hg(14 + lv * 6), 11, 10), mkPart('R', 35, 12, hg(14 + lv * 6), 11, 10), mkPart('C', 0, 4, hg(40 + lv * 16), 12, 12, true)); }
+    else if (kind === 'beest') {
+      Object.assign(BOSS, {y: -70, ty: 60, th: 0, dir: 1, punchT: 110, pun: [], dy: 0, dv: 0, an: 0, av: 0, feet: {}, zapT: 90, blink: 0});
+      foes.push(mkPart('L', -BX, BCY, H_(12 + lv * 5), 9, 9), mkPart('R', BX, BCY, H_(12 + lv * 5), 9, 9), mkPart('C', 0, -1, H_(28 + lv * 8), 17, 11, true));
+    } else if (kind === 'beam') {
+      Object.assign(BOSS, {ty: 72, stack: [0], drops: [], dropT: 40, flingT: 130, wind: 0, d: 0, dv: 0, sagL: 0, sagR: 0, flap: 0, face: 0});
+      foes.push(mkPart('L', -68, 14, H_(13 + lv * 5), 11, 10), mkPart('R', 68, 14, H_(13 + lv * 5), 11, 10), mkPart('C', 0, 2, H_(30 + lv * 8), 14, 7, true));
+    } else {
+      Object.assign(BOSS, {y: -60, ty: 82, rot: 0, rs: .01, fireT: 40, fi: 0, arcT: 140, arcs: [], gas: Array(9).fill(-99)});
+      for (let i = 0; i < 9; i++) foes.push(mkPart('c' + i, 0, -31, H_(4 + lv * 2), 7, 7));
+      foes.push(mkPart('C', 0, 0, H_(34 + lv * 8), 13, 13, true));
+    }
   };
   const bossFollow = () => { for (const p of foes) if (p.t === 'mech') { p.x = BOSS.x + p.ox; p.y = BOSS.y + p.oy; } };
-  const ringShot = (x, y, n, a0, sp) => { for (let k = 0; k < n; k++) { const a = a0 + k * TAU / n; eshots.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); } };
-  const aimed3 = (x, y) => { const dx = P.x - x, dy = Math.max(20, P.y - y), m = Math.hypot(dx, dy), sp = Math.min(2.2 + BOSS.lv * .2, 3); [-.16, 0, .16].forEach(o => { const a = Math.atan2(dy, dx) + o; eshots.push({x, y: y + 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); }); };
+  const ringShot = (x, y, n, a0, sp, k) => { for (let q = 0; q < n; q++) { const a = a0 + q * TAU / n; eshots.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k}); } };
+  const aimed3 = (x, y, k) => { const dx = P.x - x, dy = Math.max(20, P.y - y), sp = Math.min(2.2 + BOSS.lv * .2, 3); [-.16, 0, .16].forEach(o => { const a = Math.atan2(dy, dx) + o; eshots.push({x, y: y + 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k}); }); };
+  const callIn = (t, n) => { for (let k = 0; k < n; k++) G.spawn.push({t, path: k & 1 ? 'AL' : 'AR', at: G.t + 4 + k * 9}); };
+  // shots that hit the machine's body (not a weak point) just clink off
+  const bossHull = (sx, sy) => {
+    const B = BOSS; if (!B || B.dying) return false;
+    if (B.kind === 'gear') return Math.abs(sx - B.x) < 47 && Math.abs(sy - B.y) < 21;
+    if (B.kind === 'beam') {
+      if (!B.open) return Math.abs(sx - B.x) < 73 && Math.abs(sy - beamY(B, sx)) < 4;
+      const [l, r, c] = beamWings(B); return segD(sx, sy, c[0], c[1], l[0], l[1]) < 4 || segD(sx, sy, c[0], c[1], r[0], r[1]) < 4;
+    }
+    if (B.kind === 'engine') {
+      for (let i = 0; i < 9; i++) { const a = B.rot + i * TAU / 9, ux = Math.sin(a), uy = -Math.cos(a), r1 = bp('c' + i) ? 25 : 20; if (segD(sx, sy, B.x + ux * 14, B.y + uy * 14, B.x + ux * r1, B.y + uy * r1) < 4.5) return true; }
+      return false;
+    }
+    return false;   // the Strandbeast's open frame lets shots through to its head
+  };
+
+  /* -- STRANDBEAST: walks the top of the screen on real Jansen legs, rains rivets from its feet and punches with an extending linkage -- */
+  const startPunch = (B, u, tx) => {
+    const ox = B.x + u * BX, oy = B.y + BCY + 6, dx = tx - ox, dy = Math.max(60, P.y - oy), d = Math.hypot(dx, dy), L = (276 - oy) / (dy / d);
+    B.pun.push({u, ox, oy, ex: ox + dx / d * L, ey: oy + dy / d * L, t: 0, W: Math.round((B.open ? 34 : 42) * B.agg), hit: false});
+    AU.fx('windup');
+  };
+  const punchExt = pu => { const t = pu.t, w = pu.W; return t < w ? 0 : t < w + 7 ? Math.sqrt((t - w) / 7) : t < w + 19 ? 1 : Math.max(0, 1 - (t - w - 19) / 20); };
+  const beestUpd = (B, act) => {
+    const hay = B.open, busy = B.pun.length > 0;
+    let v = 0;
+    if (!busy) { if (B.x > W / 2 + 40) B.dir = -1; else if (B.x < W / 2 - 40) B.dir = 1; v = B.dir * (hay ? 1.2 : .7) * (1 + B.lv * .04); }
+    B.x += v; const dth = -v / (16.3 * JS); B.th += dth;
+    // sprung deck and a wobbly antenna, kicked by every footfall
+    B.dv += -.22 * B.dy - .14 * B.dv; B.dy = clamp(B.dy + B.dv, -3, 3);
+    B.av += -.18 * B.an - .1 * B.av - v * .004; B.an = clamp(B.an + B.av, -.8, .8);
+    if (B.blink > 0) B.blink--;
+    for (const u of [-1, 1]) for (const sd of [-1, 1]) {
+      const J = jansen(legAng(u, sd, false, B.th)), key = u * 2 + sd, gy = J.G[1], prev = B.feet[key]; B.feet[key] = gy;
+      if (prev === undefined || !(prev > JGMIN + 4 && gy <= JGMIN + 4) || !dth) continue;
+      const fx = B.x + u * BX + sd * J.G[0] * JS, fy = B.y + BCY - gy * JS;
+      B.dv += .7; B.av += .04 * sd; if (parts.length < 250) for (let k = 0; k < 3; k++) parts.push({x: fx, y: fy + 1, vx: rnd(-.7, .7), vy: rnd(-.3, .2), life: 14, max: 14, c: pick(['#5b6390', '#9aa3c7']), s: 1});
+      if (act && (sd > 0 || hay) && Math.random() < .5) { eshots.push({x: fx, y: fy + 4, vx: 0, vy: 1.45 + B.lv * .1, k: 'rivet'}); AU.fx('foot'); }
+    }
+    if (act) {
+      if (--B.punchT <= 0 && !busy) {
+        const us = [-1, 1].filter(u => hay || bp(u < 0 ? 'L' : 'R'));
+        if (us.length) {
+          const u = us.length > 1 ? (P.x < B.x ? -1 : 1) : us[0];
+          startPunch(B, u, P.x);
+          if (hay && Math.random() < .4) startPunch(B, -u, clamp(P.x + (Math.random() < .5 ? -1 : 1) * rnd(46, 66), 14, W - 14));
+        }
+        B.punchT = (hay ? 96 : 150 - B.lv * 6) * B.agg;
+      }
+      if (--B.zapT <= 0) {   // the antenna spits sparks at you
+        const ax = B.x + 10 + Math.sin(B.an) * 12, ay = B.y - 22 + B.dy;
+        if (hay) aimed3(ax, ay, 'spark'); else fireAt({x: ax, y: ay}, false, 'spark');
+        AU.fx('arc'); B.zapT = (hay ? 92 : 125) * B.agg;
+      }
+      if (hay && !(B.t % 210)) { ringShot(B.x, B.y, 8, B.t * .05, 1.35 + B.lv * .1); AU.fx('eshot'); }
+      if (hay && !(B.t % 480)) callIn('drill', 4);
+    }
+    B.pun.forEach(pu => {
+      pu.t++;
+      const e = punchExt(pu), tx = pu.ox + (pu.ex - pu.ox) * e, ty = pu.oy + (pu.ey - pu.oy) * e;
+      if (pu.t === pu.W + 7) { G.shake = Math.max(G.shake, 10); AU.fx('punch'); popup(clamp(pu.ex, 24, W - 24), 250, 'WHAM!', '#ffd23f', 30); burst(pu.ex, 272, ['#ffffff', '#ffd23f', '#9aa3c7'], 14, 2); [-1, 1].forEach(d => eshots.push({x: pu.ex + d * 4, y: 266, vx: d * rnd(.7, 1.2), vy: -2.5, g: .08, k: 'rivet'})); }
+      if (e > .35 && canHurt() && segD(P.x, P.y, pu.ox, pu.oy, tx, ty) < 6.5) hurtPlayer();
+    });
+    B.pun = B.pun.filter(pu => pu.t < pu.W + 40);
+  };
+  const drawBeest = (B, x, y) => {
+    const hay = B.open, dy = Math.round(B.dy), brk = u => !bp(u < 0 ? 'L' : 'R');
+    const pt = (p, u, sd, sag) => [x + u * BX + sd * p[0] * JS, y + BCY - p[1] * JS + sag];
+    const leg = (u, sd, far) => {
+      const J = jansen(legAng(u, sd, far, B.th)), sag = brk(u) ? 2 + ((frameN >> 1) & 1) : 0, q = k => pt(J[k], u, sd, sag);
+      const link = far ? '#3d4675' : '#e8ecff', drive = far ? '#7a5518' : brk(u) ? ((frameN >> 2) & 1 ? '#ff4f45' : '#ffd23f') : '#ff9a3c';
+      tri(q('B'), q('C'), q('D'), far ? '#1d1b45' : '#454d7a'); tri(q('E'), q('F'), q('G'), far ? '#1d1b45' : '#454d7a');
+      [['B', 'C'], ['C', 'D'], ['B', 'D'], ['D', 'F'], ['B', 'E'], ['E', 'F'], ['F', 'G'], ['E', 'G']].forEach(([a, b]) => { const p0 = q(a), p1 = q(b); ln(p0[0], p0[1], p1[0], p1[1], link); });
+      [['A', 'C'], ['A', 'E']].forEach(([a, b]) => { const p0 = q(a), p1 = q(b); ln(p0[0], p0[1], p1[0], p1[1], drive); });
+      if (!far) { ctx.fillStyle = '#14122b'; ['C', 'D', 'E', 'F'].forEach(k => { const [px, py] = q(k); ctx.fillRect(Math.round(px), Math.round(py), 1, 1); }); }
+      const [gx, gy] = q('G'); ctx.fillStyle = '#14122b'; ctx.fillRect(Math.round(gx) - 2, Math.round(gy) - 1, 5, 3); ctx.fillStyle = far ? '#7a5518' : '#ffd23f'; ctx.fillRect(Math.round(gx) - 1, Math.round(gy) - 1, 3, 2);
+    };
+    [-1, 1].forEach(u => [-1, 1].forEach(sd => leg(u, sd, true)));
+    // chassis: the long frame through every fixed pivot, struts down to the cranks
+    const fx0 = x - BX - 17, fw = (BX + 17) * 2, fy = y + 17;
+    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), Math.round(b), w, h); };
+    R(fx0 - 1, fy - 1, fw + 2, 6, '#14122b'); R(fx0, fy, fw, 4, '#2b2960'); R(fx0, fy, fw, 1, '#4a4690'); R(fx0, fy + 3, fw, 1, '#1d1b45');
+    for (let k = fx0 + 3; k < fx0 + fw - 2; k += 8) R(k, fy + 1, 1, 1, '#9aa3c7');
+    [-1, 1].forEach(u => { const cx = x + u * BX; ln(cx, fy + 4, cx, y + BCY, '#4a4690', 2); [-1, 1].forEach(sd => { const bx = cx - sd * JN.a * JS; ln(bx, fy + 4, bx, y + BCY + JN.l * JS, '#4a4690', 2); R(bx - 1, y + BCY + 2, 2, 2, '#9aa3c7'); }); });
+    ln(x - BX, y + BCY, x + BX, y + BCY, '#5b6390');
+    [-1, 1].forEach(u => [-1, 1].forEach(sd => leg(u, sd, false)));
+    // crank hubs: the weak points (yellow rings), or smashed and smoking
+    [-1, 1].forEach(u => {
+      const cx = Math.round(x + u * BX), cy = Math.round(y + BCY), f = bp(u < 0 ? 'L' : 'R'), winding = B.pun.some(p => p.u === u && p.t < p.W);
+      if (!f) { ctx.fillStyle = '#14122b'; disc(cx, cy, 5); ctx.fillStyle = '#3a2530'; disc(cx, cy, 4); R(cx - 2, cy - 1, 1, 1, '#ff9a3c'); R(cx + 1, cy + 1, 1, 1, '#ff4f45'); if (!((frameN + u * 3) % 5) && parts.length < 250) parts.push({x: cx + rnd(-3, 3), y: cy, vx: rnd(-.2, .2), vy: rnd(-.9, -.3), life: 22, max: 22, c: pick(['#4a5170', '#7d86a8', '#ff9a3c']), s: 2}); return; }
+      const glow = winding && (frameN >> 1) & 1;
+      ctx.fillStyle = '#14122b'; disc(cx, cy, 6); ctx.fillStyle = f.flash ? '#ffffff' : glow ? '#ff4f45' : '#ffd23f'; disc(cx, cy, 5); ctx.fillStyle = glow ? '#ffd23f' : '#c98a1a'; disc(cx, cy, 3); ctx.fillStyle = '#14122b'; disc(cx, cy, 1);
+      const a = legAng(u, 1, false, B.th); R(cx + Math.round(Math.cos(a) * 3), cy - Math.round(Math.sin(a) * 3), 1, 1, '#fff3b0');
+    });
+    // suspension springs, deck, and the control box with its one big eye
+    const ft = fy - 1, dk = y + 9 + dy;
+    [-12, 12].forEach(sx => { const cx = x + sx; for (let k = 0; k < 6; k++) { const ya = dk + 2 + (ft - dk - 2) * k / 6, yb = dk + 2 + (ft - dk - 2) * (k + 1) / 6; ln(cx + (k & 1 ? 2 : -2), ya, cx + (k & 1 ? -2 : 2), yb, '#ffd23f'); } });
+    R(x - 23, dk - 1, 46, 4, '#14122b'); R(x - 22, dk, 44, 2, '#5b6390'); R(x - 22, dk, 44, 1, '#9aa3c7');
+    const hx = x - 16, hy = y - 10 + dy, red = hay && (frameN >> 2) & 1, C = bp('C');
+    R(hx - 1, hy - 1, 34, 20, '#14122b'); R(hx, hy, 32, 18, C && C.flash ? '#ffffff' : red ? '#5a2040' : '#3d3a6b'); R(hx, hy, 32, 1, '#7f8bb0'); R(hx, hy + 17, 32, 1, '#2b2960');
+    for (let k = 0; k < 3; k++) R(hx + 22 + k * 3, hy + 8, 1, 6, '#5b6390');
+    R(hx + 26, hy + 3, 3, 3, hay ? ((frameN >> 2) & 1 ? '#ff4f45' : '#7a2a45') : ((frameN >> 4) & 1 ? '#4ee08a' : '#1f9a55'));
+    [[hx + 2, hy + 2], [hx + 29, hy + 2], [hx + 2, hy + 15], [hx + 29, hy + 15]].forEach(([a, b]) => R(a, b, 1, 1, '#9aa3c7'));
+    // the eye: follows your ship, narrows when it winds up a punch, goes red when it's exposed
+    const ex = hx + 10, ey = hy + 8, look = clamp((P.x - x) / 30, -2, 2), winding = B.pun.some(p => p.t < p.W);
+    ctx.fillStyle = '#14122b'; disc(ex, ey, 6); ctx.fillStyle = hay ? '#ffd0d0' : '#ffffff'; disc(ex, ey, 5);
+    if (B.blink) { R(ex - 5, ey - 1, 11, 2, '#14122b'); }
+    else {
+      ctx.fillStyle = hay ? '#ff4f45' : '#14122b'; disc(Math.round(ex + look), ey + 2, hay ? 3 : 2); if (hay) { ctx.fillStyle = '#14122b'; disc(Math.round(ex + look), ey + 2, 1); }
+      R(Math.round(ex + look) - 1, ey, 1, 1, '#ffffff');
+      if (winding || hay) for (let k = 0; k < 11; k++) R(ex - 5 + k, ey - 6, 1, Math.max(1, Math.round((hay ? 5 - Math.abs(k - 5) * .4 : (10 - k) * .4)) + (hay ? 0 : 1)), hay ? '#5a2040' : '#3d3a6b');
+    }
+    if (!hay) { R(ex - 6, ey + 6, 2, 1, '#ff4d8d'); R(ex + 5, ey + 6, 2, 1, '#ff4d8d'); }
+    // antenna on a torsion spring
+    const ax = hx + 26, ay0 = hy - 1, tx = ax + Math.sin(B.an) * 12, ty = ay0 - Math.cos(B.an) * 12;
+    ln(ax, ay0, tx, ty, '#9aa3c7'); R(Math.round(tx) - 1, Math.round(ty) - 1, 3, 3, '#14122b'); R(Math.round(tx), Math.round(ty), 2, 2, hay || B.zapT < 14 ? ((frameN >> 1) & 1 ? '#ffffff' : '#38d6ff') : ((frameN >> 4) & 1 ? '#ff4d8d' : '#ffd23f'));
+    if (hay && (frameN >> 1) & 1) { ctx.fillStyle = '#38d6ff'; bolt(tx, ty, tx + rnd(-8, 8), ty + rnd(-8, 4), 2); }
+    // punches: an extending lazy-tongs linkage with a big boot on the end
+    B.pun.forEach(pu => {
+      const e = punchExt(pu), dx = pu.ex - pu.ox, dy2 = pu.ey - pu.oy, Lf = Math.hypot(dx, dy2), ux = dx / Lf, uy = dy2 / Lf, nx = -uy, ny = ux;
+      if (pu.t < pu.W && (pu.t >> 2) & 1) { ctx.fillStyle = '#ff4f45'; for (let q = 16; q < Lf; q += 6) ctx.fillRect(Math.round(pu.ox + ux * q), Math.round(pu.oy + uy * q), 2, 2); txt('!', clamp(pu.ex, 8, W - 8), 240, '#ff4f45', 'center'); }
+      const shake = pu.t < pu.W ? ((pu.t & 2) ? 1 : -1) : 0, L = 12 + (Lf - 12) * e, n = 10, seg = L / n, w = 8 - 5.5 * e;
+      const P2 = (s, o) => [pu.ox + shake + ux * s + nx * o, pu.oy + uy * s + ny * o];
+      for (let i = 0; i < n; i++) { const a0 = P2(i * seg, w), a1 = P2((i + 1) * seg, -w), b0 = P2(i * seg, -w), b1 = P2((i + 1) * seg, w); ln(a0[0], a0[1], a1[0], a1[1], '#e8ecff'); ln(b0[0], b0[1], b1[0], b1[1], i & 1 ? '#ff9a3c' : '#c5cee6'); const c = P2((i + .5) * seg, 0); ctx.fillStyle = '#14122b'; ctx.fillRect(Math.round(c[0]), Math.round(c[1]), 1, 1); }
+      const [bx, by] = P2(L, 0);
+      ctx.fillStyle = '#14122b'; disc(Math.round(bx), Math.round(by), 6); ctx.fillStyle = '#ffd23f'; disc(Math.round(bx), Math.round(by), 5); ctx.fillStyle = '#c98a1a'; disc(Math.round(bx + ux * 2), Math.round(by + uy * 2), 3); ctx.fillStyle = '#fff3b0'; ctx.fillRect(Math.round(bx - ux * 2) - 1, Math.round(by - uy * 2) - 1, 2, 2);
+      if (e === 1 && pu.t < pu.W + 12) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; ctx.fillRect(Math.round(bx + Math.cos(a) * 9), Math.round(by + Math.sin(a) * 9), 2, 2); } }
+    });
+  };
+
+  /* -- MAX MOMENT: a simply supported beam that loads itself with weights, bends, and flings them at you -- */
+  const beamY = (B, sx) => { const s = clamp((sx - (B.x - 72)) / 144, 0, 1); return B.y + B.sagL + (B.sagR - B.sagL) * s + B.d * Math.sin(Math.PI * s); };
+  const beamWings = B => { const a = .18 + .3 * Math.sin(B.flap), c = [B.x, B.y + 8]; return [[c[0] - 70 * Math.cos(a), c[1] + 70 * Math.sin(a)], [c[0] + 70 * Math.cos(a), c[1] + 70 * Math.sin(a)], c]; };
+  const flingBlock = (B, x0, y0, c, tx) => {
+    const T = 66, g = .11, vy = (258 - y0 - .5 * g * T * T) / T, vx = clamp((tx - x0) / T, -2.2, 2.2);
+    foes.push({t: 'blk', st: 'blk', c, x: x0, y: y0, vx, vy, g, a: 0, va: rnd(.08, .16) * (vx < 0 ? -1 : 1), hp: 3, hw: 8, hh: 6, flash: 0, fo: 0});
+    AU.fx('fling');
+  };
+  const blkSmash = e => {
+    const ground = e.y > 250; AU.fx(ground ? 'thud' : 'crack'); burst(e.x, e.y, ['#ffffff', ['#ffd23f', '#4ee08a', '#5c94fc', '#ff4f45'][e.c]], 12, 1.8);
+    for (let k = 0; k < 6; k++) { const a = ground ? -Math.PI / 2 + (k - 2.5) * .38 : k * TAU / 6 + rnd(-.2, .2), sp = ground ? rnd(2.2, 3) : 1.5; eshots.push({x: e.x, y: e.y - (ground ? 4 : 0), vx: Math.cos(a) * sp * (ground ? .55 : 1), vy: Math.sin(a) * sp, g: .07, k: 'shard', c: e.c}); }
+    if (ground) G.shake = Math.max(G.shake, 5);
+  };
+  const beamUpd = (B, act) => {
+    const cr = B.open;
+    B.ph = (B.ph || 0) + 1 / (cr ? 70 : 95); B.x = W / 2 + Math.sin(B.ph) * (cr ? 30 : 22);
+    B.sagL += ((bp('L') || cr ? 0 : 14) - B.sagL) * .06; B.sagR += ((bp('R') || cr ? 0 : 14) - B.sagR) * .06;
+    const tgt = 1.5 + B.stack.length * 1.7 + (B.wind > 0 ? 10 * Math.min(1, B.wind / 30) : 0);
+    B.dv += (tgt - B.d) * .12 - B.dv * .15; B.d += B.dv;
+    if (B.face > 0) B.face--;
+    B.drops.forEach(dw => { dw.vy += .22; dw.y += dw.vy; const top = beamY(B, B.x) - 8 * B.stack.length - 4; if (dw.y >= top) { dw.done = true; B.stack.push(dw.c); B.dv += 1.8; AU.fx('thud'); burst(B.x, top + 6, ['#ffffff', '#c5cee6'], 6, 1.2); G.shake = Math.max(G.shake, 3); } });
+    B.drops = B.drops.filter(dw => !dw.done);
+    if (!cr && B.wind === 0 && --B.dropT <= 0 && B.stack.length + B.drops.length < 4) { B.nc = ((B.nc || 0) + 1) % 4; B.drops.push({c: B.nc, y: -14, vy: 0}); B.dropT = 64 * B.agg; }
+    if (cr) B.flap += .06 + B.lv * .004;
+    const pL = bp('L'), pR = bp('R'), pC = bp('C');
+    if (pL) pL.oy = B.sagL + 9; if (pR) pR.oy = B.sagR + 9; if (pC && !cr) pC.oy = beamY(B, B.x) - B.y - 1;
+    if (!act) return;
+    if (!cr) {
+      if (B.wind > 0) {
+        if (++B.wind > 34) {   // let go: the beam whips up and the top weight flies at you
+          B.wind = 0; const c = B.stack.pop(), top = beamY(B, B.x) - 8 * B.stack.length - 8, two = !bp('L') || !bp('R');
+          flingBlock(B, B.x, top, c, P.x); B.dv = -5.5; B.face = 24;
+          [-.42, 0, .42].concat(two ? [-.8, .8] : []).forEach(o => { const a = Math.PI / 2 + o, sp = 1.6 + B.lv * .1; eshots.push({x: B.x, y: beamY(B, B.x) + 5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); });
+          B.flingT = (150 - B.lv * 8) * B.agg * (two ? .72 : 1); B.dropT = Math.min(B.dropT, 20);
+        }
+      } else if (--B.flingT <= 0 && B.stack.length) { B.wind = 1; AU.fx('creak'); }
+    } else {
+      // cracked in two: the halves flap like wings and hurl blocks off their tips
+      const s = Math.sin(B.flap);
+      if (B.ps !== undefined && B.ps < 0 && s >= 0) { B.side = -(B.side || 1); const [l, r] = beamWings(B), tip = B.side < 0 ? l : r; flingBlock(B, tip[0], tip[1], (B.nc = ((B.nc || 0) + 1) % 4), clamp(P.x + rnd(-14, 14), 10, W - 10)); }
+      B.ps = s;
+      if (--B.fan <= 0) { ringShot(B.x, B.y + 10, 9, B.t * .05, 1.4 + B.lv * .1); B.fan = 96 * B.agg; AU.fx('eshot'); }
+      if (!(B.t % 200)) aimed3(B.x, B.y + 10);
+      if (!(B.t % 500)) callIn('ball', 4);
+    }
+  };
+  const drawBeam = (B, x, y) => {
+    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), Math.round(b), w, h); }, C = bp('C');
+    const jet = (jx, jy) => { R(jx - 6, jy - 1, 12, 5, '#14122b'); R(jx - 5, jy, 10, 3, '#4a5170'); R(jx - 5, jy, 10, 1, '#7d86a8'); const fl = 2 + ((frameN >> 1) & 1) * 2 + ((frameN >> 2) & 1); R(jx - 2, jy + 4, 4, fl, '#ff9a3c'); R(jx - 1, jy + 4, 2, fl + 1, '#ffd23f'); };
+    const face = (fx, fy, mood) => {
+      [fx - 7, fx + 5].forEach(ex => R(ex - 1, fy - 1, 5, 5, '#14122b'));
+      if (mood !== 'angry') { R(fx - 2, fy + 2, 5, 3, '#14122b'); }
+      if (mood === 'blink') { R(fx - 7, fy + 1, 3, 1, '#7f8bb0'); R(fx + 5, fy + 1, 3, 1, '#7f8bb0'); return; }
+      if (mood === 'strain') { [[fx - 7, 1], [fx + 5, -1]].forEach(([ex, d]) => { R(ex + (d > 0 ? 0 : 2), fy, 1, 1, '#ffffff'); R(ex + 1, fy + 1, 1, 1, '#ffffff'); R(ex + (d > 0 ? 0 : 2), fy + 2, 1, 1, '#ffffff'); }); R(fx - 1, fy + 3, 3, 1, '#ffffff'); if ((frameN >> 3) & 1) { R(fx + 10, fy - 4, 1, 2, '#38d6ff'); R(fx - 11, fy - 3, 1, 2, '#38d6ff'); } return; }
+      const look = clamp(Math.round((P.x - fx) / 40), -1, 1), big = mood === 'angry';
+      [fx - 7, fx + 5].forEach(ex => { R(ex, fy, 3, 3, big ? '#ffd0d0' : '#ffffff'); R(ex + 1 + look, fy + 1 + (mood === 'up' ? -1 : 1), 1, 1, big ? '#ff4f45' : '#14122b'); });
+      if (big) { R(fx - 8, fy - 1, 2, 1, '#14122b'); R(fx - 6, fy, 1, 1, '#14122b'); R(fx + 7, fy - 1, 2, 1, '#14122b'); R(fx + 5, fy, 1, 1, '#14122b'); }
+      if (mood === 'happy') { R(fx - 1, fy + 3, 3, 1, '#ff4d8d'); } else if (mood !== 'angry') R(fx - 1, fy + 3, 3, 1, '#7f8bb0');
+    };
+    if (!B.open) {
+      // bending moment diagram, glowing harder the more it's loaded
+      const M = Math.min(1, B.d / 13); ctx.globalAlpha = .1 + .16 * M + (B.wind > 0 && (frameN >> 2) & 1 ? .16 : 0);
+      for (let cx = -72; cx <= 72; cx++) { const s = (cx + 72) / 144, h = Math.round((1 - Math.abs(s * 2 - 1)) * 12 * M); if (h > 0) R(x + cx, y + 18 + Math.max(B.sagL, B.sagR) * .6, 1, h, '#ff4d8d'); }
+      ctx.globalAlpha = .5; if (M > .3) txt('M', x, y + 20 + 12 * M + Math.max(B.sagL, B.sagR) * .6, '#ff4d8d', 'center', 6);
+      ctx.globalAlpha = 1;
+      // supports on hover jets
+      const L = bp('L'), Rr = bp('R'), yl = beamY(B, x - 72), yr = beamY(B, x + 72);
+      if (L) { const sx = x - 68, sy = yl + 4; tri([sx, sy], [sx - 7, sy + 10], [sx + 7, sy + 10], '#14122b'); tri([sx, sy + 1], [sx - 6, sy + 9], [sx + 6, sy + 9], L.flash ? '#ffffff' : '#9aa3c7'); R(sx - 1, sy + 3, 2, 2, '#14122b'); R(sx - 9, sy + 10, 18, 3, '#5b6390'); R(sx - 9, sy + 10, 18, 1, '#9aa3c7'); jet(sx, sy + 13); }
+      else if (!((frameN + 3) % 4) && parts.length < 250) parts.push({x: x - 70, y: yl + 4, vx: rnd(-.3, .3), vy: rnd(.4, 1.1), life: 18, max: 18, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+      if (Rr) { const sx = x + 68, sy = yl * 0 + yr + 4; ctx.fillStyle = '#14122b'; disc(sx, sy + 5, 6); ctx.fillStyle = Rr.flash ? '#ffffff' : '#9aa3c7'; disc(sx, sy + 5, 5); R(sx - 1, sy + 4, 2, 2, '#14122b'); R(sx - 9, sy + 10, 18, 3, '#5b6390'); R(sx - 9, sy + 10, 18, 1, '#9aa3c7'); jet(sx, sy + 13); }
+      else if (!(frameN % 4) && parts.length < 250) parts.push({x: x + 70, y: yr + 4, vx: rnd(-.3, .3), vy: rnd(.4, 1.1), life: 18, max: 18, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+      // the beam: compression glows blue on top, tension red underneath, hottest at midspan
+      const hot = Math.min(1, Math.max(0, (B.d - 5) / 8));
+      for (let cx = -73; cx <= 73; cx++) {
+        const by = Math.round(beamY(B, x + cx)) - 3, s = Math.abs(cx) / 73, h2 = (1 - s) * hot;
+        R(x + cx, by - 1, 1, 8, '#14122b');
+        if (Math.abs(cx) === 73) continue;
+        R(x + cx, by, 1, 1, h2 > .35 ? '#7fb0ff' : '#e8ecff'); R(x + cx, by + 1, 1, 3, C && C.flash && Math.abs(cx) < 16 ? '#ffffff' : '#c5cee6'); R(x + cx, by + 4, 1, 1, '#9aa3c7'); R(x + cx, by + 5, 1, 1, h2 > .35 ? (h2 > .6 ? '#ff4d8d' : '#ff9a3c') : '#7f8bb0');
+        if (!((cx + 73) % 12) && Math.abs(cx) > 18) R(x + cx, by + 2, 1, 1, '#7f8bb0');
+      }
+      // the weight stack and whatever is falling onto it
+      const my = beamY(B, x);
+      B.stack.forEach((c, i) => ctx.drawImage(SPR.blk[c], Math.round(x - 7 + (i & 1 ? 1 : -1)), Math.round(my - 3 - 8 * (i + 1) - 2)));
+      B.drops.forEach(dw => ctx.drawImage(SPR.blk[dw.c], Math.round(x - 7), Math.round(dw.y - 8)));
+      const incoming = B.drops.length > 0;
+      face(x, Math.round(my) - 2, B.face > 0 ? 'happy' : B.wind > 0 ? 'strain' : C && C.flash ? 'blink' : incoming ? 'up' : 'look');
+    } else {
+      // snapped at midspan: two halves flapping on the cracked middle, the crack glowing red-hot
+      const [l, r, c] = beamWings(B);
+      [[c, l], [c, r]].forEach(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.round(Math.hypot(dx, dy)); for (let k = 3; k <= n; k++) { const px = a[0] + dx * k / n, py = a[1] + dy * k / n; R(px, py - 4, 1, 8, '#14122b'); R(px, py - 3, 1, 1, '#e8ecff'); R(px, py - 2, 1, 3, '#c5cee6'); R(px, py + 1, 1, 1, '#9aa3c7'); R(px, py + 2, 1, 1, k < 14 ? '#ff4d8d' : '#7f8bb0'); } R(b[0] - 1, b[1] - 3, 3, 6, '#14122b'); });
+      jet(c[0] - 9, c[1] + 9); jet(c[0] + 9, c[1] + 9);
+      const pu = (frameN >> 2) & 1; ctx.fillStyle = '#14122b'; disc(c[0], c[1], 10); ctx.fillStyle = C && C.flash ? '#ffffff' : '#a8262e'; disc(c[0], c[1], 9); ctx.fillStyle = '#ff4f45'; disc(c[0], c[1], 6 + pu); ctx.fillStyle = '#ffd23f'; disc(c[0], c[1] + 3, 3);
+      ctx.fillStyle = '#14122b'; for (let k = 0; k < 9; k++) ctx.fillRect(Math.round(c[0] + (k & 1 ? 1 : -1)), Math.round(c[1] + 9 - k * 2), 1, 2);
+      face(c[0], c[1] - 4, 'angry');
+      if (!(frameN % 6) && parts.length < 250) parts.push({x: c[0] + rnd(-4, 4), y: c[1] + 6, vx: rnd(-.3, .3), vy: rnd(.3, .9), life: 16, max: 16, c: pick(['#ffd23f', '#ff9a3c']), s: 1});
+    }
+  };
+
+  /* -- BIG BANG: a nine-cylinder radial engine that spins as it fires (1-3-5-7-9-2-4-6-8), sparking you from its plugs -- */
+  const FIRE_ORDER = [0, 2, 4, 6, 8, 1, 3, 5, 7];
+  const arcSrc = (B, i) => { if (i < 0) return [B.x, B.y + 8]; const a = B.rot + i * TAU / 9; return [B.x + Math.sin(a) * 38, B.y - Math.cos(a) * 38]; };
+  const engParts = B => { for (let i = 0; i < 9; i++) { const p = bp('c' + i); if (p) { const a = B.rot + i * TAU / 9; p.ox = Math.sin(a) * 31; p.oy = -Math.cos(a) * 31; } } };
+  const engineUpd = (B, act) => {
+    const red = B.open;
+    B.ph = (B.ph || 0) + 1 / (red ? 60 : 85); B.x = W / 2 + Math.sin(B.ph) * (red ? 44 : 36); B.y = B.ty + Math.sin(B.t * .05) * 3;
+    B.rs += ((red ? .034 : .009) - B.rs) * .02; B.rot += B.rs; engParts(B);
+    if (!act) return;
+    if (--B.fireT <= 0) {
+      const i = FIRE_ORDER[B.fi++ % 9], alive = bp('c' + i), a = B.rot + i * TAU / 9, ux = Math.sin(a), uy = -Math.cos(a), r0 = alive ? 39 : 22;
+      B.gas[i] = B.t;
+      if (alive || red) {
+        const sx = B.x + ux * r0, sy = B.y + uy * r0, sp = (red ? 1.3 : 1.45) + B.lv * .06;
+        if (uy > -.35) eshots.push({x: sx, y: sy, vx: ux * sp, vy: uy * sp + .3, k: 'spark'});
+        AU.fx('bang'); if (alive && B.fi % 3 === 0) popup(sx, sy - 4, 'BANG!', '#ff4d8d', 18);
+        if (parts.length < 250) for (let k = 0; k < 3; k++) parts.push({x: sx, y: sy, vx: ux * rnd(.4, 1.2) + rnd(-.3, .3), vy: uy * rnd(.4, 1.2) + rnd(-.3, .3), life: 20, max: 20, c: pick(['#4a5170', '#7d86a8', '#ff9a3c']), s: 2});
+      }
+      B.fireT = (red ? 8 : 12) * B.agg;
+    }
+    if (--B.arcT <= 0) {   // ignition arcs: a plug charges up, then a lightning bolt strikes where you were
+      const live = []; for (let i = 0; i < 9; i++) if (bp('c' + i)) live.push(i);
+      const low = live.filter(i => -Math.cos(B.rot + i * TAU / 9) > -.2), src = low.length ? low : live.length ? live : [-1];
+      for (let k = 0; k < (red ? 2 : 1); k++) B.arcs.push({i: pick(src), tx: k ? clamp(P.x + (Math.random() < .5 ? -1 : 1) * rnd(40, 60), 12, W - 12) : P.x, ty: P.y, t: 0});
+      AU.fx('arc'); B.arcT = (red ? 118 : 185 - B.lv * 6) * B.agg;
+    }
+    B.arcs.forEach(a => {
+      a.t++;
+      if (a.i >= 0 && !bp('c' + a.i) && a.t < 40) { a.t = 99; return; }
+      if (a.t === 40) { const [sx, sy] = arcSrc(B, a.i), dx = a.tx - sx, dy = Math.max(30, a.ty - sy), d = Math.hypot(dx, dy), L = (282 - sy) / (dy / d); a.sx = sx; a.sy = sy; a.ex = sx + dx / d * L; a.ey = sy + dy / d * L; AU.fx('arcstrike'); G.shake = Math.max(G.shake, 6); burst(a.tx, 272, ['#ffffff', '#38d6ff', '#bff4ff'], 10, 1.8); }
+      if (a.t >= 40 && a.t < 48 && canHurt() && segD(P.x, P.y, a.sx, a.sy, a.ex, a.ey) < 6) hurtPlayer();
+    });
+    B.arcs = B.arcs.filter(a => a.t < 54);
+    if (red) {
+      if (--B.fan <= 0) { ringShot(B.x, B.y, 10, B.t * .07, 1.35 + B.lv * .08, 'spark'); B.fan = 110 * B.agg; AU.fx('eshot'); }
+      if (!(B.t % 520)) callIn('plug', 3);
+    }
+  };
+  const drawEngine = (B, x, y) => {
+    const red = B.open, C = bp('C');
+    for (let i = 0; i < 9; i++) {
+      const a = B.rot + i * TAU / 9, f = bp('c' + i), age = B.t - B.gas[i];
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      if (f) {
+        ctx.drawImage(f.flash ? flashOf(SPR.cyl) : SPR.cyl, -6, -38);
+        const gc = age < 4 ? '#ffffff' : age < 10 ? '#ffd23f' : age < 18 ? '#ff4f45' : age < 34 ? '#6e7699' : '#1f86b8';
+        ctx.fillStyle = gc; ctx.fillRect(-2, -28, 4, 11);
+        const pist = Math.round(4 + 4 * Math.cos(age * .2)); ctx.fillStyle = '#c5cee6'; ctx.fillRect(-2, -28 + 7 + Math.min(3, pist), 4, 2);
+        if (age < 6) { ctx.fillStyle = (age & 1) ? '#ffffff' : '#ffd23f'; ctx.fillRect(-1, -43, 2, 4); ctx.fillRect(-3, -42, 6, 2); ctx.fillStyle = '#38d6ff'; ctx.fillRect(-4, -44, 1, 1); ctx.fillRect(3, -44, 1, 1); }
+      } else {
+        ctx.drawImage(SPR.cyl, 0, 14, 12, 10, -6, -24, 12, 10);
+        ctx.fillStyle = '#14122b'; for (let k = -5; k <= 5; k += 2) ctx.fillRect(k, -25 - ((k + 7) % 3), 2, 2);
+        if ((frameN >> 2) & 1) { ctx.fillStyle = '#ff9a3c'; ctx.fillRect(-1, -24, 2, 1); }
+        if (red && age < 6) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(-2, -27, 4, 3); }
+      }
+      ctx.restore();
+      if (!f && !((frameN + i * 5) % 11) && parts.length < 250) parts.push({x: x + Math.sin(a) * 24, y: y - Math.cos(a) * 24, vx: Math.sin(a) * .3, vy: -Math.cos(a) * .3 - .4, life: 20, max: 20, c: pick(['#4a5170', '#7d86a8']), s: 2});
+    }
+    // the crankcase with its face; it cracks open red-hot at redline
+    ctx.fillStyle = '#14122b'; disc(x, y, 15); ctx.fillStyle = C && C.flash ? '#ffffff' : '#7d86a8'; disc(x, y, 14); ctx.fillStyle = '#5a6384'; disc(x, y, 12); ctx.fillStyle = red ? ((frameN >> 2) & 1 ? '#a8262e' : '#7a2030') : '#9aa3c7'; disc(x, y, 11);
+    for (let k = 0; k < 9; k++) { const a = B.rot + k * TAU / 9 + TAU / 18; ctx.fillStyle = '#4a5170'; ctx.fillRect(Math.round(x + Math.sin(a) * 13), Math.round(y - Math.cos(a) * 13), 1, 1); }
+    if (red) { ctx.fillStyle = '#ff4f45'; disc(x, y + 2, 5 + ((frameN >> 2) & 1)); ctx.fillStyle = '#ffd23f'; disc(x, y + 3, 2); }
+    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), Math.round(b), w, h); }, look = clamp(Math.round((P.x - x) / 40), -1, 1);
+    if (!red) {
+      R(x - 6, y - 5, 4, 5, '#ffffff'); R(x + 2, y - 5, 4, 5, '#ffffff'); R(x - 5 + look + 1, y - 3, 2, 2, '#14122b'); R(x + 3 + look + 1, y - 3, 2, 2, '#14122b');
+      const bang = B.gas.some(g => B.t - g < 4); if (bang) { R(x - 2, y + 3, 4, 3, '#14122b'); R(x - 1, y + 4, 2, 1, '#ff4f45'); } else { R(x - 3, y + 3, 1, 1, '#14122b'); R(x - 2, y + 4, 4, 1, '#14122b'); R(x + 2, y + 3, 1, 1, '#14122b'); }
+      R(x - 8, y + 1, 2, 1, '#ff4d8d'); R(x + 6, y + 1, 2, 1, '#ff4d8d');
+    } else {
+      R(x - 7, y - 6, 5, 4, '#ffd0d0'); R(x + 2, y - 6, 5, 4, '#ffd0d0'); R(x - 5 + look, y - 5, 2, 2, '#ff4f45'); R(x + 4 + look, y - 5, 2, 2, '#ff4f45');
+      R(x - 8, y - 8, 3, 1, '#14122b'); R(x - 5, y - 7, 2, 1, '#14122b'); R(x + 5, y - 8, 3, 1, '#14122b'); R(x + 3, y - 7, 2, 1, '#14122b');
+    }
+    // ignition arcs: crackling aim line, then the bolt
+    B.arcs.forEach(a => {
+      if (a.t < 40) {
+        const [sx, sy] = arcSrc(B, a.i), dx = a.tx - sx, dy = a.ty - sy, d = Math.hypot(dx, dy) || 1;
+        if ((a.t >> 1) & 1) { ctx.fillStyle = a.t > 28 ? '#ffffff' : '#38d6ff'; for (let q = 6; q < d; q += 5) ctx.fillRect(Math.round(sx + dx / d * q + rnd(-1, 1)), Math.round(sy + dy / d * q + rnd(-1, 1)), 1, 1); }
+        ctx.fillStyle = (frameN >> 1) & 1 ? '#ffffff' : '#38d6ff'; bolt(sx, sy, sx + rnd(-5, 5), sy + rnd(-5, 5), 2);
+        if ((a.t >> 2) & 1) txt('!', clamp(a.tx, 8, W - 8), 240, '#38d6ff', 'center');
+      } else if (a.t < 54) {
+        const k = a.t - 40; ctx.fillStyle = k < 3 ? '#ffffff' : '#38d6ff';
+        for (let q = 0; q < (k < 6 ? 3 : 1); q++) bolt(a.sx, a.sy, a.ex + rnd(-3, 3), a.ey, 5);
+        if (k < 8) { ctx.globalAlpha = .35; ctx.fillStyle = '#bff4ff'; bolt(a.sx + 1, a.sy, a.ex + 1, a.ey, 6); ctx.globalAlpha = 1; }
+      }
+    });
+  };
+
+  const BUPD = {gear: null, beest: beestUpd, beam: beamUpd, engine: engineUpd};
   const bossUpdate = () => {
     if (G.bossSt && !BOSS && !G.bossDone && mode === 'play' && G.t >= 70) spawnBoss();
     if (!BOSS) return;
     const B = BOSS; B.t++;
-    if (B.y < 60) B.y += 1.1;
-    else { B.ph = (B.ph || 0) + 1 / (B.open ? (B.rage ? 40 : 56) : 66); B.x = W / 2 + Math.sin(B.ph) * (B.open ? 50 : 46); }
     for (const p of foes) if (p.t === 'mech') { if (p.flash > 0) p.flash--; if (p.abCd > 0) p.abCd--; }
-    bossFollow();
     if (B.dying) {
-      B.dying--;
-      if (!(B.dying % 7)) { const x = B.x + rnd(-42, 42), y = B.y + rnd(-18, 18); booms.push({x, y, life: 26}); burst(x, y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4f45'], 18, 2.4); AU.fx('boom'); G.shake = Math.max(G.shake, 8); }
-      if (!B.dying) { G.bossDone = true; BOSS = null; G.shake = 22; G.hs = 10; addScore(10000 * (B.lv + 1)); popup(W / 2, 90, 'GEARBOX DOWN!', '#ffd23f', 110); popup(W / 2, 106, '+' + (10000 * (B.lv + 1)), '#ff4d8d', 110); AU.fx('bossdown'); burst(B.x, B.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 60, 3.4); }
+      B.dying--; const [ex, ey0, ey] = BOSS_EXT[B.kind];
+      if (!(B.dying % 7)) { const x = B.x + rnd(-ex, ex), y = B.y + ey0 + rnd(-ey, ey); booms.push({x, y, life: 26}); burst(x, y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4f45'], 18, 2.4); AU.fx('boom'); G.shake = Math.max(G.shake, 8); }
+      if (!B.dying) { foes = foes.filter(f => f.t !== 'mech'); G.bossDone = true; BOSS = null; G.shake = 22; G.hs = 10; addScore(10000 * (B.lv + 1)); popup(W / 2, 90, BOSS_NAME[B.kind] + ' DOWN!', '#ffd23f', 110); popup(W / 2, 106, '+' + (10000 * (B.lv + 1)), '#ff4d8d', 110); AU.fx('bossdown'); burst(B.x, B.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 60, 3.4); }
+      bossFollow(); return;
+    }
+    if (B.y < B.ty) {   // on its way in
+      B.y = Math.min(B.ty, B.y + 1.1);
+      if (B.kind === 'beest') { B.th -= .05; } if (B.kind === 'engine') { B.rot += B.rs; engParts(B); }
+      bossFollow(); return;
+    }
+    const act = mode === 'play' && P.alive;
+    if (B.kind === 'gear') {
+      B.ph = (B.ph || 0) + 1 / (B.open ? (B.rage ? 40 : 56) : 66); B.x = W / 2 + Math.sin(B.ph) * (B.open ? 50 : 46);
+      bossFollow();
+      if (!act) return;
+      const L = bp('L'), R = bp('R'), C = bp('C');
+      if (!B.open) {   // phase 1: the turrets fire aimed bursts
+        if (L && --B.fL <= 0) { aimed3(L.x, L.y); B.fL = (100 - B.lv * 8) * B.agg; AU.fx('eshot'); }
+        if (R && --B.fR <= 0) { aimed3(R.x, R.y); B.fR = (100 - B.lv * 8) * B.agg; AU.fx('eshot'); }
+      } else if (C) {   // phase 2+: the open core sprays rotating rings and calls in help
+        if (!B.rage && C.hp < C.hpMax * .4) { B.rage = true; popup(W / 2, 96, 'OVERHEATING!', '#ff4f45', 80); AU.fx('expose'); G.shake = 10; }
+        if (--B.fan <= 0) { ringShot(C.x, C.y + 4, B.rage ? 10 : 8, B.t * .07, 1.5 + B.lv * .15); B.fan = (B.rage ? 54 : 76) * B.agg; AU.fx('eshot'); }
+        if (B.rage && !(B.t % 160)) aimed3(C.x, C.y);
+        if (!(B.t % 420)) callIn('nut', 4);
+      }
       return;
     }
-    if (mode !== 'play' || !P.alive || B.y < 60) return;
-    const L = foes.find(f => f.part === 'L'), R = foes.find(f => f.part === 'R'), C = foes.find(f => f.part === 'C');
-    if (!B.open) {   // phase 1: the turrets fire aimed bursts
-      if (L && --B.fL <= 0) { aimed3(L.x, L.y); B.fL = 100 - B.lv * 8; AU.fx('eshot'); }
-      if (R && --B.fR <= 0) { aimed3(R.x, R.y); B.fR = 100 - B.lv * 8; AU.fx('eshot'); }
-    } else if (C) {   // phase 2+: the open core sprays rotating rings and calls in help
-      if (!B.rage && C.hp < C.hpMax * .4) { B.rage = true; popup(W / 2, 96, 'OVERHEATING!', '#ff4f45', 80); AU.fx('expose'); G.shake = 10; }
-      if (--B.fan <= 0) { ringShot(C.x, C.y + 4, B.rage ? 10 : 8, B.t * .07, 1.5 + B.lv * .15); B.fan = B.rage ? 54 : 76; AU.fx('eshot'); }
-      if (B.rage && !(B.t % 160)) aimed3(C.x, C.y);
-      if (!(B.t % 420)) for (let k = 0; k < 4; k++) G.spawn.push({t: 'nut', path: k & 1 ? 'AL' : 'AR', at: G.t + 4 + k * 9});
-    }
+    BUPD[B.kind](B, act);
+    bossFollow();
   };
   const mechHit = (e, dmg) => {
     if (e.dead) return;
-    if (e.armored) { e.flash = 3; AU.fx('clink'); burst(e.x, e.y + 4, ['#ffffff', '#c5cee6'], 3, 1); return; }
+    if (e.armored) { e.flash = 3; AU.fx('clink'); burst(e.x, e.y + 4, ['#ffffff', '#c5cee6'], 3, 1); if (BOSS && BOSS.kind === 'beest') BOSS.blink = 5; return; }
     e.hp -= dmg; e.flash = 6; if (dmg) { AU.fx('clank'); burst(e.x, e.y, ['#ffffff', e.part === 'C' ? '#ff4f45' : '#ffd23f'], 4, 1.2); }
     if (e.hp > 0) return;
     e.dead = true; G.chain++; G.chainT = 90;
-    booms.push({x: e.x, y: e.y, life: 26}); burst(e.x, e.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 34, 2.8); AU.fx('partboom'); G.shake = 16; G.hs = 8;
-    const pts = e.part === 'C' ? 8000 : 2000; addScore(pts); popup(e.x, e.y - 12, String(pts), '#ffd23f', 80);
-    if (e.part !== 'C' && !foes.some(f => f.t === 'mech' && !f.dead && f.part !== 'C')) {   // both turrets down: the core opens
-      const C = foes.find(f => f.part === 'C'); if (C) C.armored = false; BOSS.open = true; popup(W / 2, 96, 'CORE EXPOSED!', '#ff4d8d', 90); AU.fx('expose');
+    const B = BOSS, eng = B.kind === 'engine';
+    booms.push({x: e.x, y: e.y, life: 26}); burst(e.x, e.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], eng && e.part !== 'C' ? 20 : 34, 2.8); AU.fx('partboom'); G.shake = eng && e.part !== 'C' ? 9 : 16; G.hs = eng && e.part !== 'C' ? 4 : 8;
+    const pts = e.part === 'C' ? 8000 : eng ? 800 : 2000; addScore(pts); popup(e.x, e.y - 12, String(pts), '#ffd23f', 80);
+    if (e.part !== 'C') {
+      const left = foes.filter(f => f.t === 'mech' && !f.dead && f.part !== 'C').length;
+      if (left && B.kind === 'beam') popup(e.x, e.y + 22, 'NO SUPPORT!', '#ff9a3c', 60);
+      if (left && B.kind === 'beest') popup(e.x, e.y + 22, 'CRANK SMASHED!', '#ff9a3c', 60);
+      if (!B.open && left <= (eng ? 3 : 0)) {
+        const C = bp('C'); if (C) C.armored = false; B.open = true; popup(W / 2, 100, BOSS_OPEN[B.kind], '#ff4d8d', 90); AU.fx('expose'); G.shake = Math.max(G.shake, 12);
+        if (B.kind === 'beam') { B.stack.forEach(c => { const e2 = {x: B.x + rnd(-6, 6), y: beamY(B, B.x) - 10, c}; blkSmash(e2); }); B.stack = []; B.drops = []; B.fan = 50; if (C) { C.oy = 8; C.hw = 11; C.hh = 11; } }
+        if (B.kind === 'beest') { B.punchT = 50; B.zapT = 40; }
+        if (eng) { B.fan = 60; B.arcT = Math.min(B.arcT, 60); if (C) { C.hw = 12; C.hh = 12; } }
+      }
     }
-    if (e.part === 'C') { BOSS.dying = 100; eshots = []; }
+    if (e.part === 'C') { B.dying = 100; eshots = []; foes.forEach(f => { if (f.t === 'blk') f.dead = true; }); if (B.pun) B.pun = []; if (B.arcs) B.arcs = []; }
   };
   const drawBoss = () => {
     const B = BOSS; if (!B) return;
-    const jx = B.dying ? Math.round(rnd(-2, 2)) : 0, x = Math.round(B.x) + jx, y = Math.round(B.y), parts3 = {};
+    const jx = B.dying ? Math.round(rnd(-2, 2)) : 0, x = Math.round(B.x) + jx, y = Math.round(B.y);
+    if (B.kind === 'beest') return drawBeest(B, x, y);
+    if (B.kind === 'beam') return drawBeam(B, x, y);
+    if (B.kind === 'engine') return drawEngine(B, x, y);
+    const parts3 = {};
     for (const f of foes) if (f.t === 'mech') parts3[f.part] = f;
     const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
     // housing: a big riveted gearbox casing with hazard stripes
@@ -6712,9 +7285,10 @@ const COG = (() => {
     let hp = 0, mx = 0; for (const f of foes) if (f.t === 'mech') { hp += Math.max(0, f.hp); mx += f.hpMax; }
     if (!BOSS) return; if (!mx) mx = 1;
     const w = 150, x0 = (W - w) >> 1, y0 = 26;
-    txt('GEARBOX MK-' + ['I', 'II', 'III', 'IV', 'V'][Math.min(BOSS.lv, 4)], W / 2, y0 - 1, BOSS.rage ? '#ff4f45' : '#ffd23f', 'center');
+    const angry = BOSS.rage || (BOSS.open && BOSS.kind !== 'gear');
+    txt(BOSS_NAME[BOSS.kind] + ' MK-' + ROMAN[Math.min(BOSS.mk, 6)], W / 2, y0 - 1, angry ? '#ff4f45' : '#ffd23f', 'center');
     ctx.fillStyle = '#14122b'; ctx.fillRect(x0 - 1, y0 + 9, w + 2, 6); ctx.fillStyle = '#3a2152'; ctx.fillRect(x0, y0 + 10, w, 4);
-    ctx.fillStyle = BOSS.rage ? ((frameN >> 2) & 1 ? '#ff4f45' : '#ffd23f') : '#ff4d8d'; ctx.fillRect(x0, y0 + 10, Math.round(w * hp / mx), 4);
+    ctx.fillStyle = angry ? ((frameN >> 2) & 1 ? '#ff4f45' : '#ffd23f') : '#ff4d8d'; ctx.fillRect(x0, y0 + 10, Math.round(w * hp / mx), 4);
   };
   // GearGrill: flames leap from the enemy it hits into the 2 nearest ones, which glow red-hot, shake, then cook off
   const overheat = e => {
@@ -6729,7 +7303,7 @@ const COG = (() => {
     AU.fx('gears'); burst(x, y, ['#ffffff', '#ff3d4d', '#ffd23f'], 12, 2); rings.push({x, y, r: 3, life: 10, c: '#ff3d4d'});
   };
   // abilities hit hard: anything they touch goes down, bosses included
-  const killFoe = e => { if (e.dead) return; if (e.t === 'mech') { if (e.abCd > 0) return; e.abCd = 10; mechHit(e, 3); return; } if (e.t === 'boss') e.hp = 1; hitFoe(e); };
+  const killFoe = e => { if (e.dead) return; if (e.t === 'mech') { if (e.abCd > 0) return; e.abCd = 10; mechHit(e, 3); return; } if (e.hp > 1) e.hp = 1; hitFoe(e); };
   const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
   const rake = () => {
     const cand = foes.filter(e => !e.dead && e.y > 12 && e.y < 236 && e.t !== 'duck');
@@ -6875,8 +7449,13 @@ const COG = (() => {
     if (e.t === 'mech') { if (!crash) G.hits++; mechHit(e, crash ? 0 : 1); return; }
     if (!crash) G.hits++;
     const img = foeImg(e);
-    if (e.t === 'boss' && e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, ['#ffffff', '#b07cff'], 6, 1.1); G.hs = 2; return; }
+    if (e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, e.t === 'plug' ? ['#ffffff', '#ffd23f'] : e.t === 'blk' ? ['#ffffff', '#c5cee6'] : ['#ffffff', '#b07cff'], 6, 1.1); G.hs = 2; return; }
     e.dead = true;
+    if (e.t === 'blk') { blkSmash(e); addScore(300 * mult()); popup(e.x, e.y - 6, String(300 * mult()), '#ffd23f', 40); AU.fx('crack'); G.hs = 3; return; }
+    if (e.t === 'ball' && !crash && mode === 'play') {   // a bearing pops into two little ones that drop at you
+      AU.fx('split');
+      [-1, 1].forEach(d => foes.push({t: 'mini', st: 'dive', ph: 'atk', x: e.x + d * 3, y: e.y, vx: d * rnd(.9, 1.4), vy: -1.5, sp: G.diff.sp, a: Math.PI / 2, dt: 0, fireYs: [], fo: 0, flash: 0, hp: 1, offs: 0}));
+    }
     if (P && SHIPV && SHIPV.rig.guard) P.eyeT = 30;
     if (P && SHIPV && SHIPV.rig.stomp && mode === 'play' && ++P.kN >= SHIPV.rig.stomp) { P.kN = 0; G.stun = 60; G.stompY = P.y; G.shake = 18; AU.fx('stomp'); popup(P.x, P.y - 24, 'STOMP!', '#ff4df0', 60); rings.push({x: P.x, y: P.y, r: 6, life: 18, c: '#ff4df0'}); }
     if (!crash) { G.chain++; G.chainT = 90; G.bestChain = Math.max(G.bestChain, G.chain); if (G.chain >= 4 && G.chain % 4 === 0) { AU.fx('chain', G.chain); popup(W / 2, 58, 'x' + mult() + ' CHAIN!', '#ff4d8d', 55); } }
@@ -6960,6 +7539,12 @@ const COG = (() => {
     if (e.t === 'duck') fr = (frameN >> 3) & 1;
     if (e.t === 'part') return SPR[e.kind][fr];
     if (e.t === 'boss') return (e.hp < 2 ? SPR.bossH : SPR.boss)[fr];
+    if (e.t === 'plug') return (e.hp < 2 ? SPR.plugH : SPR.plug)[fr];
+    if (e.t === 'saw' || e.t === 'fan') fr = (frameN >> (e.mv && e.mv.ph ? 0 : 1)) & 1;
+    if (e.t === 'valve' || e.t === 'drill') fr = (frameN >> 2) & 1;
+    if (e.t === 'pump' && e.st === 'dive' && e.pb != null) fr = e.pb > .4 ? 1 : 0;
+    if (e.t === 'gauge') fr = e.st === 'dive' && !e.rang ? ((frameN >> 1) & 1) : 0;
+    if (e.t === 'blk') return SPR.blk[e.c];
     return SPR[e.t][fr];
   };
   const draw = () => {
@@ -6988,14 +7573,21 @@ const COG = (() => {
       if (e.t === 'mech') continue;
       const img = foeImg(e);
       if (e.t === 'duck') { ctx.save(); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.dir, 1); ctx.drawImage(img, -(img.width >> 1), -(img.height >> 1)); ctx.restore(); continue; }
-      const rot = e.st === 'form' || e.t === 'boing' ? 0 : e.a - Math.PI / 2;
+      const rot = e.st === 'form' || UPRIGHT[e.t] ? 0 : e.t === 'blk' ? e.a : e.a - Math.PI / 2;
+      if (e.t === 'saw' && e.mv && e.mv.ph === 1 && (frameN >> 2) & 1) { ctx.fillStyle = '#ff4f45'; const dx = e.mv.tx - e.x, dy = e.mv.ty - e.y, d = Math.hypot(dx, dy) || 1; for (let q = 14; q < d; q += 7) ctx.fillRect(Math.round(e.x + dx / d * q), Math.round(e.y + dy / d * q), 2, 2); }
+      if (e.t === 'magnet' && e.pulling && P.alive) { ctx.globalAlpha = .55; ctx.fillStyle = '#38d6ff'; const dx = P.x - e.x, dy = P.y - e.y, ph = (frameN % 12) / 12; for (let q = 0; q < 6; q++) { const k = ((q + 1 - ph) / 6), w = Math.sin(k * Math.PI) * 9; ctx.fillRect(Math.round(e.x + dx * k - w), Math.round(e.y + 8 + dy * k), 1, 1); ctx.fillRect(Math.round(e.x + dx * k + w), Math.round(e.y + 8 + dy * k), 1, 1); } ctx.globalAlpha = 1; }
       const hj = e.heat > 0 ? ((frameN & 2) ? 1 : -1) * (e.heat < 12 ? 1 : .5) : 0, er = (e.t === 'boss' && e.st === 'form') ? 0 : rot;
       const sj = G.stun > 0 ? ((frameN >> 1) & 1 ? 1 : -1) * .7 : 0;
-      spr(e.flash ? flashOf(img) : img, e.x + hj + sj, e.y, er);
+      spr(e.flash ? flashOf(img) : img, e.x + hj + sj + (e.shk || 0), e.y, er);
       if (e.heat > 0) { const q = 1 - e.heat / 24; ctx.globalAlpha = .35 + .55 * q; spr(tintOf(img, q > .7 ? '#fff3b0' : q > .35 ? '#ffd23f' : '#ff4f45'), e.x + hj, e.y, er); ctx.globalAlpha = 1; }
     }
     // enemy shots
-    eshots.forEach(b => spr(SPR.eshot, b.x, b.y));
+    // enemy shots: a soft glow behind each, then the bullet itself
+    const ef = (frameN >> 2) & 1;
+    ctx.globalAlpha = .22 + .12 * ef;
+    eshots.forEach(b => { ctx.fillStyle = b.k === 'spark' ? '#38d6ff' : b.k === 'shard' ? '#ffd23f' : '#ff4f45'; disc(Math.round(b.x), Math.round(b.y), 4); });
+    ctx.globalAlpha = 1;
+    eshots.forEach(b => { const im = b.k === 'shard' ? SPR.shard[b.c || 0][ef] : (SPR[b.k] || SPR.eshot)[ef]; spr(im, b.x, b.y); });
     // player shots
     const sk = P && P.fz > 0 ? 'neonX' : P && P.wr > 0 ? 'torqueR' : (P && P.skin) || 'beam', fr = SPR.sk[sk], bmN = SHIPV && SHIPV.rig.boom, armed = bmN && P.hitN === bmN - 1;
     shots.forEach(s => {
@@ -7160,7 +7752,7 @@ const COG = (() => {
     if (mode === 'intro') {
       if (G.bonus) { txt('STRESS TEST', c, 132, '#ff4d8d', 'center'); if (mt > 40) txt('HIT EVERY PART!', c, 150, '#ffd23f', 'center'); }
       else if (G.stage === 1) txt('READY!', c, 144, '#ffd23f', 'center');
-      else if (G.bossSt) { if ((mt >> 3) & 1) txt('WARNING', c, 126, '#ff4f45', 'center'); txt('BOSS INCOMING', c, 144, '#ffd23f', 'center'); if (mt > 50) txt('STAGE ' + G.stage, c, 162, '#38d6ff', 'center'); }
+      else if (G.bossSt) { if ((mt >> 3) & 1) txt('WARNING', c, 126, '#ff4f45', 'center'); txt(BOSS_NAME[bossKindOf(G.stage)] + ' INCOMING', c, 144, '#ffd23f', 'center'); if (mt > 50) txt('STAGE ' + G.stage, c, 162, '#38d6ff', 'center'); }
       else { txt('STAGE ' + G.stage, c, 132, '#38d6ff', 'center'); if (mt > 50) txt('READY!', c, 150, '#ffd23f', 'center'); }
     }
     if (mode === 'ready') txt('READY!', c, 150, '#ffd23f', 'center');

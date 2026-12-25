@@ -5519,7 +5519,10 @@ const COG = (() => {
       oneup: () => { const t = ac.currentTime; [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => osc(sfx, 'p25', f, t + i * .07, .1, .08)); },
       start: () => { const t = ac.currentTime; osc(sfx, 'p50', 523, t, .08, .08); osc(sfx, 'p50', 1046, t + .08, .16, .08); },
       // ---- character abilities ----
-      boing: () => {   // classic cartoon boing: a wobbling pitch that rises and settles
+      lick: () => { const t = ac.currentTime; noise(sfx, t, .22, .22, 'bandpass', 380, 2600); osc(sfx, 'triangle', 140, t, .18, .12, 320); },
+      sizzle: () => { const t = ac.currentTime; noise(sfx, t, .45, .1, 'highpass', 5200, 2600); for (let i = 0; i < 5; i++) noise(sfx, t + Math.random() * .4, .02, .07, 'highpass', 7000); },
+      cook: () => { const t = ac.currentTime; osc(sfx, 'sine', 520, t, .14, .22, 90); noise(sfx, t, .3, .3, 'lowpass', 2600, 160); osc(sfx, 'p25', 300, t, .08, .06, 80); },
+      boingS: () => {   // classic cartoon boing: a wobbling pitch that rises and settles
         const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
         o.type = 'triangle'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(420, t + .28); o.frequency.exponentialRampToValueAtTime(330, t + .55);
         l.frequency.setValueAtTime(22, t); l.frequency.linearRampToValueAtTime(7, t + .55); lg.gain.setValueAtTime(110, t); lg.gain.exponentialRampToValueAtTime(8, t + .55);
@@ -5935,7 +5938,7 @@ const COG = (() => {
       frzPal: {v: '#9a6bff', V: '#5530c8', u: '#e6dbff', n: '#ff7af5', N: '#ff3df0', m: '#5a0f6e'}},
     rocket: {glow: '#9fe8ff', em: [[8, 0]], ab: 'beam',
       fire: rows => pxWhere(rows, c => c === 'c', '!')},
-    logo: {em: [[9.5, 1]], ab: 'inferno'},
+    logo: {em: [[9.5, 1]], ab: 'inferno', heat: 2},                                                // each hit sends heat leaping into the 2 nearest enemies
   };
   // active abilities: press X / Shift, or tap the button in the corner. cd = frames to recharge (60 = 1 s)
   const ABIL = {
@@ -6103,7 +6106,7 @@ const COG = (() => {
   let mode = 'over', mt = 0, frameN = 0;
   let G = null, P = null, stars = [];
   let shots = [], eshots = [], foes = [], parts = [], pops = [], caps = [], rings = [], bits = [];
-  let zaps = [], booms = [], rakes = [], infs = [], fires = [], abQ = false;
+  let licks = [], zaps = [], booms = [], rakes = [], infs = [], fires = [], abQ = false;
 
   const newStars = () => {
     stars = []; const cols = ['#ffffff', '#ffd23f', '#38d6ff', '#ff4d8d', '#4ee08a', '#b07cff', '#ff9a3c'];
@@ -6114,7 +6117,7 @@ const COG = (() => {
     G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0, chain: 0, chainT: 0, bestChain: 0, hs: 0};
     P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0, skin: 'beam'};
     shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = []; bits = [];
-    zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
+    licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
   };
   const isBonus = st => st % 4 === 0;
   const nextStage = () => {
@@ -6361,13 +6364,13 @@ const COG = (() => {
             if (best) {   // BOING: the spring pops up off the enemy and arcs slowly into the next one
               const d = Math.hypot(best.x - s.x, best.y - s.y);
               s.hop = {x0: s.x, y0: s.y, t: 0, T: clamp(Math.round(d / 2.4), 16, 30), h: 14 + d * .3, tg: best}; s.trail = [];
-              AU.fx('boing'); popup(e.x, e.y + 10, 'BOING!', '#ff4d8d', 44); rings.push({x: e.x, y: e.y, r: 2, life: 12, c: '#ff4d8d'}); G.hs = Math.max(G.hs, 3);
+              AU.fx('boingS'); popup(e.x, e.y + 10, 'BOING!', '#ff4d8d', 44); rings.push({x: e.x, y: e.y, r: 2, life: 12, c: '#ff4d8d'}); G.hs = Math.max(G.hs, 3);
             }
             else { s.hit = true; AU.fx('fizz'); }
             hitFoe(e);
           } else if (s.chain) { s.hit = true; chainZap(s, e); }
           else if (s.pierce > 0) { s.pierce--; (s.skip = s.skip || []).push(e); hitFoe(e); }
-          else { s.hit = true; hitFoe(e); const bm = SHIPV && SHIPV.rig.boom; if (bm && ++P.hitN >= bm) { P.hitN = 0; explode(e.x, e.y); } }
+          else { s.hit = true; hitFoe(e); if (SHIPV && SHIPV.rig.heat) overheat(e); const bm = SHIPV && SHIPV.rig.boom; if (bm && ++P.hitN >= bm) { P.hitN = 0; explode(e.x, e.y); } }
           break;
         }
       }
@@ -6491,6 +6494,12 @@ const COG = (() => {
     hitL.forEach(o => { burst(o.x, o.y, ['#ffffff', '#38d6ff', '#bff4ff'], 6, 1.3); hitFoe(o); });
     if (hitL.length > 1) G.hs = Math.max(G.hs, 3);
   };
+  // GearGrill: flames leap from the enemy it hits into the 2 nearest ones, which glow red-hot, shake, then cook off
+  const overheat = e => {
+    const got = [e];
+    for (let k = 0; k < SHIPV.rig.heat; k++) { const n = nearest(e.x, e.y, 60, got.concat(foes.filter(o => o.heat > 0 || o.hot))); if (!n) break; got.push(n); n.hot = true; licks.push({x0: e.x, y0: e.y, tg: n, t: 0, T: 9}); }
+    if (got.length > 1) AU.fx('lick');
+  };
   // abilities hit hard: anything they touch goes down, bosses included
   const killFoe = e => { if (e.dead) return; if (e.t === 'boss') e.hp = 1; hitFoe(e); };
   const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
@@ -6578,6 +6587,18 @@ const COG = (() => {
     });
     fires = fires.filter(f => f.life > 0);
     zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0);
+    licks.forEach(l => { l.t++; if (l.t >= l.T) { if (!l.tg.dead && foes.includes(l.tg)) { l.tg.heat = 24; AU.fx('sizzle'); } else l.tg.hot = false; } });
+    licks = licks.filter(l => l.t < l.T);
+    for (const e of foes) {
+      if (!(e.heat > 0) || e.dead) continue;
+      e.heat--;
+      if (!(e.heat % 3) && parts.length < 260) parts.push({x: e.x + rnd(-5, 5), y: e.y - 4, vx: rnd(-.25, .25), vy: rnd(-1.1, -.5), life: 12, max: 12, c: pick(['#ff4f45', '#ff9a3c', '#ffd23f']), s: 1});
+      if (e.heat === 0) {
+        e.hot = false; if (!live) continue;
+        burst(e.x, e.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4f45'], 14, 2.1); rings.push({x: e.x, y: e.y, r: 3, life: 10, c: '#ff9a3c'}); AU.fx('cook');
+        if (e.t === 'boss' && e.hp > 1) hitFoe(e); else killFoe(e);
+      }
+    }
   };
 
   const hitFoe = (e, crash) => {
@@ -6683,7 +6704,9 @@ const COG = (() => {
       const img = foeImg(e);
       if (e.t === 'duck') { ctx.save(); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.dir, 1); ctx.drawImage(img, -(img.width >> 1), -(img.height >> 1)); ctx.restore(); continue; }
       const rot = e.st === 'form' || e.t === 'boing' ? 0 : e.a - Math.PI / 2;
-      spr(e.flash ? flashOf(img) : img, e.x, e.y, (e.t === 'boss' && e.st === 'form') ? 0 : rot);
+      const hj = e.heat > 0 ? ((frameN & 2) ? 1 : -1) * (e.heat < 12 ? 1 : .5) : 0, er = (e.t === 'boss' && e.st === 'form') ? 0 : rot;
+      spr(e.flash ? flashOf(img) : img, e.x + hj, e.y, er);
+      if (e.heat > 0) { const q = 1 - e.heat / 24; ctx.globalAlpha = .35 + .55 * q; spr(tintOf(img, q > .7 ? '#fff3b0' : q > .35 ? '#ffd23f' : '#ff4f45'), e.x + hj, e.y, er); ctx.globalAlpha = 1; }
     }
     // enemy shots
     eshots.forEach(b => spr(SPR.eshot, b.x, b.y));
@@ -6706,6 +6729,14 @@ const COG = (() => {
     });
     // lingering fire from the inferno
     fires.forEach(f => { if (f.life < 50 && (f.life & 2)) return; const im = SPR.fl[((frameN + f.ph) >> 2) % 3], j = ((frameN + f.ph) >> 3) & 1; ctx.globalAlpha = Math.min(1, f.life / 40); ctx.drawImage(im, Math.round(f.x) - 3 + j, Math.round(f.y) - 6); ctx.globalAlpha = 1; });
+    // heat leaping from enemy to enemy
+    licks.forEach(l => {
+      const q = l.t / l.T, tx = l.tg.x, ty = l.tg.y;
+      for (let k = 5; k >= 0; k--) {
+        const qq = Math.max(0, q - k * .06), x = l.x0 + (tx - l.x0) * qq, y = l.y0 + (ty - l.y0) * qq - Math.sin(Math.PI * qq) * 10;
+        ctx.fillStyle = k === 0 ? '#ffffff' : k < 2 ? '#ffd23f' : k < 4 ? '#ff9a3c' : '#ff4f45'; disc(Math.round(x), Math.round(y), k < 2 ? 3 : k < 4 ? 2 : 1);
+      }
+    });
     // chain lightning
     zaps.forEach(z => {
       for (let i = 0; i < z.pts.length - 1; i++) {

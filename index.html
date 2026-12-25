@@ -1117,6 +1117,20 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .pcard .frb{align-self:flex-start}
 .flist .fpic{flex:none;width:30px;height:30px;overflow:hidden;box-shadow:0 0 0 2px var(--ink)}
 .pbox{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.unlk{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;width:min(380px,calc(100% - 24px));background:#140722;box-shadow:0 0 0 3px #ffd23f,0 8px 0 #160c2a;padding:12px 14px;animation:unin .45s cubic-bezier(.2,1.4,.4,1) both}
+.unlk.out{animation:unout .45s ease-in forwards}
+.unlk i{display:block;font:400 10px/1 "Press Start 2P",monospace;font-style:normal;color:#ffd23f;text-align:center;margin-bottom:10px;animation:unblink .5s steps(1) infinite}
+.unr{display:flex;gap:12px;align-items:center}
+.unw{flex:none;width:76px;height:76px;overflow:hidden}
+.unlk b{font:400 12px/1.3 "Press Start 2P",monospace;color:#f5eafd;text-transform:uppercase}
+.unlk p{margin:5px 0 0;font:500 12px/1.35 "IBM Plex Mono",monospace;color:#d9c8ee}
+.unlk .unsp{color:#ff4d8d}
+.unq{margin-top:9px;font:400 9px/1 "Press Start 2P",monospace;padding:7px 10px;background:#ffd23f;color:#160c2a;border:0;box-shadow:0 3px 0 #a86a00;cursor:pointer}
+.unq:disabled{background:#4ee08a;box-shadow:0 3px 0 #1f9a55;cursor:default}
+@keyframes unin{from{transform:translate(-50%,-150%)}to{transform:translate(-50%,0)}}
+@keyframes unout{to{transform:translate(-50%,-170%);opacity:0}}
+@keyframes unblink{50%{color:#ff4d8d}}
+@media (prefers-reduced-motion:reduce){.unlk,.unlk.out,.unlk i{animation:none}}
 .pinfo{display:flex;gap:16px;align-items:center;margin-top:18px;padding:12px 14px;background:#140722;box-shadow:0 0 0 3px #572b7e;position:relative;z-index:1;min-height:120px}
 .pinfo .piw{flex:none;width:96px;height:96px;overflow:hidden}
 .pinfo.lock .piw{filter:grayscale(1) brightness(.55)}
@@ -3023,7 +3037,7 @@ const start = (mode, keep) => {
     return;
   }
   if (mode === 'fy' && !keep) { Object.assign(S, {mode, screen: 'fypick', fy: {sel: (S.fy && S.fy.sel) || [], fmt: S.fy && S.fy.fmt}, n: 0, cur: null, ans: null}); SND.play('ready'); render(); toTop(); return; }
-  Object.assign(S, {mode, score:0, prev:0, lives:3, lost:-1, n:0, streak:0, best:0, hiStart:hiS, seen:[], cur:null, ans:null, newHi:false, cleared:false});
+  Object.assign(S, {mode, score:0, prev:0, lives:3, lost:-1, n:0, streak:0, best:0, hiStart:hiS, seen:[], cur:null, ans:null, newHi:false, cleared:false, unl0: unlockedNow()});
   SND.play('ready');
   nextQ(true);
   lock(1400);
@@ -3109,6 +3123,7 @@ const answer = (p, cx, cy) => {
     if (nm) countUp(gameEl.querySelector('#scv'), S.prev, S.score);
     setTimeout(() => { S.prev = S.score; }, 700);
     if (S.mode !== 'inf' && [3, 5, 10, 15, 20, 30].includes(S.streak)) setTimeout(() => popup('COMBO ×' + S.streak, 'combo', cx, cy - 56), 280);
+    checkUnlocks();
   } else if (nm) {
     SND.play('hurt');
     flash('bad');
@@ -4615,6 +4630,30 @@ const PFINFO = {
   knight: ['Ratcheting torque wrenches', 'A free shield every stage. When it is hit, it parries the shot back up as a slash.', 'TORQUE FRENZY: the helmet comes off. Every wrench bursts into six spinning gears.'],
   logo: ['Flaming gears', 'Every hit overheats the 2 nearest enemies until they burst.', 'INFERNO: three huge fireballs that leave fire burning behind them.']
 };
+// the unlock moment: when a run earns a new pic it drops in mid-run with a fanfare and shows off its power
+const rawOpen = id => { const n = PFNEED[id]; return !!n && (n[1] ? myStreak() : myBest()) >= n[0]; };   // ignores the dev bypass, so the moment still plays for testing
+const unlockedNow = () => PFPS.filter(([id]) => rawOpen(id)).map(p => p[0]);
+const equipPfp = id => {
+  try { localStorage.setItem('gearcade-pfp', id); } catch (er) { /* storage blocked */ }
+  if (AUTH.setPfp) Promise.resolve(AUTH.setPfp(id)).catch(() => {});
+  renderFriends();
+};
+const showUnlock = ([id, nm]) => {
+  const inf = PFINFO[id] || ['', ''], pw = /^None/.test(inf[1]) ? inf[0] : inf[1], sp = inf[2] ? inf[2].split(':')[0] : '';
+  const el = document.createElement('div'); el.className = 'unlk'; el.setAttribute('role', 'status');
+  el.innerHTML = `<i>NEW PIC UNLOCKED!</i><div class="unr"><span class="unw">${pfpSVG(id)}</span><div><b>${esc(nm)}</b><p>${esc(pw)}</p>${sp ? `<p class="unsp">Special: ${esc(sp)}</p>` : ''}<button type="button" class="unq">Equip</button></div></div>`;
+  document.getElementById('arcwrap').appendChild(el);
+  el.querySelector('.unq').addEventListener('click', e => { e.stopPropagation(); equipPfp(id); SND.play('coin'); e.currentTarget.textContent = 'Equipped!'; e.currentTarget.disabled = true; });
+  SND.play('fanfare'); confetti();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); }, 4200);
+};
+const checkUnlocks = () => {
+  if (S.devRun || !S.unl0) return;
+  const best = Math.max(hi, S.mode === 'normal' ? S.score : 0), stk = Math.max(hiS, S.mode === 'inf' ? S.best : 0);
+  const fresh = PFPS.filter(([id, , at, k]) => !S.unl0.includes(id) && (k ? stk : best) >= at);
+  fresh.forEach(([id]) => S.unl0.push(id));
+  fresh.forEach((p, i) => setTimeout(() => showUnlock(p), 650 + i * 4600));
+};
 let pPeek = null;
 const showPfpInfo = id => {
   const row = PFPS.find(p => p[0] === id); if (!row) return;
@@ -4639,9 +4678,8 @@ pmod.addEventListener('click', e => {
   const t = e.target.closest('.ptile'); if (!t) return;
   const id = t.dataset.p;
   if (t.classList.contains('lock')) { showPfpInfo(id); peekScroll(); SND.play('blip'); return; }   // locked: just show what it does
-  try { localStorage.setItem('gearcade-pfp', id); } catch (er) { /* storage blocked */ }
-  if (AUTH.setPfp) Promise.resolve(AUTH.setPfp(id)).catch(() => {});
-  SND.play('coin'); pPeek = id; drawPfp(); peekScroll(); renderFriends();
+  equipPfp(id);
+  SND.play('coin'); pPeek = id; drawPfp(); peekScroll();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pmod.hidden) pmod.hidden = true; });
 setInterval(() => { if (!document.hidden && !document.getElementById('view-friends').hidden && AUTH.user() && !frEl.contains(document.activeElement)) renderFriends(); }, 15000);
@@ -5547,6 +5585,13 @@ const COG = (() => {
       tesla: () => { const t = ac.currentTime, d = 5; osc(sfx, 'sawtooth', 52, t, d, .09, 66, .04, .4); osc(sfx, 'p25', 104, t, d, .04, 132, .04, .4); osc(sfx, 'sine', 1760, t, .5, .06, 3520); noise(sfx, t, .3, .3, 'highpass', 2500); for (let i = 0; i < 24; i++) noise(sfx, t + i * .2 + Math.random() * .1, .04, .09, 'highpass', 3000 + Math.random() * 3000); },
       wrath: () => { const t = ac.currentTime; noise(sfx, t, .06, .3, 'highpass', 4000); osc(sfx, 'p12', 2200, t, .2, .05, 1400); osc(sfx, 'triangle', 82, t + .05, 1, .36, 38); noise(sfx, t + .05, .6, .3, 'lowpass', 1000, 70);
         growl(t + .18, .8, .5); [0, .12, .24].forEach((d, i) => osc(sfx, 'p25', 196 * Math.pow(1.5, i), t + .35 + d, .3, .06, 190 * Math.pow(1.5, i))); },
+      eshot: () => { const t = ac.currentTime; osc(sfx, 'p25', 520, t, .1, .05, 180); },
+      siren: () => { const t = ac.currentTime; for (let i = 0; i < 3; i++) { osc(sfx, 'p25', 440, t + i * .5, .25, .07, 880); osc(sfx, 'p25', 880, t + i * .5 + .25, .25, .07, 440); } },
+      clink: () => { const t = ac.currentTime; osc(sfx, 'p12', 3200, t, .05, .04, 2600); noise(sfx, t, .03, .06, 'highpass', 6000); },
+      partboom: () => { const t = ac.currentTime; noise(sfx, t, .8, .55, 'lowpass', 2200, 60); osc(sfx, 'triangle', 110, t, .7, .4, 30); for (let i = 0; i < 6; i++) noise(sfx, t + .08 + Math.random() * .4, .03, .1, 'highpass', 3000); },
+      expose: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 120, t, .6, .12, 60); [0, .1, .2].forEach((d, i) => osc(sfx, 'p25', 330 * Math.pow(1.5, i), t + d, .15, .06)); },
+      bossdown: () => { const t = ac.currentTime; [0, .14, .28, .42, .7].forEach((d, i) => osc(sfx, 'p25', 523 * Math.pow(1.26, i), t + .6 + d, .2, .07)); noise(sfx, t, 1.4, .5, 'lowpass', 2500, 50); osc(sfx, 'triangle', 90, t, 1.2, .4, 25); },
+      rampage: () => { const t = ac.currentTime; [0, .06, .12, .18].forEach((d, i) => osc(sfx, 'p25', 392 * Math.pow(1.26, i), t + d, .08, .07)); noise(sfx, t, .3, .1, 'bandpass', 900, 3000); },
       dash: () => { const t = ac.currentTime; noise(sfx, t, .16, .22, 'bandpass', 700, 4800); osc(sfx, 'sine', 380, t, .12, .1, 1500); },
       stomp: () => { const t = ac.currentTime; osc(sfx, 'triangle', 74, t, .8, .5, 28); noise(sfx, t, .7, .45, 'lowpass', 700, 50); growl(t + .05, .5, .35); noise(sfx, t + .02, .12, .2, 'bandpass', 1800, 300); },
       missile: () => { const t = ac.currentTime; noise(sfx, t, .25, .12, 'bandpass', 900, 3000); osc(sfx, 'p25', 300, t, .2, .04, 900); },
@@ -5814,8 +5859,8 @@ const COG = (() => {
   });
   const capsuleG = kind => {
     const g = fromRows(['.yyyyyyy.', 'yyyyyyyyy', 'yyyyyyyyy', 'yyyyyyyyy', 'yyyyyyyyy', 'yyyyyyyyy', 'yyyyyyyyy', 'yyyyyyyyy', '.yyyyyyy.']);
-    const glyph = kind === 'twin' ? ['kk.kk', 'kk.kk', 'kk.kk', 'kk.kk', 'kk.kk'] : ['.kkk.', 'k...k', 'k.k.k', 'k...k', '.kkk.'];
-    const base = kind === 'twin' ? 'y' : 'c', hi = kind === 'twin' ? 'l' : 'w', sh = kind === 'twin' ? 'Y' : 'C';
+    const glyph = kind === 'twin' ? ['kk.kk', 'kk.kk', 'kk.kk', 'kk.kk', 'kk.kk'] : kind === 'rampage' ? ['k.k..', '.k.k.', '..k.k', '.k.k.', 'k.k..'] : ['.kkk.', 'k...k', 'k.k.k', 'k...k', '.kkk.'];
+    const base = {twin: 'y', rampage: 'r', shield: 'c'}[kind], hi = {twin: 'l', rampage: 'o', shield: 'w'}[kind], sh = {twin: 'Y', rampage: 'R', shield: 'C'}[kind];
     for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if (g[y][x] !== '.') g[y][x] = (y === 1 || x === 1) && !(y > 6 || x > 6) ? hi : (y === 7 || x === 7) ? sh : base;
     glyph.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'k') g[2 + j][2 + i] = 'k'; }));
     return g;
@@ -6053,7 +6098,7 @@ const COG = (() => {
     SPR.boing = [0, 1].map(f => mkC(outline(boingG(f))));
     SPR.screw = [0, 1].map(f => mkC(outline(screwG(f))));
     SPR.duck = [0, 1].map(f => mkC(outline(duckG(f))));
-    SPR.cap = {twin: mkC(outline(capsuleG('twin'))), shield: mkC(outline(capsuleG('shield')))};
+    SPR.cap = {twin: mkC(outline(capsuleG('twin'))), shield: mkC(outline(capsuleG('shield'))), rampage: mkC(outline(capsuleG('rampage')))};
     SPR.shot = mkC(fromRows(['w', 'y', 'y', 'o', 'p']));
     SPR.eshot = mkC(fromRows(['.W.', 'WrW', 'rRr', '.R.']));
     SPR.flame = [mkC(fromRows(['.y.', 'yoy', '.o.', '.p.'])), mkC(fromRows(['.l.', 'yyy', '.o.', '...']))];
@@ -6166,9 +6211,11 @@ const COG = (() => {
     G = {score: 0, lives: 3, stage: 0, fired: 0, hits: 0, nextLife: 20000, shake: 0, starSp: 1, f: 0, chain: 0, chainT: 0, bestChain: 0, hs: 0};
     P = {x: W / 2, y: 262, alive: true, inv: 0, twin: 0, shield: 0, cd: 0, dead: 0, tx: null, mf: 0, skin: 'beam'};
     shots = []; eshots = []; foes = []; parts = []; pops = []; caps = []; rings = []; bits = [];
-    missiles = []; ghosts = []; dashQ = 0; drags = []; slashes = []; licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
+    missiles = []; ghosts = []; dashQ = 0; drags = []; slashes = []; BOSS = null; licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
   };
   const isBonus = st => st % 4 === 0;
+  const isBossSt = st => st % 4 === 3;   // the stage before each stress test is a boss fight
+  let BOSS = null;
   const STARTERS = ['gear', 'nut', 'bolt'];   // they keep the calmer stage layout
   const DENSE = {wrench: 44, spring: 44, snail: 50, piston: 56, rex: 62, grem: 66, rocket: 70, knight: 68, logo: 80};   // enemies per round for everyone else
   const nextStage = () => {
@@ -6222,6 +6269,8 @@ const COG = (() => {
     }
     plan.sort((a, b) => a.at - b.at);
     G.spawn = plan;
+    G.bossSt = !G.bonus && isBossSt(st); G.bossDone = false; BOSS = null;
+    if (G.bossSt) { G.spawn = []; AU.fx('siren'); }
     G.diff = {
       sp: Math.min(2.15 + st * .06, 3.1),               // flight speed
       bs: Math.min(1.9 + st * .1, 3.2),                  // enemy bullet speed
@@ -6355,6 +6404,7 @@ const COG = (() => {
       if (vx < -.3) P.face = -1; else if (vx > .3) P.face = 1;
       if (P.inv > 0) P.inv--;
       if (P.twin > 0) P.twin--;
+      if (P.rage > 0) { P.rage--; if (!(frameN % 4) && parts.length < 250) parts.push({x: P.x + rnd(-6, 6), y: P.y + 6, vx: rnd(-.3, .3), vy: rnd(.6, 1.4), life: 10, max: 10, c: pick(['#ff4f45', '#ff9a3c']), s: 1}); }
       if (P.cd > 0) P.cd--;
       if (P.mf > 0) P.mf--;
       if (P.fp > 0) P.fp--;
@@ -6362,7 +6412,7 @@ const COG = (() => {
       fireTapQ = false;
       if (wantFire && P.cd <= 0 && mode === 'play' && !(P.beam > 0)) {
         const rg = (SHIPV && SHIPV.rig) || {}, fz = P.fz > 0, tw = P.twin > 0, n = rg.spread ? (tw ? 5 : 3) : (tw ? 2 : 1);
-        const cap = fz ? 6 : P.wr > 0 ? 3 : rg.spread ? n * (rg.cap || 2) : (rg.cap || 2) * (tw ? 2 : 1);
+        const cap = (fz ? 6 : P.wr > 0 ? 3 : rg.spread ? n * (rg.cap || 2) : (rg.cap || 2) * (tw ? 2 : 1)) + (P.rage > 0 ? (rg.spread ? n * 2 : 4) : 0);   // RAMPAGE: a lot more shots in the air
         if (shots.length + n <= cap) {
           P.fp = rg.fp || 8;
           const {img, em} = shipFrame(), ox = Math.round(P.x) - (img.width >> 1), oy = Math.round(P.y) - (img.height >> 1);
@@ -6377,7 +6427,7 @@ const COG = (() => {
             else { const a = at(em[0]); shots.push({x: a.x - 4, y: a.y, ph, ...xtra}); shots.push({x: a.x + 4, y: a.y, ph: ph + 2, ...xtra}); }
             G.fired += 2; P.emLast = em[0];
           } else { const e = em[(P.emI++) % em.length]; shots.push({...at(e), ph, ...xtra}); G.fired++; P.emLast = e; }
-          P.cd = fz ? 5 : (rg.cd || 6); P.mf = shipId === 'rex' ? 5 : 3; AU.fx('shoot', P.snd);
+          P.cd = fz ? 5 : (rg.cd || 6); if (P.rage > 0) P.cd = Math.max(2, Math.round(P.cd * .5)); P.mf = shipId === 'rex' ? 5 : 3; AU.fx('shoot', P.snd);
           if (rg.missile && ++P.msN >= rg.missile) { P.msN = 0; missiles.push({x: P.x, y: P.y - 8, vx: (Math.random() < .5 ? -1 : 1) * rnd(1, 1.8), vy: -1.2, t: 0, tg: null}); AU.fx('missile'); }
         }
       }
@@ -6403,7 +6453,8 @@ const COG = (() => {
     eshots.forEach(b => { b.x += b.vx; b.y += b.vy; }); eshots = eshots.filter(b => b.y < H + 8 && b.x > -8 && b.x < W + 8);
     caps.forEach(c => { c.y += .75; c.t++; }); caps = caps.filter(c => c.y < H + 10);
 
-    if (!frozen && !(G.stun > 0)) foesUpdate();   // a stomp freezes the whole swarm for a second
+    if (!frozen && !(G.stun > 0)) { foesUpdate(); bossUpdate(); }   // a stomp freezes the whole swarm (and the boss) for a second
+    else if (BOSS) bossFollow();
 
     // now and then the rubber duck flaps across the top
     if (mode === 'play' && P.alive && !G.bonus && G.allIn !== undefined) {
@@ -6415,7 +6466,7 @@ const COG = (() => {
     }
     // dive launcher
     if (mode === 'play' && P.alive && !G.bonus && !(G.stun > 0)) {
-      const live = foes.filter(f => f.t !== 'duck').length;
+      const live = foes.filter(f => f.t !== 'duck' && f.t !== 'mech').length + (BOSS ? 99 : 0);
       const ready = G.allIn || G.stage >= 3 && G.spawnI >= G.spawn.length * .6;
       if (ready && live) {
         G.diveT--;
@@ -6432,11 +6483,12 @@ const COG = (() => {
     // collisions: shots vs foes
     for (const s of shots) {
       if (s.hop) continue;
+      if (BOSS && !BOSS.dying && !foes.some(e => e.t === 'mech' && Math.abs(s.x - e.x) < e.hw && Math.abs(s.y - e.y) < e.hh) && Math.abs(s.x - BOSS.x) < 47 && Math.abs(s.y - BOSS.y) < 21) { s.hit = true; AU.fx('clink'); burst(s.x, s.y - 2, ['#ffffff', '#c5cee6'], 3, 1); continue; }
       for (const e of foes) {
         if (e.dead || e.y < -8) continue;
-        const hw = e.t === 'boss' || e.t === 'duck' ? 9 : 8;
+        const hw = e.hw || (e.t === 'boss' || e.t === 'duck' ? 9 : 8), hh = e.hh || 9;
         if (s.skip && s.skip.includes(e)) continue;
-        if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < 9) {
+        if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < hh) {
           if (s.bounce) {   // 1 in 10 hits, the spring boings off toward a random enemy nearby
             const rng = s.bounce; s.bounce = 0;
             const pool = Math.random() < .1 ? foes.filter(o => o !== e && !o.dead && o.y > 4 && o.t !== 'duck') : [], near = pool.filter(o => Math.hypot(o.x - e.x, o.y - e.y) < rng);
@@ -6470,8 +6522,9 @@ const COG = (() => {
     // capsules
     if (P.alive) caps.forEach(c => {
       if (Math.abs(c.x - P.x) < 11 && Math.abs(c.y - P.y) < 10) {
-        c.got = true; AU.fx('pickup'); burst(c.x, c.y, c.k === 'twin' ? ['#ffd23f', '#ffffff', '#ff9a3c'] : ['#38d6ff', '#ffffff', '#9fe8ff'], 16, 1.8); rings.push({x: P.x, y: P.y, r: 4, life: 14, c: '#ffffff'});
+        c.got = true; AU.fx('pickup'); burst(c.x, c.y, c.k === 'twin' ? ['#ffd23f', '#ffffff', '#ff9a3c'] : c.k === 'rampage' ? ['#ff4f45', '#ff9a3c', '#ffffff'] : ['#38d6ff', '#ffffff', '#9fe8ff'], 16, 1.8); rings.push({x: P.x, y: P.y, r: 4, life: 14, c: '#ffffff'});
         if (c.k === 'twin') { P.twin = 720; popup(P.x, P.y - 20, 'TWIN!', '#ffd23f'); }
+        else if (c.k === 'rampage') { P.rage = 600; popup(P.x, P.y - 20, 'RAMPAGE!', '#ff4f45'); AU.fx('rampage'); G.shake = Math.max(G.shake, 4); }
         else { P.shield = 1; popup(P.x, P.y - 20, 'SHIELD!', '#38d6ff'); }
         addScore(500);
       }
@@ -6480,13 +6533,13 @@ const COG = (() => {
 
     // player death sequence
     if (mode === 'dead') {
-      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck') || mt > 360)) {
+      if (mt > 150 && (foes.every(f => f.st === 'form' || f.t === 'part' || f.t === 'duck' || f.t === 'mech') || mt > 360)) {
         if (G.lives > 0) { mode = 'ready'; mt = 0; eshots = []; }
         else { mode = 'over'; mt = 0; AU.play(SONGS.over); saveBest(); }
       }
     }
     // stage clear
-    if (mode === 'play' && G.spawnI >= G.spawn.length && !foes.some(f => f.t !== 'duck')) {
+    if (mode === 'play' && G.spawnI >= G.spawn.length && !foes.some(f => f.t !== 'duck') && !(G.bossSt && !G.bossDone)) {
       foes = [];
       if (G.bonus) {
         mode = 'bres'; mt = 0; AU.stop();
@@ -6499,6 +6552,7 @@ const COG = (() => {
 
   const foesUpdate = () => {
     for (const e of foes) {
+      if (e.t === 'mech') continue;
       e.flash > 0 && e.flash--;
       if (e.st === 'enter' || e.st === 'fly') {
         e.d += e.sp;
@@ -6573,6 +6627,95 @@ const COG = (() => {
     hitL.forEach(o => { burst(o.x, o.y, ['#ffffff', '#38d6ff', '#bff4ff'], 6, 1.3); hitFoe(o); });
     if (hitL.length > 1) G.hs = Math.max(G.hs, 3);
   };
+  /* ---- the GEARBOX boss: two turrets guard an armoured core; kill the turrets, the core opens, then it gets angry ---- */
+  const spawnBoss = () => {
+    const lv = Math.floor(G.stage / 4);
+    BOSS = {x: W / 2, y: -40, t: 0, lv, fL: 70, fR: 110, fan: 40, rage: false, dying: 0, open: false};
+    const mk = (part, ox, oy, hp, hw, hh) => ({t: 'mech', part, ox, oy, hp, hpMax: hp, hw, hh, st: 'mech', x: W / 2 + ox, y: -40 + oy, fo: 0, flash: 0, abCd: 0, armored: part === 'C'});
+    foes.push(mk('L', -35, 12, 14 + lv * 6, 11, 10), mk('R', 35, 12, 14 + lv * 6, 11, 10), mk('C', 0, 4, 40 + lv * 16, 12, 12));
+  };
+  const bossFollow = () => { for (const p of foes) if (p.t === 'mech') { p.x = BOSS.x + p.ox; p.y = BOSS.y + p.oy; } };
+  const ringShot = (x, y, n, a0, sp) => { for (let k = 0; k < n; k++) { const a = a0 + k * TAU / n; eshots.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); } };
+  const aimed3 = (x, y) => { const dx = P.x - x, dy = Math.max(20, P.y - y), m = Math.hypot(dx, dy), sp = Math.min(2.2 + BOSS.lv * .2, 3); [-.16, 0, .16].forEach(o => { const a = Math.atan2(dy, dx) + o; eshots.push({x, y: y + 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp}); }); };
+  const bossUpdate = () => {
+    if (G.bossSt && !BOSS && !G.bossDone && mode === 'play' && G.t >= 70) spawnBoss();
+    if (!BOSS) return;
+    const B = BOSS; B.t++;
+    if (B.y < 60) B.y += 1.1;
+    else { B.ph = (B.ph || 0) + 1 / (B.open ? (B.rage ? 40 : 56) : 66); B.x = W / 2 + Math.sin(B.ph) * (B.open ? 50 : 46); }
+    for (const p of foes) if (p.t === 'mech') { if (p.flash > 0) p.flash--; if (p.abCd > 0) p.abCd--; }
+    bossFollow();
+    if (B.dying) {
+      B.dying--;
+      if (!(B.dying % 7)) { const x = B.x + rnd(-42, 42), y = B.y + rnd(-18, 18); booms.push({x, y, life: 26}); burst(x, y, ['#ffffff', '#ffd23f', '#ff9a3c', '#ff4f45'], 18, 2.4); AU.fx('boom'); G.shake = Math.max(G.shake, 8); }
+      if (!B.dying) { G.bossDone = true; BOSS = null; G.shake = 22; G.hs = 10; addScore(10000 * (B.lv + 1)); popup(W / 2, 90, 'GEARBOX DOWN!', '#ffd23f', 110); popup(W / 2, 106, '+' + (10000 * (B.lv + 1)), '#ff4d8d', 110); AU.fx('bossdown'); burst(B.x, B.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 60, 3.4); }
+      return;
+    }
+    if (mode !== 'play' || !P.alive || B.y < 60) return;
+    const L = foes.find(f => f.part === 'L'), R = foes.find(f => f.part === 'R'), C = foes.find(f => f.part === 'C');
+    if (!B.open) {   // phase 1: the turrets fire aimed bursts
+      if (L && --B.fL <= 0) { aimed3(L.x, L.y); B.fL = 100 - B.lv * 8; AU.fx('eshot'); }
+      if (R && --B.fR <= 0) { aimed3(R.x, R.y); B.fR = 100 - B.lv * 8; AU.fx('eshot'); }
+    } else if (C) {   // phase 2+: the open core sprays rotating rings and calls in help
+      if (!B.rage && C.hp < C.hpMax * .4) { B.rage = true; popup(W / 2, 96, 'OVERHEATING!', '#ff4f45', 80); AU.fx('expose'); G.shake = 10; }
+      if (--B.fan <= 0) { ringShot(C.x, C.y + 4, B.rage ? 10 : 8, B.t * .07, 1.5 + B.lv * .15); B.fan = B.rage ? 54 : 76; AU.fx('eshot'); }
+      if (B.rage && !(B.t % 160)) aimed3(C.x, C.y);
+      if (!(B.t % 420)) for (let k = 0; k < 4; k++) G.spawn.push({t: 'nut', path: k & 1 ? 'AL' : 'AR', at: G.t + 4 + k * 9});
+    }
+  };
+  const mechHit = (e, dmg) => {
+    if (e.dead) return;
+    if (e.armored) { e.flash = 3; AU.fx('clink'); burst(e.x, e.y + 4, ['#ffffff', '#c5cee6'], 3, 1); return; }
+    e.hp -= dmg; e.flash = 6; if (dmg) { AU.fx('clank'); burst(e.x, e.y, ['#ffffff', e.part === 'C' ? '#ff4f45' : '#ffd23f'], 4, 1.2); }
+    if (e.hp > 0) return;
+    e.dead = true; G.chain++; G.chainT = 90;
+    booms.push({x: e.x, y: e.y, life: 26}); burst(e.x, e.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 34, 2.8); AU.fx('partboom'); G.shake = 16; G.hs = 8;
+    const pts = e.part === 'C' ? 8000 : 2000; addScore(pts); popup(e.x, e.y - 12, String(pts), '#ffd23f', 80);
+    if (e.part !== 'C' && !foes.some(f => f.t === 'mech' && !f.dead && f.part !== 'C')) {   // both turrets down: the core opens
+      const C = foes.find(f => f.part === 'C'); if (C) C.armored = false; BOSS.open = true; popup(W / 2, 96, 'CORE EXPOSED!', '#ff4d8d', 90); AU.fx('expose');
+    }
+    if (e.part === 'C') { BOSS.dying = 100; eshots = []; }
+  };
+  const drawBoss = () => {
+    const B = BOSS; if (!B) return;
+    const jx = B.dying ? Math.round(rnd(-2, 2)) : 0, x = Math.round(B.x) + jx, y = Math.round(B.y), parts3 = {};
+    for (const f of foes) if (f.t === 'mech') parts3[f.part] = f;
+    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+    // housing: a big riveted gearbox casing with hazard stripes
+    R(-47, -21, 94, 42, '#14122b'); R(-46, -20, 92, 40, B.rage && (frameN & 4) ? '#4a2030' : '#2b3045'); R(-46, -20, 92, 4, '#5a6384'); R(-46, -16, 2, 32, '#3d4560'); R(-46, 14, 92, 6, '#1b1f2e');
+    for (let i = -44; i < 44; i += 8) { R(i, 15, 4, 4, '#ffd23f'); R(i + 4, 15, 4, 4, '#14122b'); }
+    R(-1, -20, 2, 30, '#1b1f2e');   // centre seam
+    [[-42, -15], [39, -15], [-42, 8], [39, 8], [-12, -15], [9, -15]].forEach(([a, b]) => { R(a, b, 3, 3, '#14122b'); R(a, b, 2, 2, '#c5cee6'); });
+    // gear windows with big spinning gears inside
+    [-21, 21].forEach((gx, k) => { ctx.fillStyle = '#14122b'; disc(x + gx, y - 4, 11); ctx.fillStyle = '#0c0d14'; disc(x + gx, y - 4, 10); ctx.save(); ctx.translate(x + gx, y - 4); ctx.rotate(B.t * (k ? -.05 : .05) * (B.rage ? 2 : 1)); ctx.scale(1.75, 1.75); ctx.drawImage(SPR.fgear, -5, -5); ctx.restore(); });
+    // exhaust stacks puffing smoke
+    [-30, 30].forEach(ex => { R(ex - 3, -27, 6, 7, '#14122b'); R(ex - 2, -26, 4, 6, '#7d86a8'); if (!((frameN + ex) % 9) && parts.length < 250) parts.push({x: x + ex, y: y - 28, vx: rnd(-.2, .2), vy: rnd(-.9, -.4), life: 22, max: 22, c: B.rage ? '#ff4f45' : pick(['#4a5170', '#7d86a8']), s: 2}); });
+    // core: shut iris while armoured, a glowing furnace once exposed
+    const C = parts3.C;
+    if (C) {
+      ctx.fillStyle = '#14122b'; disc(x, y + 4, 12);
+      if (C.armored) { ctx.fillStyle = C.flash ? '#ffffff' : '#7d86a8'; disc(x, y + 4, 11); ctx.fillStyle = '#4a5170'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + .4; for (let q = 2; q < 10; q++) ctx.fillRect(Math.round(x + Math.cos(a + q * .06) * q), Math.round(y + 4 + Math.sin(a + q * .06) * q), 1, 1); } ctx.fillStyle = '#14122b'; disc(x, y + 4, 2); }
+      else { const pu = (frameN >> 2) & 1; ctx.fillStyle = C.flash ? '#ffffff' : '#a8262e'; disc(x, y + 4, 11); ctx.fillStyle = '#ff4f45'; disc(x, y + 4, 8 + pu); ctx.fillStyle = '#ffd23f'; disc(x, y + 4, 5); ctx.fillStyle = '#ffffff'; disc(x, y + 4, 2 + pu); }
+    }
+    // turret pods with barrels that track you
+    ['L', 'R'].forEach(k => {
+      const f = parts3[k], tx = x + (k === 'L' ? -35 : 35), ty = y + 12;
+      if (!f) { R(tx - x - 8, ty - y - 5, 16, 10, '#14122b'); R(tx - x - 7, ty - y - 4, 14, 8, '#3a2530'); if (!(frameN % 5) && parts.length < 250) parts.push({x: tx + rnd(-4, 4), y: ty, vx: rnd(-.2, .2), vy: rnd(-.9, -.3), life: 22, max: 22, c: pick(['#4a5170', '#7d86a8', '#ff9a3c']), s: 2}); return; }
+      const a = Math.atan2(P.y - ty, P.x - tx);
+      ctx.fillStyle = '#14122b'; for (let q = 0; q <= 12; q++) ctx.fillRect(Math.round(tx + Math.cos(a) * q) - 2, Math.round(ty + Math.sin(a) * q) - 2, 4, 4);
+      ctx.fillStyle = '#c5cee6'; for (let q = 3; q <= 11; q++) ctx.fillRect(Math.round(tx + Math.cos(a) * q) - 1, Math.round(ty + Math.sin(a) * q) - 1, 2, 2);
+      ctx.fillStyle = '#14122b'; disc(tx, ty, 9); ctx.fillStyle = f.flash ? '#ffffff' : '#ff9a3c'; disc(tx, ty, 8); ctx.fillStyle = '#c45f17'; disc(tx, ty + 1, 5); ctx.fillStyle = '#14122b'; disc(tx, ty, 2); ctx.fillStyle = '#ffd23f'; ctx.fillRect(tx - 1, ty - 7, 2, 2);
+    });
+  };
+  const drawBossBar = () => {
+    if (!BOSS && !(G.bossSt && !G.bossDone && mode === 'play')) return;
+    let hp = 0, mx = 0; for (const f of foes) if (f.t === 'mech') { hp += Math.max(0, f.hp); mx += f.hpMax; }
+    if (!BOSS) return; if (!mx) mx = 1;
+    const w = 150, x0 = (W - w) >> 1, y0 = 26;
+    txt('GEARBOX MK-' + ['I', 'II', 'III', 'IV', 'V'][Math.min(BOSS.lv, 4)], W / 2, y0 - 1, BOSS.rage ? '#ff4f45' : '#ffd23f', 'center');
+    ctx.fillStyle = '#14122b'; ctx.fillRect(x0 - 1, y0 + 9, w + 2, 6); ctx.fillStyle = '#3a2152'; ctx.fillRect(x0, y0 + 10, w, 4);
+    ctx.fillStyle = BOSS.rage ? ((frameN >> 2) & 1 ? '#ff4f45' : '#ffd23f') : '#ff4d8d'; ctx.fillRect(x0, y0 + 10, Math.round(w * hp / mx), 4);
+  };
   // GearGrill: flames leap from the enemy it hits into the 2 nearest ones, which glow red-hot, shake, then cook off
   const overheat = e => {
     const got = [e];
@@ -6586,7 +6729,7 @@ const COG = (() => {
     AU.fx('gears'); burst(x, y, ['#ffffff', '#ff3d4d', '#ffd23f'], 12, 2); rings.push({x, y, r: 3, life: 10, c: '#ff3d4d'});
   };
   // abilities hit hard: anything they touch goes down, bosses included
-  const killFoe = e => { if (e.dead) return; if (e.t === 'boss') e.hp = 1; hitFoe(e); };
+  const killFoe = e => { if (e.dead) return; if (e.t === 'mech') { if (e.abCd > 0) return; e.abCd = 10; mechHit(e, 3); return; } if (e.t === 'boss') e.hp = 1; hitFoe(e); };
   const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
   const rake = () => {
     const cand = foes.filter(e => !e.dead && e.y > 12 && e.y < 236 && e.t !== 'duck');
@@ -6729,6 +6872,7 @@ const COG = (() => {
   };
 
   const hitFoe = (e, crash) => {
+    if (e.t === 'mech') { if (!crash) G.hits++; mechHit(e, crash ? 0 : 1); return; }
     if (!crash) G.hits++;
     const img = foeImg(e);
     if (e.t === 'boss' && e.hp > 1 && !crash) { e.hp--; e.flash = 8; AU.fx('clank'); burst(e.x, e.y, ['#ffffff', '#b07cff'], 6, 1.1); G.hs = 2; return; }
@@ -6750,7 +6894,7 @@ const COG = (() => {
       addScore(pts); AU.fx('quack'); AU.fx('pickup'); G.hs = 5; G.shake = 6;
       popup(e.x, e.y - 10, 'QUACK!', '#ffffff', 70); popup(e.x, e.y + 6, String(pts), '#ffd23f', 90);
       burst(e.x, e.y, ['#ffd23f', '#ffffff', '#fff3b0', '#ff9a3c'], 30, 2.4);
-      if (!caps.length) caps.push({x: e.x, y: e.y, k: (G.capN = (G.capN || 0) + 1) % 2 ? 'twin' : 'shield', t: 0});
+      if (!caps.length) caps.push({x: e.x, y: e.y, k: ['rampage', 'twin', 'shield'][(G.capN = (G.capN || 0) + 1) % 3], t: 0});
       return;
     }
     const diving = e.st === 'dive' || e.st === 'esc';
@@ -6763,7 +6907,7 @@ const COG = (() => {
     if (e.t === 'boss') {
       AU.fx('boom'); G.shake = 9; G.hs = 6;
       burst(e.x, e.y, ['#ffffff', '#4ee08a', '#ffd23f', '#b07cff', '#ff4d8d'], 28, 2.3);
-      if (!caps.length && (diving || Math.random() < .5)) caps.push({x: e.x, y: e.y, k: (G.capN = (G.capN || 0) + 1) % 2 ? 'twin' : 'shield', t: 0});
+      if (!caps.length && (diving || Math.random() < .5)) caps.push({x: e.x, y: e.y, k: ['rampage', 'twin', 'shield'][(G.capN = (G.capN || 0) + 1) % 3], t: 0});
     } else {
       AU.fx('hit', pitch); G.hs = 2; G.shake = Math.max(G.shake, 2);
       const cols = {gear: ['#ffffff', '#ff9a3c', '#ffd23f', '#ff4d8d'], boing: ['#ffffff', '#ff4d8d', '#ffd23f', '#b8236a'], screw: ['#ffffff', '#ffd23f', '#c5cee6', '#c98a1a']}[e.t] || ['#ffffff', '#c5cee6', '#ffd23f', '#38d6ff'];
@@ -6783,7 +6927,7 @@ const COG = (() => {
       } else { AU.fx('shield'); burst(P.x, P.y, SHIPV && SHIPV.rig.guard ? ['#ff4f45', '#ffd23f', '#ffffff'] : ['#38d6ff', '#ffffff'], 18, 2); }
       return;
     }
-    P.alive = false; G.lives--; P.twin = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = []; eshots = [];
+    P.alive = false; G.lives--; P.twin = 0; P.rage = 0; G.shake = 22; G.hs = 10; G.chain = 0; G.chainT = 0; mode = 'dead'; mt = 0; shots = []; eshots = [];
     infs = []; drags = []; missiles = []; if (P.tc > 0) { P.tc = 0; P.abT = ABIL.tesla.cd >> 1; } if (P.wr > 0) { P.wr = 0; P.abT = ABIL.wrath.cd >> 1; } if (P.chg > 0 || P.beam > 0) { P.chg = 0; P.beam = 0; P.abT = ABIL.beam.cd >> 1; } if (P.fz > 0) { P.fz = 0; P.abT = ABIL.frenzy.cd >> 1; }
     // everyone goes straight back to their slot and holds still until you're back in
     for (const e of foes) {
@@ -6839,7 +6983,9 @@ const COG = (() => {
     // capsules
     caps.forEach(c => { if ((c.t >> 2) & 1 || c.y < 240) spr(SPR.cap[c.k], c.x, c.y); });
     // foes
+    if (mode !== 'over') drawBoss();
     if (mode !== 'over') for (const e of foes) {
+      if (e.t === 'mech') continue;
       const img = foeImg(e);
       if (e.t === 'duck') { ctx.save(); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.dir, 1); ctx.drawImage(img, -(img.width >> 1), -(img.height >> 1)); ctx.restore(); continue; }
       const rot = e.st === 'form' || e.t === 'boing' ? 0 : e.a - Math.PI / 2;
@@ -6872,7 +7018,7 @@ const COG = (() => {
     // stomp shockwave sweeping up the screen
     if (G.stompY != null) { const y = Math.round(G.stompY); ctx.globalAlpha = .55; ctx.fillStyle = '#ff4df0'; ctx.fillRect(0, y + 2, W, 2); ctx.globalAlpha = .9; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, y, W, 2); ctx.globalAlpha = 1; }
     // stunned enemies see stars
-    if (G.stun > 0) foes.forEach(e => { if (e.dead || e.y < 0) return; for (let k = 0; k < 2; k++) { const a = frameN * .25 + k * Math.PI; ctx.fillStyle = k ? '#ffd23f' : '#ffffff'; ctx.fillRect(Math.round(e.x + Math.cos(a) * 5), Math.round(e.y - 9 + Math.sin(a) * 1.5), 1, 1); } });
+    if (G.stun > 0) foes.forEach(e => { if (e.dead || e.y < 0 || e.t === 'mech') return; for (let k = 0; k < 2; k++) { const a = frameN * .25 + k * Math.PI; ctx.fillStyle = k ? '#ffd23f' : '#ffffff'; ctx.fillRect(Math.round(e.x + Math.cos(a) * 5), Math.round(e.y - 9 + Math.sin(a) * 1.5), 1, 1); } });
     // homing missiles
     missiles.forEach(m => { spr(SPR.missile, m.x, m.y, Math.atan2(m.vy, m.vx) + Math.PI / 2); if (m.t & 2) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(m.x - m.vx * 1.4), Math.round(m.y - m.vy * 1.4), 1, 1); } });
     // Sir Torque's frenzy gears: chrome, red-hot hub, spinning fast, a trail of sparks (nothing like the orange enemy gears)
@@ -7003,15 +7149,18 @@ const COG = (() => {
     if (G.chain >= 2 && mode === 'play') { const m = mult(), cc = ['#38d6ff', '#4ee08a', '#ffd23f', '#ff9a3c', '#ff4d8d'][m - 1]; txt(G.chain + ' CHAIN' + (m > 1 ? '  x' + m : ''), W / 2, 24, cc, 'center'); }
     for (let i = 0; i < Math.min(G.lives, 5); i++) ctx.drawImage(SPR.ship, 3 + i * (SPR.ship.width + 2), H - SPR.ship.height - 1);
     const bmH = SHIPV && SHIPV.rig.boom, hx = P.ab || bmH ? W - 36 : W - 6;
+    if (P.rage > 0) { const ry = P.twin > 0 ? H - 26 : H - 14; txt('RAMPAGE', hx, ry, '#ff4f45', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(hx - 90, ry + 3, 30, 4); ctx.fillStyle = '#ff4f45'; ctx.fillRect(hx - 90, ry + 3, Math.round(30 * P.rage / 600), 4); }
     if (P.twin > 0) { txt('TWIN', hx, H - 14, '#ffd23f', 'right'); ctx.fillStyle = '#3a2152'; ctx.fillRect(hx - 70, H - 11, 34, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(hx - 70, H - 11, Math.round(34 * P.twin / 720), 4); }
     else if (P.shield) txt(SHIPV && SHIPV.rig.guard ? 'GUARD' : 'SHIELD', hx, H - 14, SHIPV && SHIPV.rig.guard ? '#ff4f45' : '#38d6ff', 'right');
     if (P.ab) drawAbBtn(); else if (bmH) drawFuse(bmH);
+    drawBossBar();
     // centre messages
     const c = W / 2;
     if (paused) { ctx.fillStyle = 'rgba(5,2,10,.7)'; ctx.fillRect(0, 0, W, H); txt('PAUSED', c, 136, '#ffd23f', 'center'); txt(isTouch() ? 'TAP TO RESUME' : 'P TO RESUME', c, 154, '#b295c6', 'center'); return; }
     if (mode === 'intro') {
       if (G.bonus) { txt('STRESS TEST', c, 132, '#ff4d8d', 'center'); if (mt > 40) txt('HIT EVERY PART!', c, 150, '#ffd23f', 'center'); }
       else if (G.stage === 1) txt('READY!', c, 144, '#ffd23f', 'center');
+      else if (G.bossSt) { if ((mt >> 3) & 1) txt('WARNING', c, 126, '#ff4f45', 'center'); txt('BOSS INCOMING', c, 144, '#ffd23f', 'center'); if (mt > 50) txt('STAGE ' + G.stage, c, 162, '#38d6ff', 'center'); }
       else { txt('STAGE ' + G.stage, c, 132, '#38d6ff', 'center'); if (mt > 50) txt('READY!', c, 150, '#ffd23f', 'center'); }
     }
     if (mode === 'ready') txt('READY!', c, 150, '#ffd23f', 'center');
@@ -7188,7 +7337,7 @@ const COG = (() => {
     document.body.style.overflow = prevOverflow; AU.suspend();
     if (prevFocus && prevFocus.focus) prevFocus.focus({preventScroll: true});
   };
-  return {open, close, best: () => loadBest(), _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS, SPR, keys, fires, infs, rakes}), _halt: () => { running = false; cancelAnimationFrame(raf); }, _step: n => { for (let i = 0; i < n; i++) { if (G && G.hs > 0) G.hs--; else update(); } }, _ab: () => { abQ = true; }, _draw: () => draw()};
+  return {open, close, best: () => loadBest(), _dbg: () => ({mode, G, P, foes, shots, eshots, SONGS, SPR, keys, fires, infs, rakes}), _halt: () => { running = false; cancelAnimationFrame(raf); }, _step: n => { for (let i = 0; i < n; i++) { if (G && G.hs > 0) G.hs--; else update(); } }, _boss: () => BOSS, _ab: () => { abQ = true; }, _draw: () => draw()};
 })();
 { const b = document.getElementById('brkgo');
   if (b) { b.addEventListener('click', () => COG.open()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); COG.open(); } }); } }

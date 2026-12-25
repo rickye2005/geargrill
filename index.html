@@ -6109,6 +6109,8 @@ const COG = (() => {
     drags = []; slashes = []; licks = []; zaps = []; booms = []; rakes = []; infs = []; fires = []; abQ = false;
   };
   const isBonus = st => st % 4 === 0;
+  const STARTERS = ['gear', 'nut', 'bolt'];   // they keep the calmer stage layout
+  const DENSE = {wrench: 44, spring: 44, piston: 50, snail: 56, grem: 62, rex: 66, rocket: 70, knight: 68, logo: 80};   // enemies per round for everyone else
   const nextStage = () => {
     G.stage++; G.bonus = isBonus(G.stage); G.t = 0; G.spawn = []; G.spawnI = 0; G.allIn = false; G.diveT = 200; G.sway = 0; G.spread = 1; G.bt = 0; G.ft = 0;
     G.bHits = 0; G.bWave = {}; foes = []; eshots = []; caps = [];
@@ -6135,7 +6137,28 @@ const COG = (() => {
       const g5 = []; for (let i = 0; i < 11; i++) g5.push({t: st === 1 ? 'nut' : 'screw', path: set[2] + 'L'});
       stream(g5, 740, 7);
       const g6a = [], g6b = []; for (let i = 0; i < 6; i++) { g6a.push({t: 'nut', path: set[0] + 'R'}); g6b.push({t: st === 1 ? 'nut' : 'screw', path: set[0] + 'L'}); }
+      if (!STARTERS.includes(shipId)) {
+        // stronger ships: a new wave starts every ~70 frames while the last is still flying in, so something is always entering;
+        // killed enemies free their slots for the next ones, and the round spawns over about the original length
+        plan.length = 0;
+        // how many come in scales with how fast the ship can clear them, so the round stays about as long as it used to
+        const sc = st === 1 ? 'nut' : 'screw', want = DENSE[shipId] || 60, base = 113, k = want / base;
+        const W2 = (a, b, n, at, gap) => { const m = Math.max(1, Math.round(n * k)), g = gap * n / m; for (let i = 0; i < m; i++) { plan.push({...a, at: at + i * 2 * g}); plan.push({...b, at: at + (i * 2 + 1) * g}); } };
+        const W1 = (a, n, at, gap) => { const m = Math.max(2, Math.round(n * k)), g = gap * n / m; for (let i = 0; i < m; i++) plan.push({...a, at: at + i * g}); };
+        W2({t: 'nut', path: set[0] + 'R'}, {t: 'gear', path: set[0] + 'L'}, 6, 30, 7);
+        W2({t: 'boss', path: set[1] + 'L'}, {t: 'gear', path: set[1] + 'R'}, 4, 100, 8);
+        W1({t: 'boing', path: set[1] + 'R'}, 10, 170, 8);
+        W1({t: 'nut', path: set[2] + 'R'}, 10, 240, 7);
+        W1({t: sc, path: set[2] + 'L'}, 11, 300, 7);
+        W1({t: 'gear', path: set[0] + 'R'}, 6, 370, 8); W1({t: 'nut', path: set[0] + 'L'}, 6, 374, 8);
+        W1({t: 'boing', path: set[1] + 'L'}, 8, 440, 8);
+        W1({t: 'nut', path: set[2] + 'R'}, 10, 510, 7);
+        W1({t: sc, path: set[2] + 'L'}, 10, 580, 7);
+        W2({t: 'boss', path: set[1] + 'R'}, {t: 'gear', path: set[1] + 'L'}, 4, 650, 8);
+        W1({t: 'nut', path: set[0] + 'R'}, 6, 720, 8); W1({t: sc, path: set[0] + 'L'}, 6, 724, 8);
+      } else {
       stream(g6a, 900, 8); stream(g6b, 904, 8);
+      }
     }
     plan.sort((a, b) => a.at - b.at);
     G.spawn = plan;
@@ -6157,7 +6180,8 @@ const COG = (() => {
       foes.push({t: 'part', kind: it.kind, wave: it.wave, path: PATH[it.path], d: 0, x: -50, y: -50, a: 0, st: 'fly', fo: (Math.random() * 16) | 0, sp: 2.35});
       return;
     }
-    const order = SLOT_ORDER(it.t), slot = order[G.used[it.t]++];
+    const taken = new Set(); for (const f of foes) if (!f.dead && f.c != null) taken.add(f.c + ',' + f.r);
+    const slot = SLOT_ORDER(it.t).find(o => !taken.has(o.c + ',' + o.r));
     if (!slot) return;
     const f = {t: it.t, c: slot.c, r: slot.r, path: PATH[it.path], d: 0, x: -50, y: -50, a: 0, st: 'enter', hp: it.t === 'boss' ? 2 : 1, fo: (Math.random() * 16) | 0, sp: G.diff.sp, flash: 0};
     foes.push(f);

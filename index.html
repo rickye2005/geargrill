@@ -7489,7 +7489,7 @@ const COG = (() => {
       P.tc = A.dur; AU.fx('tcharge'); G.shake = 6; popup(P.x, P.y - 26, 'TESLA COIL!', '#bff4ff', 80);
       rings.push({x: P.x, y: P.y, r: 4, life: 20, c: '#38d6ff'}); burst(P.x, P.y - 6, ['#ffffff', '#38d6ff', '#bff4ff'], 30, 2.6);
     } else if (P.ab === 'wrath') {
-      P.wr = A.dur; AU.fx('wrath'); G.shake = 14; G.hs = 8; popup(P.x, P.y - 26, 'TORQUE FRENZY!', '#ff3d4d', 80);
+      P.wr = A.dur; AU.fx('wrath'); G.shake = 14; impactFX('red', P.x, P.y - 10); popup(P.x, P.y - 26, 'TORQUE FRENZY!', '#ff3d4d', 80);
       rings.push({x: P.x, y: P.y, r: 4, life: 20, c: '#ff3d4d'}); burst(P.x, P.y - 6, ['#ffffff', '#ff3d4d', '#e8e0c8', '#6d7590'], 30, 2.6);
     } else if (P.ab === 'frenzy') {
       P.fz = A.dur; rake(); AU.fx('frenzy'); G.shake = 14; G.hs = 6; popup(P.x, P.y - 26, 'FRENZY!', '#ff4df0', 70);
@@ -7498,7 +7498,7 @@ const COG = (() => {
       P.chg = A.charge; AU.fx('charge');
     } else if (P.ab === 'inferno') {
       [-15, 0, 15].forEach(d => { const r = d * Math.PI / 180; infs.push({x: P.x, y: P.y - 12, vx: Math.sin(r) * 3.1, vy: -Math.cos(r) * 3.1, lx: P.x, ly: P.y - 12}); });
-      P.abT = A.cd; P.fp = 12; AU.fx('inferno'); G.shake = 12; G.hs = 4; burst(P.x, P.y - 10, ['#ffd23f', '#ff9a3c', '#ff4f45', '#ffffff'], 30, 2.6);
+      P.abT = A.cd; P.fp = 12; P.infA = 150; AU.fx('inferno'); G.shake = 12; impactFX('fire', P.x, P.y - 10); burst(P.x, P.y - 10, ['#ffd23f', '#ff9a3c', '#ff4f45', '#ffffff'], 30, 2.6);
     }
   };
   const explode = (x, y) => {
@@ -7516,7 +7516,7 @@ const COG = (() => {
     if (P.abPop > 0) P.abPop--; if (P.abNo > 0) P.abNo--; if (P.rev > 0) P.rev--; if (P.eyeT > 0) P.eyeT--;
     if (abQ) { abQ = false; useAbility(); }
     // Afterburner: flash, then a beam you steer for a couple of seconds
-    if (P.chg > 0) { if (!P.alive || !live) P.chg = 0; else if (--P.chg === 0) { P.beam = ABIL.beam.dur; AU.fx('beam'); G.shake = 10; G.hs = 3; burst(P.x, P.y - 12, ['#ffffff', '#38d6ff'], 24, 2.6); } }
+    if (P.chg > 0) { if (!P.alive || !live) P.chg = 0; else if (--P.chg === 0) { P.beam = ABIL.beam.dur; AU.fx('beam'); G.shake = 14; impactFX('bw', P.x, P.y - 12); burst(P.x, P.y - 12, ['#ffffff', '#38d6ff'], 30, 3); } }
     if (P.beam > 0) {
       if (!P.alive || !live) P.beam = 0;
       else {
@@ -7563,7 +7563,7 @@ const COG = (() => {
       if (!(f.life % 9) && Math.random() < .5 && parts.length < 260) parts.push({x: f.x + rnd(-3, 3), y: f.y - 3, vx: rnd(-.2, .2), vy: rnd(-.9, -.4), life: 14, max: 14, c: pick(['#ffd23f', '#ff9a3c']), s: 1});
     });
     fires = fires.filter(f => f.life > 0);
-    zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0); if (G.zf > 0) G.zf--; if (G.imp > 0) G.imp--;
+    zaps.forEach(z => z.life--); zaps = zaps.filter(z => z.life > 0); if (G.zf > 0) G.zf--; if (G.imp > 0) G.imp--; if (P.infA > 0) P.infA--;
     if (G.stun > 0) G.stun--; if (G.stompY != null) { G.stompY -= 9; if (G.stompY < -10) G.stompY = null; }
     ghosts.forEach(g => g.life--); ghosts = ghosts.filter(g => g.life > 0);
     missiles.forEach(m => {   // Afterburner's homing missiles curve into the nearest enemy
@@ -7583,7 +7583,7 @@ const COG = (() => {
         if (el === 180 || el === 360) {
           const tg = foes.filter(e => !e.dead && e.y > 2 && e.y < H && e.x > -4 && e.x < W + 4);
           tg.forEach(e => { zaps.push({pts: [[P.x, P.y - 10], [e.x, e.y]], life: 12}); burst(e.x, e.y, ['#ffffff', '#38d6ff', '#bff4ff'], 6, 1.5); killFoe(e); });
-          eshots = []; G.zf = 6; G.shake = 16; G.hs = 9; G.imp = 54; G.impX = P.x; G.impY = P.y - 10; AU.fx('arcstrike'); AU.fx('zapc', 4);
+          eshots = []; G.zf = 6; G.shake = 16; impactFX('bw', P.x, P.y - 10); AU.fx('arcstrike'); AU.fx('zapc', 4);
           popup(P.x, P.y - 30, el === 180 ? 'ZAP!' : 'ZAP!!', '#bff4ff', 50); rings.push({x: P.x, y: P.y - 6, r: 4, life: 26, c: '#bff4ff'}); burst(P.x, P.y - 8, ['#ffffff', '#38d6ff'], 24, 2.6);
           if (el === 180) AU.fx('tcharge');
         }
@@ -7723,9 +7723,28 @@ const COG = (() => {
     return SPR[e.t][fr];
   };
   let impF = '';
-  const impact = () => {   // anime-style impact frame on the Tesla zap: a filter on the whole screen, so it costs nothing to draw
-    const n = G && G.imp > 0 ? G.imp : 0, f = !n ? '' : n > 44 ? 'grayscale(1) contrast(9) invert(1)' : n > 38 ? 'grayscale(1) contrast(9)' : n > 32 ? 'grayscale(1) contrast(9) invert(1)' : 'grayscale(1) contrast(2.4) brightness(1.08)';
+  // anime-style impact frame: a filter over the whole screen (so it costs nothing to draw).
+  // bw = classic black and white (Tesla, Afterburner), red = blood red and black (Sir Torque), fire = orange and black (GearGrill)
+  const IMP_TINT = {bw: '', red: ' brightness(.45) sepia(1) saturate(30) hue-rotate(-36deg) brightness(1.2)', fire: ' brightness(.6) sepia(1) saturate(14) hue-rotate(-12deg) brightness(1.45)'};
+  const impactFX = (k, x, y) => { G.imp = 54; G.impK = k; G.impX = x; G.impY = y; G.hs = Math.max(G.hs, 9); };
+  const impact = () => {
+    const n = G && G.imp > 0 ? G.imp : 0, tn = IMP_TINT[(G && G.impK) || 'bw'] || '';
+    const f = !n ? '' : (n > 44 ? 'grayscale(1) contrast(9) invert(1)' : n > 38 ? 'grayscale(1) contrast(9)' : n > 32 ? 'grayscale(1) contrast(9) invert(1)' : 'grayscale(1) contrast(2.4) brightness(1.08)') + tn;
     if (f !== impF) { impF = f; if (scr) scr.style.filter = f; }
+  };
+  // DBZ-style aura: flickering flame tongues rising up around the ship, two layers, plus streaks flying upward
+  const animeAura = (cx, cy, w, h, c1, c2, pw = 1) => {
+    const n = 11, by = Math.round(cy + h / 2 + 2), half = w / 2 + 5;
+    for (let layer = 0; layer < 2; layer++) {
+      ctx.globalAlpha = layer ? .8 : .42;
+      for (let k = 0; k < n; k++) {
+        const u = k / (n - 1), px = cx - half + u * half * 2, mid = 1 - Math.abs(u - .5) * 2, fl = .55 + .45 * Math.sin(frameN * .45 + k * 2.3 + layer * 1.7);
+        const ht = (h * .55 + (9 + 13 * mid) * fl) * pw * (layer ? .6 : 1), tip = px + Math.sin(frameN * .25 + k) * 2, hw = layer ? 2 : 3.5;
+        tri([px - hw, by], [px + hw, by], [tip, by - ht], layer ? c2 : c1);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!(frameN % 2) && parts.length < 250) parts.push({x: cx + rnd(-half, half), y: by - rnd(0, h), vx: 0, vy: rnd(-2.4, -1.3), life: 10, max: 10, c: pick([c1, c2, '#ffffff']), s: 1});
   };
   const draw = () => {
     impact();
@@ -7825,14 +7844,30 @@ const COG = (() => {
       }
     });
     // Afterburner's beam
-    if (P.beam > 0 && P.alive) {
-      const bx = Math.round(P.x), top = 0, bot = Math.round(P.y) - 10, wob = (frameN >> 1) & 1, end = P.beam < 12 ? P.beam / 12 : 1;
-      ctx.fillStyle = '#1f86b8'; ctx.fillRect(bx - Math.round(7 * end) - wob, top, Math.round(14 * end) + 1 + wob * 2, bot - top);
-      ctx.fillStyle = '#38d6ff'; ctx.fillRect(bx - Math.round(5 * end), top, Math.round(10 * end) + 1, bot - top);
-      ctx.fillStyle = '#bff4ff'; ctx.fillRect(bx - Math.round(3 * end), top, Math.round(6 * end) + 1, bot - top);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 1, top, 3, bot - top);
-      for (let y = (frameN * 6) % 18; y < bot; y += 18) { ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 6, y, 2, 4); ctx.fillRect(bx + 5, y + 9, 2, 4); }
-      ctx.fillStyle = '#ffffff'; disc(bx, bot, 5 + wob); ctx.fillStyle = '#bff4ff'; disc(bx, bot, 3);
+    if (P.beam > 0 && P.alive) {   // Afterburner's OVERDRIVE: an anime-style laser. It erupts huge, then settles into a rippling column
+      const bx = Math.round(P.x), bot = Math.round(P.y) - 10, age = ABIL.beam.dur - P.beam, end = P.beam < 12 ? P.beam / 12 : 1;
+      const burstW = age < 12 ? 2.6 - age * .13 : 1, sc = burstW * end;
+      ctx.globalAlpha = .18; ctx.fillStyle = '#38d6ff';   // speed lines racing up either side
+      for (let k = 0; k < 12; k++) { const lx = (k * 37 + 11) % W, ly = ((k * 53 - frameN * 9) % (H + 60) + H + 60) % (H + 60) - 30; if (Math.abs(lx - bx) > 20) ctx.fillRect(lx, ly, 1, 26 + (k % 3) * 10); }
+      ctx.globalAlpha = .3; ctx.fillStyle = '#38d6ff';
+      for (let y = 0; y < bot; y += 2) { const wv = Math.sin(y * .17 + frameN * .9) * 1.6; const hw = Math.round((12 + wv) * sc); ctx.fillRect(bx - hw, y, hw * 2 + 1, 2); }
+      ctx.globalAlpha = 1;
+      for (let y = 0; y < bot; y += 2) {
+        const wv = Math.sin(y * .21 - frameN * 1.1) * 1.2, w1 = Math.round((7.5 + wv) * sc), w2 = Math.round((5 + wv * .6) * sc), w3 = Math.round(3 * sc);
+        ctx.fillStyle = '#1f86b8'; ctx.fillRect(bx - w1 - 1, y, w1 * 2 + 3, 2);
+        ctx.fillStyle = '#38d6ff'; ctx.fillRect(bx - w1, y, w1 * 2 + 1, 2);
+        ctx.fillStyle = '#bff4ff'; ctx.fillRect(bx - w2, y, w2 * 2 + 1, 2);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - w3, y, w3 * 2 + 1, 2);
+      }
+      ctx.fillStyle = '#ffffff';   // energy rings shooting up the beam
+      for (let y = bot - ((frameN * 7) % 26); y > 0; y -= 26) { const rw = Math.round(11 * sc); ctx.fillRect(bx - rw, y, rw * 2 + 1, 1); ctx.fillRect(bx - rw - 2, y + 1, 2, 1); ctx.fillRect(bx + rw + 1, y + 1, 2, 1); }
+      // the muzzle flare: a white-hot ball with a cross of light
+      const fl = 6 + ((frameN >> 1) & 1) * 2 + (age < 12 ? 6 : 0);
+      ctx.fillStyle = '#38d6ff'; disc(bx, bot, fl + 2); ctx.fillStyle = '#ffffff'; disc(bx, bot, fl);
+      ctx.fillRect(bx - fl * 3, bot, fl * 6, 1); ctx.fillRect(bx, bot - fl * 2, 1, fl * 4);
+      if (age < 16) { ctx.globalAlpha = 1 - age / 16; ctx.fillRect(bx - 40, bot - 1, 80, 3); ctx.globalAlpha = 1; }
+      ctx.fillStyle = '#ffffff'; disc(bx, 2, Math.round(8 * sc) + ((frameN >> 1) & 1));   // where it slams into the top of the screen
+      if (parts.length < 250) for (let k = 0; k < 2; k++) { const y = rnd(4, bot - 6), sd = Math.random() < .5 ? -1 : 1; parts.push({x: bx + sd * 8 * sc, y, vx: sd * rnd(1, 2.4), vy: rnd(-.6, .2), life: 10, max: 10, c: pick(['#ffffff', '#38d6ff', '#bff4ff']), s: 1}); }
     }
     // player
     if (P.alive && mode !== 'over') {
@@ -7841,6 +7876,9 @@ const COG = (() => {
         const rc = P.mf > 1 ? 1 : 0, sf = shipFrame(), shipImg = sf.img, rig = (SHIPV && SHIPV.rig) || {};
         const bob = P.fp > 0 ? 0 : (((frameN + 6) >> 4) & 1 ? -1 : 0), jx = rig.shake && P.fp > 0 ? ((frameN & 2) ? 1 : -1) : 0;
         const sx = Math.round(P.x) + jx - (shipImg.width >> 1), sy = Math.round(P.y) + rc + bob - (shipImg.height >> 1);
+        if (P.wr > 0) animeAura(P.x, P.y, shipImg.width, shipImg.height, '#ff2a3d', '#ffd0d0', 1.1);   // Sir Torque: blood-red
+        if (P.chg > 0 || P.beam > 0) animeAura(P.x, P.y, shipImg.width, shipImg.height, '#38d6ff', '#ffffff', P.chg > 0 ? .6 + .6 * (1 - P.chg / ABIL.beam.charge) : 1.15);   // Afterburner: builds as it charges
+        if (P.infA > 0 && shipId === 'logo') animeAura(P.x, P.y, shipImg.width, shipImg.height, '#ff6a1a', '#ffd23f', .7 + .5 * Math.min(1, P.infA / 40));   // GearGrill: fire
         if (P.tc > 0) {   // TESLA COIL charge-up: a halo that swells toward each zap, with arcs crackling off the bulb
           const el = ABIL.tesla.dur - P.tc, ph = el >= 360 ? Math.max(0, 1 - (el - 360) / 20) : (el % 180) / 180, by = P.y - 10;
           ctx.globalAlpha = .1 + .22 * ph; ctx.fillStyle = '#38d6ff'; disc(Math.round(P.x), Math.round(P.y - 4), Math.round(9 + 12 * ph + ((frameN >> 1) & 1)));

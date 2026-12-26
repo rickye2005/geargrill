@@ -5592,6 +5592,7 @@ const COG = (() => {
       // ---- the new bosses ----
       foot: () => { const t = ac.currentTime; osc(sfx, 'triangle', 90, t, .09, .14, 50); noise(sfx, t, .05, .06, 'lowpass', 900); },
       appIn: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 90, t, 1.2, .1, 42); osc(sfx, 'square', 46, t + .3, .9, .06, 40); for (let i = 0; i < 6; i++) noise(sfx, t + i * .11, .06, .05, 'highpass', 3000); },
+      rip: () => { const t = ac.currentTime; noise(sfx, t, .16, .22, 'bandpass', 2600, 900); noise(sfx, t + .03, .1, .14, 'highpass', 5000); osc(sfx, 'sawtooth', 300, t, .08, .05, 120); },
       scare: () => { const t = ac.currentTime; noise(sfx, t, .7, .5, 'bandpass', 1400); osc(sfx, 'sawtooth', 1100, t, .7, .28, 70); osc(sfx, 'square', 2400, t, .45, .16, 1900); osc(sfx, 'square', 1780, t + .04, .45, .14, 1500); osc(sfx, 'triangle', 60, t, .8, .4, 30); },
       ding: k => { const t = ac.currentTime, f = 988 * Math.pow(2, Math.min(k, 24) / 12); osc(sfx, 'square', f, t, .1, .2); osc(sfx, 'triangle', f * 2, t, .08, .16); osc(sfx, 'sawtooth', f / 2, t, .07, .1); },   // loud on purpose: it's the thing to dodge
       windup: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 90, t, .6, .06, 260); for (let i = 0; i < 6; i++) osc(sfx, 'p12', 1400 + i * 120, t + i * .09, .03, .04); },
@@ -6575,7 +6576,11 @@ const COG = (() => {
 
   /* ---------------- update ---------------- */
   const update = () => {
-    if (G && G.scare > 0) G.scare--;
+    if (G && G.scare > 0) {   // the application is in your face: the game holds still until you've shot it apart
+      G.scare++; if (G.shake > 0) G.shake--;
+      if (G.ripOut > 0 && ++G.ripOut > 40) { G.scare = 0; G.ripOut = 0; G.ripPage = null; if (P) { P.inv = Math.max(P.inv, 90); } keys.F = false; }
+      return;
+    }
     frameN++; mt++;
     // stars
     if (G) { const tgt = (mode === 'intro' && mt < 70) || (mode === 'bres' && mt > 200) ? 5 : 1; G.starSp += (tgt - G.starSp) * .06; }
@@ -6791,7 +6796,7 @@ const COG = (() => {
     e.vx += (dx / d * sp - e.vx) * turn; e.vy += (dy / d * sp - e.vy) * turn;
     e.x += e.vx + Math.sin(e.age * .18) * .35; e.y += e.vy;
     if (home && Math.abs(P.x - e.x) < 10 && Math.abs(P.y - e.y) < 12 && canHurt()) {
-      e.dead = true; e.gone = true; G.scare = 90; AU.fx('scare'); G.shake = 30; P.shield = 0; hurtPlayer();
+      e.dead = true; e.gone = true; G.scare = 1; G.rip = 0; G.ripOut = 0; G.ripPage = null; AU.fx('scare'); G.shake = 30;   // no life lost: just the scare
     }
   };
   const foesUpdate = () => {
@@ -8321,7 +8326,7 @@ const COG = (() => {
     if (G && G.zf > 0) { ctx.globalAlpha = G.zf / 36; ctx.fillStyle = '#e6fbff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     drawBossBar();
     if (G && G.warnF > 0) { G.warnF--; ctx.fillStyle = '#ff2a3d'; ctx.globalAlpha = .55 * G.warnF / 5; ctx.fillRect(0, 0, W, 3); ctx.fillRect(0, H - 3, W, 3); ctx.fillRect(0, 0, 3, H); ctx.fillRect(W - 3, 0, 3, H); ctx.globalAlpha = 1; }
-    if (G && G.scare > 0) drawScare();
+    if (G && G.scare > 0) { drawScare(); if (!paused) return; }   // nothing else talks over the application
     // centre messages
     const c = W / 2;
     if (paused) { ctx.fillStyle = 'rgba(5,2,10,.7)'; ctx.fillRect(0, 0, W, H); txt('PAUSED', c, 136, '#ffd23f', 'center'); txt(isTouch() ? 'TAP TO RESUME' : 'P TO RESUME', c, 154, '#b295c6', 'center'); if (!isTouch()) txt('ESC TO QUIT', c, 168, '#7a6f9a', 'center', 6); mbtn('MENU', c - 40, 184, 80, 16, () => { paused = false; AU.pause(false); toMenu(); }, {sz: 6, col: '#38d6ff'}); return; }
@@ -8355,24 +8360,43 @@ const COG = (() => {
   };
 
   // JUMP SCARE: the job application, full screen, right in your face
+  const paintForm = () => {   // the application itself, painted once into its own canvas
+    const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const m = ctx; ctx = c.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
+    try {
+      ctx.fillStyle = '#f3efe4'; ctx.fillRect(6, 6, W - 12, H - 12);
+      ctx.fillStyle = '#c9c2b0'; for (let q = 0; q < 26; q++) ctx.fillRect(W - 6 - 26 + q, 6, 26 - q, 1);   // the dog-ear
+      ctx.fillStyle = '#d8202c'; ctx.fillRect(6, 10, W - 12, 64);
+      const big = (t, y, sz) => { ctx.font = sz + 'px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#5a0a14'; ctx.fillText(t, W / 2 + 2, y + 2); ctx.fillStyle = '#ffffff'; ctx.fillText(t, W / 2, y); };
+      big('JOB', 15, 28); big('APPLICATION', 48, 17);
+      const ink = '#2a2340', ln = (y, label, fill) => { txt(label, 14, y, ink, 'left', 7); ctx.fillStyle = '#9aa3c7'; ctx.fillRect(14, y + 12, W - 28, 1); if (fill) txt(fill, W - 16, y, '#d8202c', 'right', 7); };
+      ln(90, 'NAME', ''); ln(112, 'EXPERIENCE', '10+ YRS'); ln(134, 'LEVEL', 'ENTRY'); ln(156, 'SALARY', 'EXPOSURE'); ln(178, 'START DATE', 'YESTERDAY'); ln(200, 'REFERENCES', '5+'); ln(222, 'WHY US?', '');
+      ctx.fillStyle = ink; ctx.fillRect(14, 248, 10, 10); ctx.fillStyle = '#f3efe4'; ctx.fillRect(15, 249, 8, 8); txt('I LOVE UNPAID OVERTIME', 30, 250, ink, 'left', 6);
+    } finally { ctx = m; }
+    return c;
+  };
+  // JUMP SCARE: the job application, full screen, right in your face. Shoot to tear it; RIPN shots rips it in half
   const drawScare = () => {
-    const k = G.scare, j = k > 60 ? 4 : k > 30 ? 2 : 1, ox = Math.round(rnd(-j, j)), oy = Math.round(rnd(-j, j));
-    if (k > 84) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); return; }
-    ctx.globalAlpha = k < 12 ? k / 12 : 1;
-    ctx.save(); ctx.translate(ox, oy);
-    ctx.fillStyle = '#05020a'; ctx.fillRect(-8, -8, W + 16, H + 16);
-    ctx.fillStyle = '#f3efe4'; ctx.fillRect(6, 6, W - 12, H - 12);
-    ctx.fillStyle = '#c9c2b0'; for (let q = 0; q < 26; q++) ctx.fillRect(W - 6 - 26 + q, 6, 26 - q, 1);   // the dog-ear
-    // the header screams it
-    ctx.fillStyle = '#d8202c'; ctx.fillRect(6, 10, W - 12, 64);
-    const big = (t, y, sz) => { ctx.font = sz + 'px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#5a0a14'; ctx.fillText(t, W / 2 + 2, y + 2); ctx.fillStyle = (k >> 2) & 1 ? '#ffffff' : '#fff3b0'; ctx.fillText(t, W / 2, y); };
-    big('JOB', 15, 28); big('APPLICATION', 48, 17);
-    // no face: just the form
-    const ink = '#2a2340', ln = (y, label, fill) => { txt(label, 14, y, ink, 'left', 7); ctx.fillStyle = '#9aa3c7'; ctx.fillRect(14, y + 12, W - 28, 1); if (fill) txt(fill, W - 16, y, '#d8202c', 'right', 7); };
-    ln(90, 'NAME', ''); ln(112, 'EXPERIENCE', '10+ YRS'); ln(134, 'LEVEL', 'ENTRY'); ln(156, 'SALARY', 'EXPOSURE'); ln(178, 'START DATE', 'YESTERDAY'); ln(200, 'REFERENCES', '5+'); ln(222, 'WHY US?', '');
-    ctx.fillStyle = ink; ctx.fillRect(14, 248, 10, 10); ctx.fillStyle = '#f3efe4'; ctx.fillRect(15, 249, 8, 8); txt('I LOVE UNPAID OVERTIME', 30, 250, ink, 'left', 6);
-    if (k > 70 && (k & 2)) { ctx.fillStyle = '#05020a'; for (let q = 0; q < 6; q++) ctx.fillRect(0, (q * 53 + k * 7) % H, W, 2 + (q & 1)); }   // signal tear
-    ctx.restore(); ctx.globalAlpha = 1;
+    const k = G.scare, j = G.shake > 0 ? Math.min(4, G.shake / 4) : 0, ox = Math.round(rnd(-j, j)), oy = Math.round(rnd(-j, j));
+    if (k < 6) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); return; }
+    if (!G.ripPage) G.ripPage = paintForm();
+    const r = Math.min(1, G.rip / RIPN), out = G.ripOut, yEnd = 6 + (H - 12) * (out ? 1 : r * .92);
+    const pts = []; for (let y = 6, i = 0; y <= yEnd; y += 7, i++) pts.push([W / 2 + ((i * 37) % 9) - 4, y]);
+    pts.push([W / 2, yEnd]);
+    ctx.globalAlpha = out ? Math.max(0, 1 - out / 40) : 1;
+    ctx.fillStyle = '#05020a'; ctx.fillRect(0, 0, W, H);
+    const half = side => {   // side -1 = left piece, 1 = right piece
+      ctx.save();
+      const ang = side * (out ? .06 + out * .012 : r * .05), px = W / 2, py = yEnd;
+      ctx.translate(ox + side * (out ? out * out * .35 : r * 2), oy + (out ? out * out * .25 : 0));
+      ctx.translate(px, py); ctx.rotate(ang); ctx.translate(-px, -py);
+      ctx.beginPath(); ctx.moveTo(side < 0 ? 0 : W, 0); ctx.lineTo(pts[0][0], 0); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(W / 2, H); ctx.lineTo(side < 0 ? 0 : W, H); ctx.closePath(); ctx.clip();
+      ctx.drawImage(G.ripPage, 0, 0, W, H);
+      if (r > 0) { ctx.fillStyle = '#d9d2bf'; pts.forEach(([x, y]) => ctx.fillRect(Math.round(x - (side < 0 ? 2 : 0)), y, 2, 7)); }   // torn, fuzzy paper edge
+      ctx.restore();
+    };
+    half(-1); half(1);
+    ctx.globalAlpha = 1;
+    if (!out && k > 30 && (frameN >> 4) & 1) txt(isTouch() ? 'TAP TO RIP IT UP' : 'SHOOT TO RIP IT UP', W / 2, H - 16, '#ff2a3d', 'center', 6);
   };
   const AB = {x: 15, y: 24, r: 12};   // the special badge, drawn at the top of the right-hand panel
   // SIDE PANELS: everything that isn't the action lives off the playfield, in two tall cabinet strips.
@@ -8494,9 +8518,16 @@ const COG = (() => {
     newGame(); buildShip(); if (st > 1) { G.stage = st - 1; G.dev = true; } nextStage(); mode = 'intro'; mt = 0; G.starSp = 3; paused = false; songI = (Math.random() * POOL.length) | 0;
     AU.fx('start'); AU.play(song());
   };
+  const RIPN = 8;   // shots to tear the application in half
+  const ripPage = () => {
+    if (!G || !(G.scare > 12) || G.ripOut) return;
+    G.rip++; AU.fx('shoot', P ? P.snd : 'gear'); AU.fx('rip'); G.shake = Math.max(G.shake, 6);
+    if (G.rip >= RIPN) { G.ripOut = 1; AU.fx('rip'); AU.fx('pickup'); dexMark('app', W / 2, 140); addScore(2500); }
+  };
   const press = () => {
     AU.init();
     if (mode === 'menu') return;
+    if (G && G.scare > 0) { ripPage(); return; }
     if (mode === 'over') { if (mt > 40) startGame(G && G.dev ? devStage : 0); }
     else fireTapQ = true;
   };
@@ -8737,7 +8768,7 @@ const COG = (() => {
     tv = root.querySelector('.cog-top'); tctx = tv.getContext('2d');
     ctx = cv.getContext('2d'); bctx = bl.getContext('2d'); bl.width = 112; bl.height = 144;
     const sl = root.querySelector('.cog-sl'), sr = root.querySelector('.cog-sr'); slc = sl.getContext('2d'); src = sr.getContext('2d');
-    sr.addEventListener('pointerdown', e => { e.preventDefault(); if (paused) { paused = false; AU.pause(false); return; } if (P && P.ab && mode === 'play') abQ = true; });   // tap the right panel to fire your special
+    sr.addEventListener('pointerdown', e => { e.preventDefault(); if (G && G.scare > 0 && !paused) { ripPage(); return; } if (paused) { paused = false; AU.pause(false); return; } if (P && P.ab && mode === 'play') abQ = true; });   // tap the right panel to fire your special
     root.querySelector('.cog-x').addEventListener('click', close);
     // dev accounts: pick any stage and jump straight in (those runs don't count toward your best)
     const dn = root.querySelector('.cog-dn'), showSt = () => { dn.textContent = devStage + (isBossSt(devStage) ? ' ' + BOSS_NAME[bossKindOf(devStage)].toLowerCase() : isBonus(devStage) ? ' stress test' : ''); };
@@ -8753,6 +8784,7 @@ const COG = (() => {
     // touch / pointer: drag to steer (relative), hold to auto-fire, tap to start
     scr.addEventListener('pointerdown', e => {
       e.preventDefault(); scr.setPointerCapture && scr.setPointerCapture(e.pointerId);
+      if (G && G.scare > 0 && !paused) { AU.init(); ripPage(); return; }
       if (paused) { const bb = scr.getBoundingClientRect(); if (menuClick((e.clientX - bb.left) / bb.width * W, (e.clientY - bb.top) / bb.height * H)) return; paused = false; AU.pause(false); return; }
       if (mode === 'menu' || mode === 'over') { AU.init(); const b = scr.getBoundingClientRect(); if (menuClick((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H)) return; if (mode === 'over') press(); return; }
       touch = {id: e.pointerId, sx: e.clientX, px: P ? P.x : W / 2, fire: true};

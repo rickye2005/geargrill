@@ -8811,7 +8811,7 @@ const COG = (() => {
   const onSide = (c, fn) => { const m = ctx; ctx = c; ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false; try { fn(); } finally { ctx = m; } };
   const panel = () => {
     ctx.clearRect(0, 0, SW, H);
-    if (OY) { ctx.fillStyle = 'rgba(11,7,24,.62)'; ctx.fillRect(0, OY, SW, H - OY); return; }
+    if (OY) { if (mode !== 'menu' && G) { ctx.fillStyle = 'rgba(11,7,24,.62)'; ctx.fillRect(0, OY, SW, H - OY); } return; }   // on phones the panels lie over the screen: nothing over the start menu
     ctx.fillStyle = '#0b0718'; ctx.fillRect(0, 0, SW, H);
     ctx.fillStyle = '#1a1233'; ctx.fillRect(0, 0, SW, 1); ctx.fillRect(0, 0, 1, H);
     ctx.fillStyle = '#05020a'; ctx.fillRect(SW - 1, 0, 1, H); ctx.fillRect(0, H - 1, SW, 1);
@@ -9067,32 +9067,145 @@ const COG = (() => {
     else if (k === 'Backspace' || k === 'Escape' || k === 'Enter' || k === ' ' || k === 'j' || k === 'J') { MENU.scr = 'title'; }
     AU.fx('tick');
   };
+  const PERK_TAG = {gear: 'NONE', nut: 'NONE', bolt: 'QUICK FIRE', wrench: 'NONE', spring: 'RICOCHET', piston: 'FAN + DASH', snail: 'BLAST', grem: 'CHAIN ZAP', rex: 'STOMP', rocket: 'HOMING', knight: 'PARRY', logo: 'OVERHEAT'};
+  const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const rrect = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  const softDot = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, hexA(col, a)); g.addColorStop(1, hexA(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
   const drawTitle = () => {
-    const c = W / 2, cs = cast(), sh = cs[MENU.ci];
-    // logo
-    txt('COG', c - 2, 18, '#ff4d8d', 'center', 16); txt('COG', c, 16, '#ffd23f', 'center', 16);
-    txt('STORM', c - 2, 38, '#ff4d8d', 'center', 16); txt('STORM', c, 36, '#ffd23f', 'center', 16);
-    txt('BEST ' + pad(best, 6), c, 60, '#b295c6', 'center', 6);
-    // the ship showcase
-    ctx.fillStyle = '#120d24'; ctx.fillRect(16, 72, W - 32, 104); ctx.fillStyle = '#3a2152'; ctx.fillRect(16, 72, W - 32, 1); ctx.fillRect(16, 175, W - 32, 1);
+    const c = W / 2, cs = cast(), n = cs.length, sh = cs[MENU.ci], f = frameN;
+    const rig = sh ? RIG[sh.id] || {} : {}, col = sh && sh.open ? rig.glow || '#ffd23f' : '#6a6290', open = sh && (sh.open || sh.dev);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // ---- deep space: slow drifting nebula ----
+    softDot(40 + Math.sin(f * .003) * 8, 70, 110, '#ff2d8a', .13); softDot(196, 190 + Math.cos(f * .0025) * 8, 120, '#2a9dff', .1); softDot(110, 150, 150, '#6a2aa8', .12);
+    // ---- top bar ----
+    ctx.fillStyle = 'rgba(10,6,22,.7)'; ctx.fillRect(0, 0, W, 14); ctx.fillStyle = 'rgba(255,77,141,.35)'; ctx.fillRect(0, 14, W, 1);
+    txt('HI-SCORE', 8, 5, '#ff4d6d', 'left', 5); txt(pad(best, 6), 52, 5, '#ffffff', 'left', 5);
+    txt('SHIPS ' + cs.filter(x => x.open).length + '/' + n, W - 8, 5, '#38d6ff', 'right', 5);
+    // ---- the logo: a slow turning gear behind extruded, shining letters ----
+    ctx.save(); ctx.translate(c, 40); const ga = f * .004;
+    ctx.beginPath(); for (let i = 0; i < 12; i++) { const b = ga + i * TAU / 12, s = TAU / 12; [[27, -.5], [32, -.26], [32, .26], [27, .5]].forEach(([r, o], j) => { const a = b + o * s; (i || j) ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }); } ctx.closePath();
+    ctx.moveTo(10, 0); ctx.arc(0, 0, 10, 0, TAU, true); ctx.globalAlpha = .6;
+    const gg = ctx.createRadialGradient(-10, -12, 2, 0, 0, 38); gg.addColorStop(0, '#3e2a6a'); gg.addColorStop(1, '#140c28'); ctx.fillStyle = gg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,77,141,.35)'; ctx.lineWidth = .6; ctx.stroke(); ctx.globalAlpha = 1; ctx.restore();
+    softDot(c, 40, 60, '#ff4d8d', .16);
+    const word = (s, y, sz) => {
+      ctx.font = sz + 'px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.strokeStyle = '#12051a'; ctx.lineWidth = 2.2; for (let d = 0; d <= 5; d++) ctx.strokeText(s, c + d * .3, y + d);
+      for (let d = 5; d >= 1; d--) { ctx.fillStyle = d > 3 ? '#3a0c36' : d > 1 ? '#7a1650' : '#c22468'; ctx.fillText(s, c + d * .3, y + d); }   // the letters' depth
+      const g = ctx.createLinearGradient(0, y, 0, y + sz); g.addColorStop(0, '#fffbd0'); g.addColorStop(.42, '#ffd23f'); g.addColorStop(1, '#ff7a1a'); ctx.fillStyle = g; ctx.fillText(s, c, y);
+      const sx = (f * 1.8) % 480 - 120, sg = ctx.createLinearGradient(sx, y, sx + 26, y + sz); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.9)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg; ctx.fillText(s, c, y);   // a shine that sweeps across
+    };
+    word('COG', 19, 18); word('STORM', 41, 18);
+    // ---- the hangar: your ship on a lit pedestal, the ships either side of it waiting in the dark ----
+    const pedestal = (px, py, rx, pc, a, beam) => {
+      const ry = rx * .26;
+      ctx.save(); ctx.globalAlpha = a;
+      if (beam) {   // a light cone rising off the pad, with scan lines climbing it
+        const bg = ctx.createLinearGradient(0, py, 0, py - 70); bg.addColorStop(0, hexA(pc, .28)); bg.addColorStop(1, hexA(pc, 0));
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(px - rx * .85, py); ctx.lineTo(px - rx * .42, py - 70); ctx.lineTo(px + rx * .42, py - 70); ctx.lineTo(px + rx * .85, py); ctx.closePath(); ctx.fill();
+        for (let k = 0; k < 5; k++) { const d = (f * .5 + k * 14) % 70, yy = py - d, hw = rx * (.85 - .43 * d / 70); ctx.fillStyle = hexA(pc, .45 * (1 - d / 70)); ctx.fillRect(px - hw, yy, hw * 2, .6); }
+      }
+      const sg = ctx.createLinearGradient(px - rx, 0, px + rx, 0); sg.addColorStop(0, '#0b0818'); sg.addColorStop(.32, '#40385e'); sg.addColorStop(1, '#0b0818');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(px, py + 4, rx, ry, 0, 0, TAU); ctx.fill(); ctx.fillRect(px - rx, py, rx * 2, 4);
+      const tg = ctx.createRadialGradient(px - rx * .3, py - ry * .6, 1, px, py, rx); tg.addColorStop(0, '#56507c'); tg.addColorStop(1, '#16122a');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.save(); ctx.shadowColor = pc; ctx.shadowBlur = 5 * K; ctx.strokeStyle = pc; ctx.lineWidth = .9; ctx.beginPath(); ctx.ellipse(px, py, rx - .5, ry - .3, 0, 0, TAU); ctx.stroke(); ctx.restore();
+      if (beam) { ctx.setLineDash([3, 3]); ctx.lineDashOffset = -f * .25; ctx.strokeStyle = hexA(pc, .6); ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(px, py + 2, rx + 5, ry + 2, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.restore();
+    };
+    const shipAt = (s, px, py, sc, a) => {
+      const img = shipArt(s); ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = false;
+      if (s.open) drawScaled(img, px, py, sc); else blackout(img, px, py, sc);
+      ctx.restore();
+    };
+    if (n > 1) [-1, 1].forEach(d => {
+      const s2 = cs[(MENU.ci + d + n) % n], px = c + d * 74, py = 128, pc = s2.open ? (RIG[s2.id] || {}).glow || '#ffd23f' : '#4a4470';
+      pedestal(px, py, 15, pc, .5, false); shipAt(s2, px, py - 14 + Math.sin(f / 18 + d) * 1, 1.5, .42);
+      mbtns.push({x: px - 22, y: 92, w: 44, h: 50, fn: () => menuShip(d)});
+    });
     if (sh) {
-      const img = shipArt(sh), bob = Math.round(Math.sin(frameN / 14) * 2), open = sh.open || sh.dev;
-      ctx.globalAlpha = .18; ctx.fillStyle = open ? '#ffd23f' : '#4a4470'; disc(c, 112, 30 + ((frameN >> 4) & 1)); ctx.globalAlpha = 1;
-      if (sh.open) drawScaled(img, c, 112 + bob, 3); else blackout(img, c, 112 + bob, 3);
-      txt(sh.open ? sh.nm.toUpperCase() : '???', c, 148, sh.open ? '#ffffff' : '#7a6f9a', 'center', 8);
-      const inf = sh.info || [];
-      const line = !sh.open ? 'UNLOCK: ' + sh.need : inf[2] ? inf[2].split(':')[0] : (inf[0] || '').toUpperCase();
-      txt(line.length > 34 ? line.slice(0, 33) + '.' : line, c, 160, sh.open ? (inf[2] ? '#38d6ff' : '#b295c6') : '#ff4d8d', 'center', 5);
-      if (!sh.open && sh.dev) txt('DEV: PLAYABLE', c, 168, '#ff4df0', 'center', 5);
-      cs.forEach((x, i) => { ctx.fillStyle = i === MENU.ci ? '#ffd23f' : x.open ? '#7a6f9a' : '#2c2648'; ctx.fillRect(c - cs.length * 3 + i * 6, 79, 4, 2); });
+      const bob = Math.sin(f / 14) * 2;
+      pedestal(c, 136, 34, col, 1, true);
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(c, 136, 18 - bob, 3.6, 0, 0, TAU); ctx.fill();   // its shadow on the pad
+      softDot(c, 104 + bob, 34, col, open ? .32 : .12);
+      shipAt(sh, c, 104 + bob, 3, 1);
+      txt(pad(MENU.ci + 1, 2) + ' / ' + pad(n, 2), c, 151, '#6a6290', 'center', 5);
     }
-    const arrow = (x, d) => { const on = (frameN >> 4) & 1; ctx.fillStyle = on ? '#ffd23f' : '#c9a227'; for (let k = 0; k < 7; k++) ctx.fillRect(x + (d < 0 ? k : 6 - k), 112 - k, 1, k * 2 + 1); mbtns.push({x: x - 10, y: 92, w: 27, h: 40, fn: () => menuShip(d)}); };
-    arrow(26, -1); arrow(W - 33, 1);
-    const locked = sh && !(sh.open || sh.dev);
-    mbtn(locked ? 'LOCKED' : 'PLAY', c - 60, 188, 120, 22, menuPlay, {focus: MENU.foc === 0, off: locked});
-    mbtn('JOURNAL', c - 60, 218, 120, 22, menuJournal, {focus: MENU.foc === 1, col: '#38d6ff'});
-    if ((frameN >> 5) & 1) txt(isTouch() ? 'TAP THE ARROWS TO SWITCH SHIPS' : '\u2190 \u2192 SHIP   ENTER PLAY   J JOURNAL', c, 252, '#b295c6', 'center', 5);
-    txt('YOUR SHIP IS YOUR PROFILE PIC', c, 266, '#5a5080', 'center', 5);
+    const arrow = (x, d) => {   // round chevron buttons that nudge the way they point
+      const p = Math.sin(f * .12) * 1.2 * d;
+      const g = ctx.createRadialGradient(x - 2, 101, 1, x, 104, 9); g.addColorStop(0, '#3a3264'); g.addColorStop(1, '#14102a');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, 104, 8, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,210,63,.7)'; ctx.lineWidth = .8; ctx.stroke();
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x - d * 2 + p, 100); ctx.lineTo(x + d * 2 + p, 104); ctx.lineTo(x - d * 2 + p, 108); ctx.stroke();
+      mbtns.push({x: x - 11, y: 92, w: 22, h: 24, fn: () => menuShip(d)});
+    };
+    arrow(13, -1); arrow(W - 13, 1);
+    // ---- the spec card ----
+    if (sh) {
+      const x0 = 14, y0 = 160, w0 = W - 28, h0 = 56;
+      rrect(x0, y0 + 2, w0, h0, 5); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+      rrect(x0, y0, w0, h0, 5); const pg = ctx.createLinearGradient(0, y0, 0, y0 + h0); pg.addColorStop(0, '#241c44'); pg.addColorStop(1, '#100b20'); ctx.fillStyle = pg; ctx.fill();
+      ctx.strokeStyle = hexA(col, .6); ctx.lineWidth = .8; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(x0 + 5, y0 + 1, w0 - 10, 1);
+      ctx.fillStyle = col; ctx.fillRect(x0 + 1, y0 + 8, 2, h0 - 16);   // accent stripe
+      const nm = sh.open ? sh.nm.toUpperCase() : '???';
+      txt(nm, x0 + 9, y0 + 7, sh.open ? '#ffffff' : '#7a6f9a', 'left', 8);
+      const pill = (label, pc) => { ctx.font = '5px "Press Start 2P", monospace'; const pw = ctx.measureText(label).width + 8, px = x0 + w0 - pw - 7; rrect(px, y0 + 6, pw, 10, 5); ctx.fillStyle = hexA(pc, .18); ctx.fill(); ctx.strokeStyle = pc; ctx.lineWidth = .7; ctx.stroke(); ctx.fillStyle = pc; ctx.textAlign = 'left'; ctx.fillText(label, px + 4, y0 + 8.5); };
+      pill(!sh.open && sh.dev ? 'DEV' : !sh.open ? 'LOCKED' : 'READY', !sh.open && sh.dev ? '#ff4df0' : !sh.open ? '#ff4d6d' : '#5dff8a');
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x0 + 9, y0 + 20, w0 - 18, 1);
+      const row = (k, label, val, vc, i) => { const yy = y0 + 25 + i * 8; txt(label, x0 + 9, yy, '#6a6290', 'left', 5); if (val != null) txt(val, x0 + 58, yy, vc, 'left', 5); return yy; };
+      if (sh.open) {
+        const inf = sh.info || [], shoot = (inf[0] || '').toUpperCase(), sp = inf[2] ? inf[2].split(':')[0] : null;
+        row(0, 'SHOOTS', shoot.length > 22 ? shoot.slice(0, 21) + '.' : shoot, '#e8e0ff', 0);
+        row(0, 'PERK', PERK_TAG[sh.id] || 'NONE', PERK_TAG[sh.id] && PERK_TAG[sh.id] !== 'NONE' ? '#ffd23f' : '#5a5080', 1);
+        row(0, 'SPECIAL', sp || 'NONE', sp ? '#38d6ff' : '#5a5080', 2);
+        const yy = row(0, 'FIRE RATE', null, null, 3), rate = (rig.spread ? 3 : 1) * 60 / (rig.cd || 12), segs = Math.max(1, Math.min(8, Math.round(rate / 7.5 * 8)));
+        for (let k = 0; k < 8; k++) { rrect(x0 + 58 + k * 9, yy, 7, 5, 1); ctx.fillStyle = k < segs ? (k < 3 ? '#5dff8a' : k < 6 ? '#ffd23f' : '#ff7a3c') : '#241e40'; ctx.fill(); }
+      } else {
+        const lx = x0 + 18, ly = y0 + 34;   // a padlock
+        ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(lx, ly - 2, 3.6, Math.PI, 0); ctx.stroke();
+        rrect(lx - 5.5, ly - 2, 11, 9, 2); ctx.fillStyle = '#ff4d6d'; ctx.fill(); ctx.fillStyle = '#100b20'; ctx.fillRect(lx - .7, ly + 1, 1.4, 3);
+        txt('HOW TO UNLOCK', x0 + 32, y0 + 27, '#6a6290', 'left', 5);
+        wrapTxt(String(sh.need || '').toUpperCase(), x0 + 32, y0 + 37, w0 - 44, '#ff8aa8');
+        if (sh.dev) txt('DEV ACCOUNT: PLAYABLE ANYWAY', x0 + 32, y0 + 48, '#ff4df0', 'left', 5);
+      }
+    }
+    // ---- buttons ----
+    const btn = (label, icon, x, y, w, h, fn, o) => {
+      const foc = o.focus, off = o.off, cc = off ? ['#6a6290', '#4a4470', '#2a2448'] : o.c, on = foc && !off, pu = on ? (Math.sin(f * .14) + 1) / 2 : 0;
+      rrect(x, y + 2, w, h, 5); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fill();
+      if (on) { ctx.save(); ctx.shadowColor = cc[1]; ctx.shadowBlur = (4 + pu * 7) * K; rrect(x, y, w, h, 5); ctx.fillStyle = cc[1]; ctx.fill(); ctx.restore(); }
+      rrect(x, y, w, h, 5); const g = ctx.createLinearGradient(0, y, 0, y + h);
+      if (on) { g.addColorStop(0, cc[0]); g.addColorStop(.55, cc[1]); g.addColorStop(1, cc[2]); } else { g.addColorStop(0, '#2c2650'); g.addColorStop(1, '#15112c'); }
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = on ? cc[0] : cc[1]; ctx.lineWidth = .9; ctx.stroke();
+      rrect(x + 2, y + 1.5, w - 4, h * .42, 4); ctx.fillStyle = `rgba(255,255,255,${on ? .3 : .05})`; ctx.fill();   // gloss
+      const sz = o.sz || 8, tc = on ? '#1a0f2e' : cc[1];
+      ctx.font = sz + 'px "Press Start 2P", monospace'; const tw = ctx.measureText(label).width, ix = x + w / 2 - (tw + 10) / 2, ty = y + (h - sz) / 2 + .5;
+      ctx.fillStyle = tc; ctx.strokeStyle = tc;
+      if (icon === 'play') { ctx.beginPath(); ctx.moveTo(ix, ty); ctx.lineTo(ix + 6, ty + sz / 2); ctx.lineTo(ix, ty + sz); ctx.closePath(); ctx.fill(); }
+      else if (icon === 'book') { ctx.lineWidth = .9; ctx.strokeRect(ix + .5, ty + .5, 6, sz - 1); ctx.beginPath(); ctx.moveTo(ix + 3.5, ty + .5); ctx.lineTo(ix + 3.5, ty + sz - .5); ctx.stroke(); }
+      else if (icon === 'lock') { ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix + 3, ty + 3, 2.2, Math.PI, 0); ctx.stroke(); ctx.fillRect(ix, ty + 3, 6, sz - 3); }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(label, ix + 10, ty);
+      mbtns.push({x, y, w, h, fn, off});
+    };
+    const locked = sh && !open;
+    btn(locked ? 'LOCKED' : 'PLAY', locked ? 'lock' : 'play', c - 64, 222, 128, 22, menuPlay, {focus: MENU.foc === 0, off: locked, c: ['#fff4a8', '#ffd23f', '#d98a12']});
+    btn('JOURNAL', 'book', c - 50, 250, 100, 15, menuJournal, {focus: MENU.foc === 1, c: ['#c4f6ff', '#38d6ff', '#1a7c9e'], sz: 6});
+    // ---- footer: how to drive it, and what picking a ship does ----
+    if (isTouch()) txt('TAP THE ARROWS OR SIDE SHIPS TO SWITCH', c, 270, '#8a80b0', 'center', 5);
+    else {
+      const parts2 = [['\u2190\u2192', 'SHIP'], ['ENTER', 'PLAY'], ['J', 'JOURNAL']];
+      ctx.font = '5px "Press Start 2P", monospace';
+      const items = parts2.map(([k, l]) => ({k, l, kw: ctx.measureText(k).width + 6, lw: ctx.measureText(l).width})), tot = items.reduce((s, it) => s + it.kw + 3 + it.lw, 0) + (items.length - 1) * 9;
+      let xx = c - tot / 2;
+      items.forEach(it => {
+        rrect(xx, 268, it.kw, 9, 2); ctx.fillStyle = '#16122c'; ctx.fill(); ctx.fillStyle = '#2e2852'; rrect(xx, 268, it.kw, 8, 2); ctx.fill(); ctx.strokeStyle = '#5a5080'; ctx.lineWidth = .5; ctx.stroke();
+        ctx.fillStyle = '#e8e0ff'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(it.k, xx + 3, 269.5);
+        ctx.fillStyle = '#8a80b0'; ctx.fillText(it.l, xx + it.kw + 3, 269.5); xx += it.kw + 3 + it.lw + 9;
+      });
+    }
+    txt('THE SHIP YOU PICK IS ALSO YOUR PROFILE PIC', c, 280, '#4e4674', 'center', 4);
+    ctx.restore();
   };
   const drawJournal = () => {
     const c = W / 2, ships = MENU.tab === 'ships', cs = cast();

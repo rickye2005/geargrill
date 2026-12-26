@@ -6190,27 +6190,27 @@ const COG = (() => {
   const pxWhere = (rows, test, ch) => { const o = []; rows.forEach((r, y) => [...r].forEach((c, x) => { if (test(c, x, y)) o.push([x, y, typeof ch === 'function' ? ch(c, x, y) : ch]); })); return o; };
   const bx = (x0, y0, w, h, c) => { const o = []; for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) o.push([x, y, c]); return o; };
   const RIG = {
-    gear: {glow: '#ffd23f', em: [[6.5, 7], [12.5, 7]], cd: 7,   // the starter: a touch slower than Nutty
+    gear: {glow: '#ffd23f', em: [[6.5, 7], [12.5, 7]], cd: 14,   // the starter: a touch slower than Nutty
                                                // little lasers out of both eyes
       blink: [6, 7, 12, 13].flatMap(x => [[x, 7, '2'], [x, 8, '2'], [x, 9, 'k']]),
       fire: [...bx(6, 7, 2, 3, '!'), ...bx(12, 7, 2, 3, '!'), [6, 7, '@'], [12, 7, '@']]},
     nut: {glow: '#ffd23f', em: [[7.5, 8]],                                                           // fires out of its "O" mouth
       blink: [[4, 5, 'g'], [5, 5, 'g'], [10, 5, 'g'], [11, 5, 'g'], [4, 6, 'k'], [5, 6, 'k'], [10, 6, 'k'], [11, 6, 'k']],
       fire: [[7, 9, '!'], [8, 9, '!'], [7, 10, '@'], [8, 10, '@'], [7, 11, '!'], [8, 11, '!'], [5, 5, 'k'], [5, 6, 'w'], [10, 5, 'k'], [10, 6, 'w']]},
-    spring: {glow: '#ffd23f', em: [[7.5, 6]], squash: true, bounce: 110, cd: 7,                       // 1 in 10 hits, the spring boings off into a random enemy
+    spring: {glow: '#ffd23f', em: [[7.5, 6]], squash: true, bounce: 110, cd: 14,                       // 1 in 10 hits, the spring boings off into a random enemy
       blink: [4, 5, 6, 9, 10, 11].flatMap(x => [[x, 3, 'y'], [x, 4, 'k'], [x, 5, 'y']]),
       fire: [[5, 4, 'w'], [5, 3, 'k'], [10, 4, 'w'], [10, 3, 'k'], [7, 7, '!'], [8, 7, '@']]},
-    bolt: {glow: '#9fc0ff', em: [[6.5, 5], [12.5, 5]], cap: 3,   // one more bolt in the air than the two before him
+    bolt: {glow: '#9fc0ff', em: [[6.5, 5], [12.5, 5]], cd: 9,   // fires about a third faster than the two before him
                                                 // bolts fly out of the shades
       blink: [[5, 5, 's'], [11, 5, 's']],
       fire: [...bx(5, 5, 4, 2, '!'), ...bx(11, 5, 4, 2, '!'), [6, 5, '@'], [12, 5, '@']]},
     wrench: {glow: '#ff9a3c', em: [[15, 2]],                                                         // flings wrenches out of its jaw, winks at you
       blink: [8, 9, 12, 13].flatMap(x => [[x, 6, '2'], [x, 7, '2'], [x, 8, 'k']]),
       fire: [[12, 6, '2'], [13, 6, '2'], [12, 7, '2'], [13, 7, '2'], [12, 8, 'k'], [13, 8, 'k'], [11, 10, 'p'], [12, 10, 'p']]},
-    grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 22, cap: 2, ab: 'tesla',                                  // lightning that arcs through the three closest enemies
+    grem: {glow: '#bff4ff', em: [[9.5, 1]], chain: 3, cd: 20, ab: 'tesla',                                  // lightning that arcs through the three closest enemies
       alt: rows => pxWhere(rows, c => c === 'c' || c === 'b', c => c === 'c' ? 'b' : 'c'),
       fire: rows => [...pxWhere(rows, c => c === 'l', '!'), ...pxWhere(rows, c => c === 'c' || c === 'b', '@')]},
-    piston: {glow: '#ffb03c', em: [[9.5, 3]], spread: true, cd: 13, cap: 2, dash: true,   // two fans of shurikens in the air at once
+    piston: {glow: '#ffb03c', em: [[9.5, 3]], spread: true, cd: 24, dash: true,   // a fan of three shurikens, a bit slower to reload
    // double-tap / swipe to dash, untouchable mid-dash. Robot ninja: three shurikens fanned out from the forehead gem
       alt: [[17, 2, 'W']],                                                                         // antenna light blinks
       blink: rows => pxWhere(rows, (c, x, y) => c === 'a' && y >= 6 && y <= 7, 'v'),
@@ -6686,8 +6686,9 @@ const COG = (() => {
       fireTapQ = false;
       if (wantFire && P.cd <= 0 && mode === 'play' && !(P.beam > 0)) {
         const rg = (SHIPV && SHIPV.rig) || {}, fz = P.fz > 0, tw = P.twin > 0, n = rg.spread ? (tw ? 5 : 3) : (tw ? 2 : 1);
-        const cap = (fz ? 6 : P.wr > 0 ? 3 : rg.spread ? n * (rg.cap || 2) : (rg.cap || 2) * (tw ? 2 : 1)) + (P.rage > 0 ? (rg.spread ? n * 2 : 4) : 0);   // RAMPAGE: a lot more shots in the air
-        if (shots.length + n <= cap) {
+        // fire rate is set by time alone (P.cd, in frames). How many shots are still flying doesn't matter, so hitting
+        // something point-blank doesn't let you fire any faster. The 40 is only a safety limit.
+        if (shots.length + n <= 40) {
           P.fp = rg.fp || 8;
           const {img, em} = shipFrame(), ox = Math.round(P.x) - (img.width >> 1), oy = Math.round(P.y) - (img.height >> 1);
           const at = e => ({x: ox + e[0] + .5, y: oy + e[1] - 3}), ph = (Math.random() * 8) | 0;
@@ -6701,7 +6702,7 @@ const COG = (() => {
             else { const a = at(em[0]); shots.push({x: a.x - 4, y: a.y, ph, ...xtra}); shots.push({x: a.x + 4, y: a.y, ph: ph + 2, ...xtra}); }
             G.fired += 2; P.emLast = em[0];
           } else { const e = em[(P.emI++) % em.length]; shots.push({...at(e), ph, ...xtra}); G.fired++; P.emLast = e; }
-          P.cd = fz ? 5 : (rg.cd || 6); if (P.rage > 0) P.cd = Math.max(2, Math.round(P.cd * .5)); P.mf = shipId === 'rex' ? 5 : 3; AU.fx('shoot', P.snd);
+          P.cd = fz ? 5 : (rg.cd || 12); if (P.rage > 0) P.cd = Math.max(2, Math.round(P.cd * .5)); P.mf = shipId === 'rex' ? 5 : 3; AU.fx('shoot', P.snd);
           if (rg.missile && ++P.msN >= rg.missile) { P.msN = 0; missiles.push({x: P.x, y: P.y - 8, vx: (Math.random() < .5 ? -1 : 1) * rnd(1, 1.8), vy: -1.2, t: 0, tg: null}); AU.fx('missile'); }
         }
       }
@@ -7473,7 +7474,7 @@ const COG = (() => {
   const gearShift = (B, n) => { if (n <= B.gearN) return; B.gearN = n; B.clunk = 44; AU.fx('shift'); G.shake = Math.max(G.shake, 10); B.clutch = 0; B.clutchOn = false; };
   const gearToss = B => {
     const C = bp('C') || {x: B.x, y: B.y};
-    foes.push({t: 'gsaw', st: 'pist', x: C.x, y: C.y + 14, vx: (P.x > C.x ? 1 : -1) * rnd(1.2, 1.9), vy: rnd(1, 1.3), a: 0, va: .3, hp: 3, hw: 7, hh: 7, bn: 3, flash: 0, fo: 0});
+    foes.push({t: 'gsaw', st: 'pist', x: B.x, y: B.y - (B.lift || 0) + 6, vx: (P.x > C.x ? 1 : -1) * rnd(1.2, 1.9), vy: rnd(1, 1.3), a: 0, va: .3, hp: 3, hw: 7, hh: 7, bn: 3, flash: 0, fo: 0});
     AU.fx('fling');
   };
   const horrorFlash = () => { if (G.hfCd > 0) return; G.hf = 6; G.hfCd = 90; G.shake = Math.max(G.shake, 6); AU.fx('shriek'); };   // short, never more than once every 1.5 s
@@ -7531,8 +7532,8 @@ const COG = (() => {
     } else if (C) {
       // 3RD and OVERDRIVE: the open core: rotating rings, a grinding spiral, and saw blades called in
       const spiralOn = cyc % 200 < 90;
-      if (fire && !spiralOn && --B.fan <= 0) { ringShot(C.x, C.y + 8, B.gearN === 4 ? 12 : 10, B.t * .07, 1.14 + B.lv * .06); B.fan = (B.gearN === 4 ? 42 : 54) * B.agg; AU.fx('eshot'); horrorFlash(); }
-      if (fire && spiralOn && !(B.t % 6)) { const a = -B.t * .1; [a, a + Math.PI].forEach(q => eshots.push({x: C.x, y: C.y + 8, vx: Math.cos(q) * 1.06, vy: Math.sin(q) * 1.06 + .1})); }
+      if (fire && !spiralOn && --B.fan <= 0) { ringShot(C.x, C.y + 8, B.gearN === 4 ? 11 : 9, B.t * .07, 1.14 + B.lv * .06); B.fan = (B.gearN === 4 ? 42 : 54) * B.agg; AU.fx('eshot'); horrorFlash(); }
+      if (fire && spiralOn && !(B.t % 7)) { const a = -B.t * .1; [a, a + Math.PI].forEach(q => eshots.push({x: C.x, y: C.y + 8, vx: Math.cos(q) * 1.06, vy: Math.sin(q) * 1.06 + .1})); }
       if (!(B.t % 450)) callIn('saw', 3);
       if (B.gearN === 4 && !B.clutch && --B.lungeT <= 0) { B.lunge = {ph: 0, t: 0}; popup(B.x, B.y + 40, 'SLAM!', '#ff4f45', 46); AU.fx('windup'); }
     }
@@ -7560,7 +7561,7 @@ const COG = (() => {
         pried open around an iron heart, servo arms reach out to the screen edges, its eyes sit on mechanical stalks, and its
         head rides on a metal spine that uncoils out of the torso. Half the face is skin and half is plate, with a hydraulic
         jaw that opens far wider than a jaw should. Everything is drawn smooth and lit, at full screen resolution. -- */
-  const GI = {desc: 300, eyes: 330, arms: 420, body: 510, neck: 600, face: 700, mouth: 790, clamp: 850, end: 905};   // the entrance, in frames
+  const GI = {desc: 300, eyes: 330, arms: 420, body: 510, face: 600, neck: 690, mouth: 800, clamp: 860, end: 915};   // the head is there from the start, tucked in: it lights up, then pushes out   // the entrance, in frames
   const gearIntro = B => {
     const I = B.intro, t = ++I.t;
     const k = Math.min(1, t / GI.desc); B.y = B.y0 + (B.ty - B.y0) * (1 - Math.pow(1 - k, 3));   // a long, slow descent
@@ -7972,7 +7973,7 @@ const COG = (() => {
     gbSil(!lit('eyes'), stalks);
     gbSil(!bodyOn, torso);
     gbSil(!lit('eyes'), pods);
-    if (!I || it >= GI.neck) { neck(); gbSil(!lit('face'), head); }
+    neck(); gbSil(!lit('face'), head);
     ctx.restore();
     if (pv) return;
     // its lights keep dying: every so often everything drops into darkness except the eyes

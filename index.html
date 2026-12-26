@@ -2496,6 +2496,30 @@ Object.assign(ART, {
     + `<path d="M60 206v8M340 206v8" stroke="${KK}" stroke-width="2"/><text x="60" y="200" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">surface</text><text x="340" y="200" text-anchor="middle" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">bottom</text>`,
   drawDc: () => PLOT('T', 'speed') + tx(26, 206, '0')
 });
+Object.assign(ART, {   // mechanisms, round two
+  bikegear: () => {
+    const chain = `<path d="M100 72L300 87M100 166L300 151" stroke="${KK}" stroke-width="7"/><path d="M100 72L300 87M100 166L300 151" stroke="#8a90ad" stroke-width="3" stroke-dasharray="5 3"/>`;
+    return chain + gearSvg(100, 119, 44, '', '#ffd9a8') + gearSvg(300, 119, 41, '', ST2) + gearSvg(300, 119, 28, '', '#dfe3f3') + gearSvg(300, 119, 15, '', '#ffffff')
+      + `<text x="100" y="196" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">pedals</text><text x="300" y="196" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">rear wheel sprockets</text>`;
+  },
+  barrow: () => `<circle cx="322" cy="172" r="28" fill="#3a3f5c" stroke="${KK}" stroke-width="3"/><circle cx="322" cy="172" r="9" fill="${ST2}" stroke="${KK}" stroke-width="3"/>` + hatch(16, 200, 368, 10)
+    + `<path d="M322 172L296 128M40 112L126 120" stroke="${KK}" stroke-width="7" stroke-linecap="round"/><path d="M322 172L296 128M40 112L126 120" stroke="${ST2}" stroke-width="3" stroke-linecap="round"/>`
+    + `<polygon points="110,84 310,84 290,132 132,132" fill="#ff9a3c" stroke="${KK}" stroke-width="3" stroke-linejoin="round"/>` + `<path d="M150 132L142 196M150 196H134" stroke="${KK}" stroke-width="5" stroke-linecap="round"/>`
+    + `<circle cx="34" cy="112" r="9" fill="#f2c9a0" stroke="${KK}" stroke-width="3"/>` + arrow(34, 160, 34, 126) + tx(46, 150, 'lift'),
+  gearpair: () => gearSvg(150, 110, 60, '') + gearSvg(275, 110, 65, '') + `<circle cx="150" cy="110" r="60" fill="none" stroke="#4d7cff" stroke-width="2" stroke-dasharray="6 5"/><circle cx="275" cy="110" r="65" fill="none" stroke="#4d7cff" stroke-width="2" stroke-dasharray="6 5"/>`
+    + `<path d="M150 110H275" stroke="#9aa3c7" stroke-width="1.5" stroke-dasharray="4 4"/>`,
+  rackpin: () => {
+    let teeth = ''; for (let x = 46; x < 356; x += 16) teeth += `${x},126 ${x + 4},116 ${x + 10},116 ${x + 14},126 `;
+    return `<polygon points="40,150 40,126 ${teeth}360,126 360,150" fill="${ST}" stroke="${KK}" stroke-width="3" stroke-linejoin="round"/>` + gearSvg(200, 72, 42, '') + spin(200, 72, 58) + hatch(30, 150, 340, 8)
+      + `<text x="200" y="196" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">rack</text>`;
+  },
+  drawYoke: () => {
+    const xs = [[60, '0°'], [130, '90°'], [200, '180°'], [270, '270°'], [340, '360°']];
+    return `<path d="M46 14V206M46 125H384" fill="none" stroke="${KK}" stroke-width="3"/>` + tx(10, 30, 'x') + `<text x="384" y="114" text-anchor="end" style="font:700 14px 'IBM Plex Sans',sans-serif;fill:#14122b">crank angle</text>`
+      + xs.map(([x, l]) => `<path d="M${x} 119v12" stroke="${KK}" stroke-width="2"/><text x="${x + (x === 60 ? 12 : 0)}" y="146" text-anchor="middle" style="font:600 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">${l}</text>`).join('')
+      + `<circle cx="60" cy="125" r="6" fill="${LD}" stroke="${KK}" stroke-width="2"/>` + `<text x="52" y="22" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">right</text><text x="52" y="200" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">left</text>`;
+  }
+});
 const lab = (z, t, cls, up = true) => {
   if (z[0] === 'a') return '';
   const word = t === 'T' ? 'TENSION' : 'COMPRESSION', w = word.length * 7.2 + 12, h = 15;
@@ -2765,6 +2789,23 @@ Object.assign(DRAW, {
     }
   }
 });
+Object.assign(DRAW, {
+  yoke: {
+    model: 'M60 125L67 116 L74 106 L81 98 L88 90 L95 83 L102 76 L109 72 L116 68 L123 66 L130 65 L137 66 L144 68 L151 72 L158 76 L165 83 L172 90 L179 98 L186 106 L193 116 L200 125 L207 134 L214 144 L221 152 L228 160 L235 167 L242 174 L249 178 L256 182 L263 184 L270 185 L277 184 L284 182 L291 178 L298 174 L305 167 L312 160 L319 152 L326 144 L333 134 L340 125',
+    grade: pts => {
+      if (pts.length < 6) return [false, 'Draw the slider\'s position across one full turn.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 90 || x1 < 310) return [false, 'Draw across the whole turn, 0° to 360°.'];
+      if (Math.abs(yAt(x0 + 2) - 125) > 20) return [false, 'Crank straight up puts the slider at its center. Start on the middle line.'];
+      const a = yAt(130), b = yAt(270), m = yAt(200), e = yAt(Math.min(x1, 336));
+      if (a > b) return [false, 'Turning clockwise from straight up, the pin swings right first, so the slider goes right (up) first.'];
+      if (a > 95 || b < 155) return [false, 'Full throw at 90° and 270°: as far right, then as far left, as the crank reaches.'];
+      if (Math.abs(m - 125) > 22 || Math.abs(e - 125) > 24) return [false, 'At 180° and 360° the crank is vertical again, so the slider is back at center.'];
+      if (125 - yAt(95) < (125 - a) * .55) return [false, 'Too pointy. A scotch yoke gives a pure sine wave: smooth and rounded at the ends, steepest through the center.'];
+      return [true, null];
+    }
+  }
+});
 const PTS = {e:30, n:50, h:70}, DN = {e:'Easy', n:'Medium', h:'Hard'};
 /* ---------- WAITING APPROVAL ----------
    New questions land here first, numbered N###. They stay out of every game until the dev accepts them on the Dev page
@@ -2834,7 +2875,13 @@ const PEND = [
 {n:'N054',d:'n',t:'Controls',q:'In a PID controller, what does the integral term fix?',a:[['Steady-state error'],['Overshoot','Integral action usually adds overshoot. Derivative action damps it.'],['Sensor noise','Integration does smooth noise a little, but that isn\'t its job.'],['Slow response','Proportional gain mainly sets response speed.']],x:'A P-only controller often settles a little off target, because it needs some error to make any output. The integral keeps adding up the error until it\'s gone.'},
 {n:'N055',d:'h',t:'Controls',q:'You add derivative gain to a proportional controller. What usually happens?',a:[['Less overshoot, more damping'],['Steady-state error goes away','That\'s the integral term\'s job.'],['It responds more slowly to everything','D reacts to the rate of change, so it pushes back early. It doesn\'t make the whole response sluggish.'],['Noise matters less','Derivative action amplifies high-frequency noise, so it\'s usually filtered.']],x:'The derivative term pushes against the error\'s rate of change, like a damper. It brakes the system as it rushes toward the setpoint, cutting overshoot. The catch: it amplifies sensor noise.'},
 /* manufacturing */
-{n:'N056',d:'n',t:'Manufacturing',q:'Why should internal corners of a milled pocket have a radius instead of a sharp corner?',a:[['End mills are round, so they leave a radius'],['Sharp corners dull the tool','The real problem is that a round cutter can\'t reach a sharp inside corner at all.'],['Sharp corners are weaker','True for stress, but the main reason is that milling physically can\'t make them.'],['To save material','The radius barely changes the material removed.']],x:'A spinning end mill leaves its own radius in every internal corner. A sharp one needs EDM or broaching, which costs much more. Call out a corner radius a little bigger than the tool\'s.'}
+{n:'N056',d:'n',t:'Manufacturing',q:'Why should internal corners of a milled pocket have a radius instead of a sharp corner?',a:[['End mills are round, so they leave a radius'],['Sharp corners dull the tool','The real problem is that a round cutter can\'t reach a sharp inside corner at all.'],['Sharp corners are weaker','True for stress, but the main reason is that milling physically can\'t make them.'],['To save material','The radius barely changes the material removed.']],x:'A spinning end mill leaves its own radius in every internal corner. A sharp one needs EDM or broaching, which costs much more. Call out a corner radius a little bigger than the tool\'s.'},
+{n:'N057',d:'e',t:'Gears',type:'spot',art:'geartrain',q:'Gear A turns clockwise. Click the other gear that also turns clockwise.',hit:[['c',222,112,40]],near:[{s:['c',156,112,26],m:'B meshes with A, so it turns the opposite way: counterclockwise.'},{s:['c',296,112,34],m:'D is three meshes from A, so it turns counterclockwise.'},{s:['c',80,112,50],m:'That\'s A itself. Find the other one.'}],x:'Every mesh flips the direction: A clockwise, B counterclockwise, C clockwise, D counterclockwise. In a simple chain, gears an even number of meshes apart turn the same way.',miss:'Click one of the gears.'},
+{n:'N058',d:'e',t:'Machine design',type:'spot',art:'bikegear',q:'Climbing a steep hill. Click the rear sprocket that makes pedaling easiest.',hit:[['a',300,119,36,45]],near:[{s:['c',300,119,19],m:'That\'s the smallest sprocket: the hardest gear, for going fast on the flat.'},{s:['a',300,119,24,32],m:'Easier than the smallest, but the biggest sprocket is easier still.'},{s:['c',100,119,48],m:'That\'s the chainring at the pedals. The question is about the rear sprockets.'}],x:'The ratio is front teeth ÷ rear teeth. The biggest rear sprocket gives the lowest ratio: the wheel turns less per pedal stroke, so each stroke needs less torque. You trade speed for force, like any gear reduction.',miss:'Click one of the rear sprockets.'},
+{n:'N059',d:'e',t:'Statics',type:'spot',art:'barrow',q:'Where should a heavy load go in the wheelbarrow so the handles are easiest to lift? Click it.',hit:[['r',236,88,62,40]],near:[{s:['r',120,88,64,40],m:'Near the handles, the load is far from the wheel, so your hands have to fight a bigger moment.'}],x:'The wheel\'s axle is the pivot. Your lift force × its lever arm has to balance load × its distance from the axle. Put the load close to the wheel and that distance shrinks, so you lift less. It\'s a second-class lever.',miss:'Click inside the tray.'},
+{n:'N060',d:'n',t:'Gears',type:'spot',art:'gearpair',q:'Two spur gears mesh. Click the pitch point: the spot the line of tooth contact always passes through.',hit:[['c',210,110,12]],near:[{s:['c',150,110,14],m:'That\'s a gear center. The pitch point is out on the line of centers, where the two pitch circles touch.'},{s:['c',275,110,14],m:'That\'s a gear center. The pitch point is out on the line of centers, where the two pitch circles touch.'}],x:'The pitch point is where the pitch circles (dashed) touch, on the line joining the centers. Involute teeth are shaped so the contact force always points through it, which keeps the speed ratio perfectly constant as teeth roll in and out of mesh.',miss:'Look along the line joining the centers, where the dashed circles meet.'},
+{n:'N061',d:'n',t:'Machine design',type:'spot',art:'rackpin',q:'The pinion turns clockwise. Which way does the rack move? Click the end it moves toward.',hit:[['r',40,112,80,46]],near:[{s:['r',280,112,80,46],m:'Clockwise, the pinion\'s bottom teeth, where it meshes with the rack, move left, and drag the rack with them.'}],x:'On a clockwise gear the top moves right and the bottom moves left. The pinion meshes with the rack at its bottom, so the rack moves left, at the pinion\'s pitch-line speed (v = ωr).',miss:'Click the left or right end of the rack.'},
+{n:'N062',d:'n',t:'Machine design',type:'draw',art:'drawYoke',grade:'yoke',q:'Scotch yoke: the crank starts pointing straight up and turns clockwise at constant speed. Draw the slider\'s position over one turn.',ans:'a sine wave: center, full right at 90°, center, full left at 270°, center',x:'The slot only passes on the pin\'s sideways motion, x = r sin θ. So the slider traces a pure sine wave: right at 90°, back to center at 180°, left at 270°. Its speed peaks through the center and drops to zero at each end.'}
 ];
 PEND.forEach(q => { q.pend = 1; q.src = 'claude'; BANK.push(q); });
 BANK.forEach((q, i) => { q.id = i; });

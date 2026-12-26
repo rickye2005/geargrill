@@ -7003,7 +7003,7 @@ const COG = (() => {
   const spawnBoss = () => {
     const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .03, H_ = v => Math.round(v * hm);
     BOSS = {kind, x: W / 2, y: -50, ty: 60, t: 0, lv, mk: Math.floor((st - 3) / 16), agg: 1 - tier * .01, rage: false, dying: 0, open: false, fL: 70, fR: 110, fan: 60};
-    if (kind === 'gear') { Object.assign(BOSS, {ty: 72, y: -80, y0: -80, intro: {t: 0}, nk: -30, jw: 2, armT: 360, vuln: 0, vulnMax: 330, lift: 0, gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -38, 14, H_(14 + lv * 3), 12, 12), mkPart('R', 38, 14, H_(14 + lv * 3), 12, 12), mkPart('C', 0, -1, H_(42 + lv * 7), 20, 20, true)); }
+    if (kind === 'gear') { Object.assign(BOSS, {ty: 72, y: -80, y0: -80, intro: {t: 0}, nk: -30, jw: 2, armT: 470, vuln: 0, vulnMax: 330, lift: 0, gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -38, 14, H_(10 + lv * 3), 12, 12), mkPart('R', 38, 14, H_(10 + lv * 3), 12, 12), mkPart('C', 0, -1, H_(42 + lv * 7), 20, 20, true)); }
     else if (kind === 'beest') {
       Object.assign(BOSS, {y: -70, ty: 60, th: 0, dir: 1, punchT: 110, pun: [], dy: 0, dv: 0, an: 0, av: 0, feet: {}, zapT: 90, blink: 0, gustT: 380, gust: 0, gdir: 1, wind: 0, sail: 0, stun: 0, armT: 420, vuln: 0, vulnMax: 240, lift: 0});
       foes.push(mkPart('L', -BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('R', BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('C', 0, -1, H_(15 + lv * 5), 17, 11, true));   // head: softer, the fight was running long
@@ -7063,11 +7063,11 @@ const COG = (() => {
       B.vuln--;
       if (!(B.vuln % 3) && parts.length < 250) parts.push({x: B.x + rnd(-38, 38), y: B.y - B.lift + rnd(-14, 18), vx: rnd(-.25, .25), vy: rnd(-1, -.45), life: 30, max: 30, c: pick(['#3a3a4a', '#4a5170', '#6b6f85', '#2a2a36']), s: 3});   // overheating: thick smoke
       if (!(B.vuln % 11) && parts.length < 250) parts.push({x: B.x + rnd(-30, 30), y: B.y - B.lift + rnd(-6, 14), vx: rnd(-.6, .6), vy: rnd(-1.4, -.6), life: 14, max: 14, c: pick(['#ff9a3c', '#ffd23f']), s: 1});
-      if (!B.vuln) { B.armT = (B.kind === 'gear' ? 360 : B.open ? 380 : 440) * B.agg; AU.fx('clank'); }   // shields snap back on
+      if (!B.vuln) { B.armT = (B.kind === 'gear' ? (B.gearN === 1 ? 470 : 360) : B.open ? 380 : 440) * B.agg; AU.fx('clank'); }   // the Gearbox rests less while it still has both eyes   // shields snap back on
       return true;
     }
     if (act && !B.dying && --B.armT <= 0 && !B.lunge && !B.grounded) {
-      B.vuln = B.vulnMax; if (B.pun) B.pun = []; B.gust = 0; B.wind = 0; B.clutch = 0; B.clutchOn = false; B.restN = (B.restN || 0) + 1;
+      B.vuln = B.kind === 'gear' && B.gearN === 1 ? 290 : B.vulnMax; if (B.pun) B.pun = []; B.gust = 0; B.wind = 0; B.clutch = 0; B.clutchOn = false; B.restN = (B.restN || 0) + 1;
       if (B.kind === 'beest') { B.thudT = 8; B.dv += 3; }   // it's about to crash down onto its knees
       for (const p of foes) if (p.t === 'mech' && !p.dead && !p.armored) burst(p.x, p.y, ['#8a93b8', '#e8ecff', '#5a7bd0', '#14122b'], 10, 1.6);   // the shield plates pop off
       AU.fx('expose'); G.shake = Math.max(G.shake, 5);
@@ -7643,6 +7643,7 @@ const COG = (() => {
     for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], l = Math.hypot(c - a, d - b), nx = -(d - b) / l, ny = (c - a) / l; for (let s = 1; s < l; s += 2) { const px = a + (c - a) * s / l, py = b + (d - b) * s / l; ctx.beginPath(); ctx.moveTo(px - nx * 1.2 - (c - a) / l * .5, py - ny * 1.2 - (d - b) / l * .5); ctx.lineTo(px + nx * 1.2 + (c - a) / l * .5, py + ny * 1.2 + (d - b) / l * .5); ctx.stroke(); } }
   };
   const MET = ['#d6d0d4', '#615a60', '#110e11'], MET2 = ['#9a9296', '#3a3437', '#0a0809'], SKIN = ['#e3ddcf', '#9b9587', '#2a2622'], HOSE = ['#7a6e70', '#2c2527', '#0c0a0b'];
+  const FLESH = ['#f2ded2', '#ae867c', '#341a18'], SINEW = ['#eab4aa', '#8a3a3e', '#2a080a'];
   const drawGearbox = (B, x, y) => {
     const t = frameN, L = bp('L'), R = bp('R'), C = bp('C'), n = B.gearN || 1, od = n >= 4, hot = !!B.open, rest = B.vuln > 0, dead = !!B.dying, pv = !!B.pv;
     const I = B.intro, it = I ? I.t : 1e9, lit = k => it >= GI[k];
@@ -7670,7 +7671,7 @@ const COG = (() => {
       const top = -y - 14, s = Math.sin(t * .025 + ph) * (od ? 6 : 3);
       gbTube(gbBez([sx, top], [sx + s, top + (ey - top) * .4], [ex - s * .6, ey - 24], [ex, ey], 14), w, ...HOSE);
     });
-    // ---------------- the long arms: skin to the elbow, machine after it ----------------
+    // ---------------- the long arms: skin and sinew, pinned with steel, with too-long fingers ----------------
     const arms = () => [-1, 1].forEach(d => {
       const S = [d * 27, -8], rs = rest ? 1 : 0, jit = od && !I ? Math.sin(t * .9 + d) * .8 : 0;
       const Ef = [d * (60 + Math.sin(t * .017 + d) * 2), -21 + Math.cos(t * .021 + d) * 2.5 + rs * 14 + jit], Wf = [d * (90 + Math.sin(t * .023 + d * 2) * 1.5), 5 + Math.sin(t * .019 + d) * 3 + rs * 26];
@@ -7678,134 +7679,143 @@ const COG = (() => {
       const E = lerp(Eo, Ef), Wr = lerp(Wo, Wf);
       const dx = E[0] - S[0], dy = E[1] - S[1], ul = Math.hypot(dx, dy) || 1, ux = dx / ul, uy = dy / ul;
       gbTube([[S[0] - uy * 3.4, S[1] + ux * 3.4], [(S[0] + E[0]) / 2 - uy * 4.6, (S[1] + E[1]) / 2 + ux * 4.6 + 1.5], [E[0] - uy * 2.6, E[1] + ux * 2.6]], 1.2, ...HOSE);   // a feed line into the elbow
-      gbRod(S[0], S[1], E[0], E[1], 5.4, ...SKIN);
-      [.3, .64].forEach(f => { const bx = S[0] + dx * f, by = S[1] + dy * f; gbRod(bx - ux * 1.2, by - uy * 1.2, bx + ux * 1.2, by + uy * 1.2, 6.8, ...MET2); });   // iron bands sunk into the skin
-      // forearm: two bare metal bones and a piston between them
+      gbRod(S[0], S[1], E[0], E[1], 5.8, ...FLESH);
+      ctx.strokeStyle = 'rgba(70,30,60,.4)'; ctx.lineWidth = .35; ctx.beginPath(); ctx.moveTo(S[0] + uy * .8, S[1] - ux * .8); ctx.quadraticCurveTo((S[0] + E[0]) / 2 + uy * 1.8, (S[1] + E[1]) / 2 - ux * 1.8, E[0], E[1]); ctx.stroke();   // a vein
+      { const bx = S[0] + dx * .55, by = S[1] + dy * .55; gbRod(bx - ux * 1.1, by - uy * 1.1, bx + ux * 1.1, by + uy * 1.1, 7, ...MET2); gbSoft(bx + uy * 3.6, by - ux * 3.6, 1.6, '120,30,30', .5); }   // one iron cuff, the skin raw around it
+      // forearm: wasted to the bone, a steel rod screwed alongside it
       const fx = Wr[0] - E[0], fy = Wr[1] - E[1], fl = Math.hypot(fx, fy) || 1, vx = fx / fl, vy = fy / fl, nx = -vy, ny = vx;
-      [-1.5, 1.5].forEach(o => gbRod(E[0] + nx * o, E[1] + ny * o, Wr[0] + nx * o * .6, Wr[1] + ny * o * .6, 1.6, ...MET));
-      const pump = Math.sin(t * (od ? .2 : .08) + d) * 1.5;
-      gbRod(E[0] + vx * 3, E[1] + vy * 3, E[0] + vx * (fl * .5 + pump), E[1] + vy * (fl * .5 + pump), 2.8, ...MET2);
-      gbRod(E[0] + vx * (fl * .5 + pump), E[1] + vy * (fl * .5 + pump), Wr[0] - vx * 2, Wr[1] - vy * 2, 1.2, ...MET);
-      gbBall(E[0], E[1], 3.8, ...MET); ctx.fillStyle = '#0a0809'; ctx.beginPath(); ctx.arc(E[0], E[1], .9, 0, TAU); ctx.fill();
-      // the hand: a palm plate and four long jointed fingers with hooked claws, always tapping
-      const ab = d > 0 ? .62 : Math.PI - .62, pal = [Wr[0] + Math.cos(ab) * 3, Wr[1] + Math.sin(ab) * 3];
-      gbRod(Wr[0], Wr[1], pal[0], pal[1], 4.2, ...MET2); gbBall(Wr[0], Wr[1], 2.6, ...MET);
+      gbRod(E[0], E[1], Wr[0], Wr[1], 4.4, ...FLESH);
+      gbRod(E[0] + nx * 2.6 + vx * 3, E[1] + ny * 2.6 + vy * 3, Wr[0] + nx * 2 - vx * 3, Wr[1] + ny * 2 - vy * 3, 1.3, ...MET);
+      [.3, .7].forEach(f => { const px = E[0] + fx * f, py = E[1] + fy * f; gbBall(px + nx * 2.3, py + ny * 2.3, .75, ...MET); gbSoft(px + nx * 1.4, py + ny * 1.4, 1.3, '110,24,30', .55); });   // screws through the skin
+      gbBall(E[0], E[1], 3.4, ...FLESH); gbSoft(E[0] + .4, E[1] + .5, 2.6, '60,20,40', .35);   // a knobbly, bruised elbow
+      // the hand: four long bony fingers, one joint too many, black nails; always tapping
+      const ab = d > 0 ? .62 : Math.PI - .62, pal = [Wr[0] + Math.cos(ab) * 3.2, Wr[1] + Math.sin(ab) * 3.2];
+      gbRod(Wr[0], Wr[1], pal[0], pal[1], 4.6, ...FLESH); gbBall(Wr[0], Wr[1], 2.5, ...FLESH);
       for (let k = 0; k < 4; k++) {
         let a = ab + d * (k - 1.5) * .34, px = pal[0], py = pal[1];
-        const curl = .22 + (1 - aeE) * .9 + rs * .35 + Math.sin(t * (od ? .22 : .11) + k * 1.4 + d) * .14;
-        [6.4, 5.4, 4.4].forEach((sl, j) => {
+        const curl = .2 + (1 - aeE) * .85 + rs * .35 + Math.sin(t * (od ? .22 : .11) + k * 1.4 + d) * .14;
+        [6.2, 5.6, 4.8, 4].forEach((sl, j) => {
           a += d * curl; const qx = px + Math.cos(a) * sl, qy = py + Math.sin(a) * sl;
-          gbRod(px, py, qx, qy, [1.7, 1.4, 1.1][j], ...MET); gbBall(px, py, .95, ...MET2);
+          gbRod(px, py, qx, qy, [1.9, 1.65, 1.4, 1.15][j], ...FLESH); gbBall(px, py, [1.25, 1.1, .95, .8][j], '#f4e4da', '#b08a80', '#3a1e1c');   // swollen knuckles
           px = qx; py = qy;
         });
-        a += d * curl * 1.3; const cx2 = px + Math.cos(a) * 3, cy2 = py + Math.sin(a) * 3;   // the claw
-        ctx.fillStyle = '#d9d0bf'; ctx.strokeStyle = '#050304'; ctx.lineWidth = .4; ctx.beginPath(); ctx.moveTo(px - Math.sin(a) * .75, py + Math.cos(a) * .75); ctx.quadraticCurveTo(px + Math.cos(a) * 2, py + Math.sin(a) * 2 - .4, cx2, cy2); ctx.lineTo(px + Math.sin(a) * .75, py - Math.cos(a) * .75); ctx.closePath(); ctx.fill(); ctx.stroke();
+        a += d * curl * 1.2; const cx2 = px + Math.cos(a) * 2.8, cy2 = py + Math.sin(a) * 2.8;   // the nail
+        ctx.fillStyle = '#1c1416'; ctx.strokeStyle = '#050304'; ctx.lineWidth = .35; ctx.beginPath(); ctx.moveTo(px - Math.sin(a) * .65, py + Math.cos(a) * .65); ctx.quadraticCurveTo(px + Math.cos(a) * 1.8, py + Math.sin(a) * 1.8 - .3, cx2, cy2); ctx.lineTo(px + Math.sin(a) * .65, py - Math.cos(a) * .65); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = .2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo((px + cx2) / 2, (py + cy2) / 2); ctx.stroke();
       }
     });
-    // ---------------- eye stalks: segmented metal, reaching out from behind the shoulders ----------------
+    // ---------------- eye stalks: raw sinew, reaching out from behind the shoulders ----------------
     const stalks = () => [[L, -1], [R, 1]].forEach(([T, d]) => {
       const end = T ? [d * 38, 14] : [d * (46 + Math.sin(t * .03 + d) * 2), 42 + Math.sin(t * .04) * 3];
       const pts = gbBez([d * 15, -12], [d * 34, -28], [d * 58, T ? -6 : 18], end, 16);
-      gbTube(pts, 3.4, ...MET2);
-      ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = .7;
-      for (let i = 2; i < pts.length - 1; i += 2) { const [a, b] = pts[i - 1], [c, e] = pts[i + 1], l = Math.hypot(c - a, e - b) || 1, nx = -(e - b) / l, ny = (c - a) / l; ctx.beginPath(); ctx.moveTo(pts[i][0] + nx * 2, pts[i][1] + ny * 2); ctx.lineTo(pts[i][0] - nx * 2, pts[i][1] - ny * 2); ctx.stroke(); }
-      if (!T) {   // the eye's been shot off: a torn stalk end, sparking and leaking
-        gbBall(end[0], end[1], 2.6, ...MET2); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(end[0], end[1], 1.4, 0, TAU); ctx.fill();
-        if (!((t + d * 7) % 9) && parts.length < 250) parts.push({x: x + end[0] + rnd(-2, 2), y: y + end[1] + rnd(-1, 2), vx: rnd(-.9, .9), vy: rnd(-1, .5), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
-        const dl = 3 + ((t >> 1) % 24); ctx.fillStyle = '#050304'; ctx.fillRect(end[0] - .5, end[1] + 2, 1, dl);
+      gbTube(pts, 3.9, ...SINEW);
+      for (let i = 2; i < pts.length - 1; i += 2) { const [a, b] = pts[i - 1], [c, e] = pts[i + 1], l = Math.hypot(c - a, e - b) || 1, nx = -(e - b) / l, ny = (c - a) / l; ctx.strokeStyle = 'rgba(50,6,10,.55)'; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(pts[i][0] + nx * 2.1, pts[i][1] + ny * 2.1); ctx.quadraticCurveTo(pts[i][0] + (c - a) / l * .8, pts[i][1] + (e - b) / l * .8, pts[i][0] - nx * 2.1, pts[i][1] - ny * 2.1); ctx.stroke(); }   // ringed like gristle
+      ctx.strokeStyle = 'rgba(60,40,110,.5)'; ctx.lineWidth = .35; gbLine(pts.map(([a, b], i) => [a + Math.sin(i * 1.3) * .9, b - .8])); ctx.stroke();   // a vein running along it
+      { const [a, b] = pts[8]; gbBall(a, b, 2.5, ...MET); ctx.fillStyle = '#0a0809'; ctx.beginPath(); ctx.arc(a, b, .6, 0, TAU); ctx.fill(); }   // one steel clamp
+      if (!T) {   // the eye's been shot off: a torn end, still twitching and dripping
+        gbBall(end[0], end[1], 2.6, '#c8584e', '#6a1418', '#1a0204'); ctx.fillStyle = '#120204'; ctx.beginPath(); ctx.arc(end[0], end[1], 1.3, 0, TAU); ctx.fill();
+        if (!((t + d * 7) % 11) && parts.length < 250) parts.push({x: x + end[0] + rnd(-2, 2), y: y + end[1] + rnd(-1, 2), vx: rnd(-.9, .9), vy: rnd(-1, .5), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+        const dl = 3 + ((t >> 1) % 24); ctx.fillStyle = '#2a0406'; ctx.fillRect(end[0] - .5, end[1] + 2, 1, dl);
       }
     });
-    // ---------------- the torso ----------------
+    // ---------------- the torso: a starved human chest, sewn and hooked ----------------
     const torso = () => {
       const tp = new Path2D();
       tp.moveTo(-7, -19); tp.quadraticCurveTo(-18, -17.5, -28, -13); tp.quadraticCurveTo(-34, -9, -27.5, -1.5); tp.bezierCurveTo(-24, 7, -17.5, 13, -16, 20);
       [[-12.5, 26], [-9, 22.5], [-5.5, 27.5], [-2, 24], [2, 28.5], [5.5, 23.5], [9, 27], [12.5, 22.5], [16, 20]].forEach(([a, b]) => tp.lineTo(a, b));
       tp.bezierCurveTo(17.5, 13, 24, 7, 27.5, -1.5); tp.quadraticCurveTo(34, -9, 28, -13); tp.quadraticCurveTo(18, -17.5, 7, -19); tp.closePath();
-      // torn hoses hanging out of the bottom, dripping
-      [[-11, 25, 13, 0], [-5, 27, 9, 1.3], [4, 27, 15, 2.2], [10, 25, 10, 3.1], [14, 22, 8, 4]].forEach(([a, b, l, ph], i) => {
+      // what hangs out of the bottom: strings of sinew and a couple of torn hoses, dripping
+      [[-11, 25, 13, 0, 1], [-5, 27, 10, 1.3, 0], [4, 27, 16, 2.2, 0], [10, 25, 11, 3.1, 1], [14, 22, 8, 4, 0]].forEach(([a, b, l, ph, hose], i) => {
         const s = Math.sin(t * .04 + ph) * 2, ex = a + s, ey = b + l;
-        gbTube([[a, b], [a + s * .4, b + l * .5], [ex, ey]], 1.3, ...HOSE);
+        if (hose) gbTube([[a, b], [a + s * .4, b + l * .5], [ex, ey]], 1.3, ...HOSE); else gbTube([[a, b], [a + s * .4, b + l * .5], [ex, ey]], 1.1, ...SINEW);
         const cyc = (t + i * 41) % 110, fy = ey + (cyc > 50 ? (cyc - 50) * (cyc - 50) * .03 : 0);
-        ctx.fillStyle = '#060405'; ctx.beginPath(); ctx.arc(ex, cyc > 50 ? fy : ey + cyc / 50 * 1.5, .8 + Math.min(cyc, 50) / 50 * .5, 0, TAU); ctx.fill();
+        ctx.fillStyle = hose ? '#060405' : '#3a0608'; ctx.beginPath(); ctx.arc(ex, cyc > 50 ? fy : ey + cyc / 50 * 1.5, .8 + Math.min(cyc, 50) / 50 * .5, 0, TAU); ctx.fill();
       });
-      const sg = ctx.createRadialGradient(-9, -9, 2, -2, 0, 42); sg.addColorStop(0, '#d8d4c4'); sg.addColorStop(.3, '#a4a191'); sg.addColorStop(.65, '#5f5d51'); sg.addColorStop(1, '#1c1b17');
+      const sg = ctx.createRadialGradient(-9, -9, 2, -2, 0, 42); sg.addColorStop(0, '#f0ded2'); sg.addColorStop(.3, '#c49e92'); sg.addColorStop(.65, '#7a5550'); sg.addColorStop(1, '#2a1616');
       ctx.fillStyle = sg; ctx.fill(tp);
       ctx.save(); ctx.clip(tp);
       for (let k = 0; k < 5; k++) { const ry = -7 + k * 5.2; [-1, 1].forEach(s => {   // starved ribs pressing through the skin
-        ctx.beginPath(); ctx.moveTo(s * 6, ry); ctx.quadraticCurveTo(s * 16, ry - 2.5, s * (24 - k * 1.6), ry + 5); ctx.strokeStyle = 'rgba(20,16,12,.45)'; ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(s * 6, ry - 1.3); ctx.quadraticCurveTo(s * 16, ry - 3.8, s * (24 - k * 1.6), ry + 3.7); ctx.strokeStyle = 'rgba(255,250,235,.2)'; ctx.lineWidth = .8; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 6, ry); ctx.quadraticCurveTo(s * 16, ry - 2.5, s * (24 - k * 1.6), ry + 5); ctx.strokeStyle = 'rgba(40,14,14,.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 6, ry - 1.3); ctx.quadraticCurveTo(s * 16, ry - 3.8, s * (24 - k * 1.6), ry + 3.7); ctx.strokeStyle = 'rgba(255,240,230,.22)'; ctx.lineWidth = .8; ctx.stroke();
       }); }
       [-1, 1].forEach(s => {   // collarbones
-        ctx.beginPath(); ctx.moveTo(s * 4, -15.6); ctx.quadraticCurveTo(s * 14, -14.6, s * 24, -11.6); ctx.strokeStyle = 'rgba(255,250,235,.35)'; ctx.lineWidth = 1.1; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(s * 4, -14.2); ctx.quadraticCurveTo(s * 14, -13.2, s * 24, -10.2); ctx.strokeStyle = 'rgba(20,16,12,.5)'; ctx.lineWidth = .9; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 4, -15.6); ctx.quadraticCurveTo(s * 14, -14.6, s * 24, -11.6); ctx.strokeStyle = 'rgba(255,240,230,.38)'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 4, -14.2); ctx.quadraticCurveTo(s * 14, -13.2, s * 24, -10.2); ctx.strokeStyle = 'rgba(40,14,14,.5)'; ctx.lineWidth = .9; ctx.stroke();
       });
-      ctx.strokeStyle = 'rgba(8,6,5,.65)'; ctx.lineWidth = 6; ctx.stroke(tp);   // shadow at every edge, so it reads as round
+      [[-20, 6, 6], [18, -6, 5], [14, 14, 4.5], [-10, 18, 4]].forEach(([a, b, r]) => gbSoft(a, b, r, '90,30,70', .3));   // bruises
+      ctx.strokeStyle = 'rgba(60,40,110,.4)'; ctx.lineWidth = .4;   // veins crawling out from under the iron
+      [[[-14, -10], [-17, -4], [-15.5, 1], [-19, 6]], [[-17, -4], [-21, -2]], [[11, -14], [15, -9], [14, -4], [18, 1]], [[15, -9], [20, -9.5]], [[-6, 16], [-8, 20], [-6, 24]]].forEach(v => { gbLine(v); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(20,8,8,.65)'; ctx.lineWidth = 6; ctx.stroke(tp);   // shadow at every edge, so it reads as round
       gbSoft(0, 36, 34, '190,14,24', .3 + .3 * pul);   // red light from below
-      gbSoft(-12, -12, 11, '255,252,240', .28);   // the key light's sheen
+      gbSoft(-12, -12, 11, '255,245,236', .3);   // the key light's sheen
       ctx.restore();
       ctx.strokeStyle = '#050304'; ctx.lineWidth = 1.1; ctx.stroke(tp);
-      // iron plates bolted into the skin, stitched at the seams
-      const plate = (pts, bolts) => {
-        ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
-        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), g = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
-        g.addColorStop(0, '#aaa3a8'); g.addColorStop(.35, '#58525a'); g.addColorStop(1, '#131015'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .9; ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(pts[0][0] + .6, pts[0][1] + .6); ctx.lineTo(pts[1][0] + .6, pts[1][1] + .6); ctx.stroke();
-        bolts.forEach(([a, b]) => gbBall(a, b, .95, '#e2dce0', '#6a636a', '#111'));
-      };
-      plate([[-29, -13], [-14, -17.5], [-11, -10], [-17, -4], [-27, -3]], [[-25, -11], [-15.5, -13.5], [-20, -6]]);
-      gbStitch([[-27, -2], [-17, -3], [-10.5, -9.5]]);
-      plate([[10, 7], [19, 4], [21.5, 12], [16, 17], [10.5, 15]], [[12, 9], [18.5, 7], [16, 14.5]]);
-      gbStitch([[9.6, 7.6], [9.8, 15.6], [16, 18]]);
-      for (let k = 0; k < 3; k++) { ctx.fillStyle = '#0a0809'; ctx.fillRect(13 + k * 2.2, 10, 1, 4); }   // vents in the side plate
-      // the chest, held open around an iron heart with a gear turning in its core
+      // a single iron plate screwed onto the left shoulder, stitched in
+      ctx.beginPath(); [[-29, -13], [-17, -17], [-14, -11], [-19, -5], [-27, -4]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
+      { const g = ctx.createLinearGradient(-29, -17, -14, -4); g.addColorStop(0, '#aaa3a8'); g.addColorStop(.35, '#58525a'); g.addColorStop(1, '#131015'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .9; ctx.stroke(); }
+      [[-25, -11], [-18, -13.5]].forEach(([a, b]) => gbBall(a, b, .95, '#e2dce0', '#6a636a', '#111'));
+      ctx.strokeStyle = 'rgba(120,26,30,.5)'; ctx.lineWidth = 1.4; gbLine([[-27, -3], [-19, -4], [-13.5, -10.5]]); ctx.stroke(); gbStitch([[-27, -3], [-19, -4], [-13.5, -10.5]]);
+      gbStitch([[12, 4], [19, 2], [22, 9]]); gbStitch([[-21, 10], [-14, 15]]);   // old surgery scars
+      // the chest, cut open and pinned back: raw at the edges, a heart inside with a gear sunk into it
       const cav = new Path2D(); cav.moveTo(0, -12); cav.bezierCurveTo(7.5, -12, 11.5, -4, 10.5, 4); cav.bezierCurveTo(9.5, 11, 4.5, 16, 0, 16); cav.bezierCurveTo(-4.5, 16, -9.5, 11, -10.5, 4); cav.bezierCurveTo(-11.5, -4, -7.5, -12, 0, -12); cav.closePath();
-      const cg = ctx.createRadialGradient(0, 3, 0, 0, 3, 13); cg.addColorStop(0, `rgb(${110 + 110 * pul * glow | 0},6,16)`); cg.addColorStop(.35, '#2a0206'); cg.addColorStop(.75, '#0a0103'); cg.addColorStop(1, '#000');
+      ctx.strokeStyle = '#5a0e14'; ctx.lineWidth = 4.4; ctx.stroke(cav); ctx.strokeStyle = '#a3262e'; ctx.lineWidth = 2.4; ctx.stroke(cav);   // raw flesh at the cut
+      const cg = ctx.createRadialGradient(0, 3, 0, 0, 3, 13); cg.addColorStop(0, `rgb(${110 + 110 * pul * glow | 0},10,18)`); cg.addColorStop(.4, '#3a0610'); cg.addColorStop(.8, '#120205'); cg.addColorStop(1, '#050001');
       ctx.fillStyle = cg; ctx.fill(cav);
       ctx.save(); ctx.clip(cav);
-      const hs = 1 + .1 * pul;
-      [[-1, -2, -6, -9, -4, -14], [1.5, -2, 6, -8, 3, -14]].forEach(([a, b, c, d2, e, f]) => gbTube([[a, b], [c, d2], [e, f]], 1.5, '#8a5a5a', '#3a1416', '#100406'));
-      gbBall(0, 3.5, 6.2 * hs, '#8a8086', '#3a3036', '#0a0608');
-      gbSoft(0, 3.5, 5 * hs, '255,50,40', .55 + .45 * pul);
-      ctx.save(); ctx.translate(0, 3.5); ctx.rotate(B.ga); ctx.fillStyle = '#1a0a0c'; ctx.beginPath();
-      for (let i = 0; i < 8; i++) { const b = i * TAU / 8; [[2.1, -.2], [3.1, -.12], [3.1, .12], [2.1, .2]].forEach(([r, o], j) => { const px = Math.cos(b + o * 3) * r, py = Math.sin(b + o * 3) * r; (i || j) ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); }
-      ctx.closePath(); ctx.fill(); ctx.fillStyle = `rgba(255,${120 + 100 * pul | 0},90,.9)`; ctx.beginPath(); ctx.arc(0, 0, .9, 0, TAU); ctx.fill(); ctx.restore();
+      const hs = 1 + .12 * pul;
+      [[-1, -2, -6, -9, -4, -14], [1.5, -2, 6, -8, 3, -14]].forEach(([a, b, c, d2, e, f]) => gbTube([[a, b], [c, d2], [e, f]], 1.7, '#d86a6a', '#7a1a20', '#1a0406'));   // arteries
+      ctx.save(); ctx.translate(0, 4); ctx.scale(hs, hs);   // the heart
+      const hg = ctx.createRadialGradient(-2.2, -2.6, .4, 0, 0, 7.4); hg.addColorStop(0, '#ff9a90'); hg.addColorStop(.35, '#c42a34'); hg.addColorStop(.8, '#5a0a12'); hg.addColorStop(1, '#1a0206');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(0, 6.2); ctx.bezierCurveTo(-6.8, 2, -7.4, -4.6, -3.4, -5.6); ctx.bezierCurveTo(-1.4, -6, -.4, -4.8, 0, -3.6); ctx.bezierCurveTo(.6, -5.2, 2.2, -6.2, 4, -5.4); ctx.bezierCurveTo(7.6, -3.8, 6.4, 2.2, 0, 6.2); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,10,60,.55)'; ctx.lineWidth = .35; [[[-3.6, -4.6], [-2.6, -1], [-3.4, 2.6]], [[2.6, -4.8], [1.6, -1.6], [2.8, 1.6], [1.2, 4]], [[-2.6, -1], [.6, .4]]].forEach(v => { gbLine(v); ctx.stroke(); });
+      ctx.save(); ctx.translate(1.4, .4); ctx.rotate(B.ga); ctx.fillStyle = '#2a2428'; ctx.beginPath();   // a little iron gear sunk into it, still turning
+      for (let i = 0; i < 8; i++) { const b = i * TAU / 8; [[1.5, -.2], [2.3, -.12], [2.3, .12], [1.5, .2]].forEach(([r, o], j) => { const px = Math.cos(b + o * 3) * r, py = Math.sin(b + o * 3) * r; (i || j) ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); }
+      ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = .2; ctx.stroke(); ctx.fillStyle = `rgba(255,${120 + 100 * pul | 0},90,.9)`; ctx.beginPath(); ctx.arc(0, 0, .55, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-2.6, -3.4, 1, .6, -.5, 0, TAU); ctx.fill();   // wet shine
       ctx.restore();
-      ctx.strokeStyle = '#2a0a0e'; ctx.lineWidth = 1.6; ctx.stroke(cav); ctx.save(); ctx.translate(-.35, -.35); ctx.strokeStyle = 'rgba(255,225,215,.22)'; ctx.lineWidth = .5; ctx.stroke(cav); ctx.restore();
-      [[-6.5, 1, 1], [-.5, 1, 1], [5.5, 1, .45], [5.5, -1, 1]].forEach(([ry, sd, len]) => {   // iron ribs caging the heart, one of them snapped
+      ctx.restore();
+      ctx.save(); ctx.translate(-.35, -.35); ctx.strokeStyle = 'rgba(255,200,190,.35)'; ctx.lineWidth = .5; ctx.stroke(cav); ctx.restore();
+      [[-6.5, 1, 1], [-.5, 1, 1], [5.5, 1, .45], [5.5, -1, 1]].forEach(([ry, sd, len]) => {   // its own ribs, cracked open, one of them snapped
         const x0 = -10.4 * sd, x1 = x0 + 20.8 * sd * len, cy2 = ry + 2.8;
         const path = () => { ctx.beginPath(); ctx.moveTo(x0, ry); ctx.quadraticCurveTo(0, cy2, x1, ry + (len < 1 ? 1.4 : 0)); };
-        path(); ctx.strokeStyle = '#050304'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.strokeStyle = '#5c555c'; ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.save(); ctx.translate(-.2, -.45); path(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = .45; ctx.stroke(); ctx.restore();
-        [x0, len < 1 ? null : x1].forEach(a => a != null && gbBall(a, ry, 1.2, ...MET));
+        path(); ctx.strokeStyle = '#1a0e0c'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.strokeStyle = '#d6c8aa'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.save(); ctx.translate(-.2, -.45); path(); ctx.strokeStyle = 'rgba(255,250,235,.6)'; ctx.lineWidth = .45; ctx.stroke(); ctx.restore();
+        if (len < 1) { ctx.fillStyle = '#f0e6cc'; ctx.beginPath(); ctx.moveTo(x1 - sd * .8, ry + 1.4 - .9); ctx.lineTo(x1 + sd * 1, ry + 1.6); ctx.lineTo(x1 - sd * .8, ry + 1.4 + .9); ctx.fill(); }   // the jagged break
       });
       gbStitch([[-1.5, 17.5], [0, 21]], '#2a1210');
-      // where its head used to be: a capped collar and loose wires
+      // where its head used to be: a stump sewn shut, with wires coming out of it
       [[-2, -20, -8, -30, 0, '#b0342a'], [1, -20, 5, -32, 1.7, '#c9a032'], [3, -20, 11, -27, 3.1, '#3a66a8']].forEach(([a, b, c, e, ph, col]) => {
         const s = Math.sin(t * .05 + ph) * 2; ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2 + s, b - 8, c + s, e);
         ctx.strokeStyle = '#050304'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = .7; ctx.stroke();
         ctx.fillStyle = '#e8b070'; ctx.beginPath(); ctx.arc(c + s, e, .5, 0, TAU); ctx.fill();
         if (!pv && !((t + (ph * 10 | 0)) % 29) && parts.length < 250) parts.push({x: x + c + s, y: y + e, vx: rnd(-.6, .6), vy: rnd(-.8, .3), life: 8, max: 8, c: pick(['#ffffff', '#9ad8ff', '#ffd23f']), s: 1});
       });
-      gbRod(-6.5, -19.3, 6.5, -19.3, 3.2, ...MET2); ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.ellipse(0, -19.8, 4.2, 1.2, 0, 0, TAU); ctx.fill();
-      PLUGS.forEach(([, ex, ey, w]) => { gbRod(ex, ey - 2.4, ex, ey + 1.4, w + 1.3, ...MET); });   // where the cables bite in
-      gbBall(0, 24, 4.4, ...MET); ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.arc(0, 24.6, 2.2, 0, TAU); ctx.fill();   // the socket the spine comes out of
+      gbBall(0, -19.4, 5, '#ecd2c6', '#a8786e', '#3a1a18'); gbSoft(0, -19.2, 3, '120,20,30', .5);
+      ctx.strokeStyle = '#2a0c0c'; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(-3.8, -19.6); ctx.quadraticCurveTo(0, -18.4, 3.8, -19.6); ctx.stroke(); gbStitch([[-3.6, -19.4], [3.6, -19.4]]);
+      PLUGS.forEach(([, ex, ey, w]) => {   // the cables end in steel hooks, driven through the skin
+        gbSoft(ex, ey + 1.6, 2.4, '120,20,28', .55);
+        ctx.beginPath(); ctx.moveTo(ex, ey - 3); ctx.lineTo(ex, ey + 1); ctx.quadraticCurveTo(ex, ey + 3.6, ex + 2.2, ey + 2.6); ctx.strokeStyle = '#050304'; ctx.lineWidth = w * .5 + 1; ctx.stroke(); ctx.strokeStyle = '#b8b2b8'; ctx.lineWidth = w * .5; ctx.stroke();
+        ctx.fillStyle = '#1a0406'; ctx.beginPath(); ctx.ellipse(ex, ey + 1.2, .9, .5, 0, 0, TAU); ctx.fill();
+      });
+      gbSoft(0, 24.5, 5, '90,10,16', .8); ctx.fillStyle = '#1a0204'; ctx.beginPath(); ctx.ellipse(0, 24.6, 3.2, 2, 0, 0, TAU); ctx.fill();   // the torn hole the spine comes out of
     };
-    // ---------------- the eyes, each in an iron housing with an aperture for a lid ----------------
+    // ---------------- the eyes: real eyes, bulging out of swollen flesh, bolted in place ----------------
     const pods = () => [[L, -1], [R, 1]].forEach(([T, d]) => {
       const ex = d * 38, ey = 14;
-      gbBall(ex, ey, 10.8, '#a29a9e', '#423b40', '#0b090a');
-      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.arc(ex, ey, 10, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
-      [.8, 2.4, 3.9, 5.5].forEach(q => gbBall(ex + Math.cos(q) * 9.6, ey + Math.sin(q) * 9.6, .8, '#e2dce0', '#6a636a', '#111'));
-      ctx.fillStyle = '#040203'; ctx.beginPath(); ctx.arc(ex, ey, 8.5, 0, TAU); ctx.fill();
-      if (!T) {   // shot out: a cracked, empty housing
-        ctx.strokeStyle = '#0a0809'; ctx.lineWidth = .7; [[.4, 10.8], [2.2, 10.8], [4.4, 10.8]].forEach(([q, r]) => { ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * 8.5, ey + Math.sin(q) * 8.5); ctx.lineTo(ex + Math.cos(q + .15) * r, ey + Math.sin(q + .15) * r); ctx.stroke(); });
-        ctx.fillStyle = '#3a3437'; [[.9, 1], [3, 1.4], [5, .8]].forEach(([q, s]) => { ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * 8.4, ey + Math.sin(q) * 8.4); ctx.lineTo(ex + Math.cos(q + .4) * 8.4, ey + Math.sin(q + .4) * 8.4); ctx.lineTo(ex + Math.cos(q + .2) * (8.4 - 3 * s), ey + Math.sin(q + .2) * (8.4 - 3 * s)); ctx.fill(); });
+      gbBall(ex, ey, 10.8, '#f2d8cc', '#a6706a', '#2a0e0e');   // a swollen mound of flesh
+      ctx.strokeStyle = 'rgba(60,14,18,.45)'; ctx.lineWidth = .45; [[.5, 10.2], [2.1, 10], [3.6, 10.3], [5.2, 10]].forEach(([q, r]) => { ctx.beginPath(); ctx.arc(ex, ey, r - .6, q, q + .8); ctx.stroke(); });   // wrinkles
+      [1.2, 4.3].forEach(q => { gbSoft(ex + Math.cos(q) * 9.4, ey + Math.sin(q) * 9.4, 1.8, '120,20,28', .5); gbBall(ex + Math.cos(q) * 9.4, ey + Math.sin(q) * 9.4, .9, '#e2dce0', '#6a636a', '#111'); });   // bolts
+      ctx.fillStyle = '#1a0306'; ctx.beginPath(); ctx.arc(ex, ey, 8.6, 0, TAU); ctx.fill();
+      if (!T) {   // shot out: an empty, ragged socket and torn lids
+        gbSoft(ex, ey, 8, '0,0,0', .9);
+        ctx.fillStyle = '#b07a70'; [[-1, 1], [1, -1]].forEach(([s, q]) => { ctx.beginPath(); ctx.moveTo(ex - 7, ey + s * -5.5); ctx.quadraticCurveTo(ex, ey + s * -2 + q, ex + 7, ey + s * -5.5); ctx.lineTo(ex + 3, ey + s * -1.5); ctx.lineTo(ex - 2, ey + s * -2.6); ctx.closePath(); ctx.fill(); });
         if (!((t + d * 5) % 13) && parts.length < 250) parts.push({x: x + ex + rnd(-4, 4), y: y + ey + rnd(-3, 3), vx: rnd(-.8, .8), vy: rnd(-1, .4), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+        const dl = 2 + ((t + d * 9) % 40) / 40 * 10; ctx.fillStyle = '#2a0406'; ctx.fillRect(ex - .5, ey + 7, 1, dl);
         return;
       }
-      gbBall(ex, ey, 8.2, T.flash ? '#ffffff' : '#fbf6ec', '#d8cbb2', '#5a4834');
-      ctx.strokeStyle = 'rgba(170,22,32,.7)'; ctx.lineWidth = .4;   // veins
-      for (let k = 0; k < 10; k++) { const q = k * TAU / 10 + d * .4, r0 = 8, q2 = q + Math.sin(k * 3.1) * .35; ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * r0, ey + Math.sin(q) * r0); ctx.quadraticCurveTo(ex + Math.cos(q2) * 6.2, ey + Math.sin(q2) * 6.2, ex + Math.cos(q2 + .2) * 4.6, ey + Math.sin(q2 + .2) * 4.6); ctx.stroke(); }
+      gbBall(ex, ey, 8.2, T.flash ? '#ffffff' : '#fbf3ea', '#dcc4b0', '#6a3c30');
+      ctx.strokeStyle = 'rgba(170,22,32,.75)'; ctx.lineWidth = .4;   // bloodshot
+      for (let k = 0; k < 12; k++) { const q = k * TAU / 12 + d * .4, r0 = 8, q2 = q + Math.sin(k * 3.1) * .35; ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * r0, ey + Math.sin(q) * r0); ctx.quadraticCurveTo(ex + Math.cos(q2) * 6.2, ey + Math.sin(q2) * 6.2, ex + Math.cos(q2 + .2) * 4.4, ey + Math.sin(q2 + .2) * 4.4); ctx.stroke(); }
       const tw = !rest && (t % 53) < 3 ? rnd(-.8, .8) : 0, a = Math.atan2(P_.y - (y + ey), P_.x - (x + ex)), o = 3.1;
       ctx.save(); ctx.translate(ex + Math.cos(a) * o + tw, ey + Math.sin(a) * o); ctx.rotate(a); ctx.scale(.84, 1);   // foreshortened as it rolls toward you
       const ig = ctx.createRadialGradient(0, 0, 0, 0, 0, 3.5), ic = od ? ['#ff8a6a', '#a8101e', '#2a0204'] : n >= 3 ? ['#f0d860', '#8a6a10', '#1a1205'] : ['#d8e070', '#5f7418', '#121805'];
@@ -7813,41 +7823,43 @@ const COG = (() => {
       ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .25; for (let k = 0; k < 12; k++) { const q = k * TAU / 12; ctx.beginPath(); ctx.moveTo(Math.cos(q) * 1.3, Math.sin(q) * 1.3); ctx.lineTo(Math.cos(q + .1) * 3.2, Math.sin(q + .1) * 3.2); ctx.stroke(); }
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, od ? .7 : 1.1, 0, TAU); ctx.fill();
       ctx.restore();
-      const ao = ctx.createRadialGradient(ex, ey, 5.2, ex, ey, 8.3); ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = ao; ctx.beginPath(); ctx.arc(ex, ey, 8.3, 0, TAU); ctx.fill();
+      const ao = ctx.createRadialGradient(ex, ey, 5.2, ex, ey, 8.3); ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(30,0,0,.65)'); ctx.fillStyle = ao; ctx.beginPath(); ctx.arc(ex, ey, 8.3, 0, TAU); ctx.fill();
       gbSoft(ex - 3, ey - 3.3, 2.6, '255,255,255', .6); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(ex - 2.3, ey - 3.5, .65, 0, TAU); ctx.fill();   // wet highlights
-      // the aperture: closed before it wakes and while it rests, and it blinks
-      const bl = (t + d * 50) % 230, c = (I && it < GI.eyes) ? 1 : rest ? 1 : bl < 10 ? Math.sin(bl / 10 * Math.PI) : 0;
-      if (c > .02) {
-        const r0 = 8.4, ri = Math.max(.05, r0 * (1 - c));
-        ctx.beginPath(); ctx.arc(ex, ey, r0, 0, TAU); ctx.arc(ex, ey, ri, 0, TAU, true);
-        const sh = ctx.createRadialGradient(ex - 3, ey - 3.5, 1, ex, ey, r0); sh.addColorStop(0, '#8f888e'); sh.addColorStop(.6, '#3a3438'); sh.addColorStop(1, '#100d10'); ctx.fillStyle = sh; ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = .4; for (let k = 0; k < 7; k++) { const q = k * TAU / 7 + c * 1.4; ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * ri, ey + Math.sin(q) * ri); ctx.quadraticCurveTo(ex + Math.cos(q + .5) * (ri + r0) / 2, ey + Math.sin(q + .5) * (ri + r0) / 2, ex + Math.cos(q + 1.1) * r0, ey + Math.sin(q + 1.1) * r0); ctx.stroke(); }
-      }
-      ctx.fillStyle = `rgba(255,${40 + 60 * pul | 0},40,${.5 + .5 * pul})`; ctx.beginPath(); ctx.arc(ex + d * 7.6, ey - 7.6, .7, 0, TAU); ctx.fill();   // status light
+      // eyelids of skin: shut before it wakes and while it rests, and it blinks; even open, they never quite cover enough
+      const bl = (t + d * 50) % 230, c = (I && it < GI.eyes) ? 1 : rest ? 1 : bl < 10 ? Math.sin(bl / 10 * Math.PI) : .06;
+      ctx.save(); ctx.beginPath(); ctx.arc(ex, ey, 8.6, 0, TAU); ctx.clip();
+      const uy = ey - 8.6 + c * 10.2, ly = ey + 8.6 - c * 7;
+      gbSoft(ex, uy + 1.2, 6, '40,0,0', .35);
+      const lid = (y0, y1, bow) => { ctx.beginPath(); ctx.moveTo(ex - 9, y0); ctx.lineTo(ex + 9, y0); ctx.lineTo(ex + 9, y1); ctx.quadraticCurveTo(ex, y1 + bow, ex - 9, y1); ctx.closePath(); const g = ctx.createLinearGradient(0, Math.min(y0, y1), 0, Math.max(y0, y1)); g.addColorStop(0, y0 < y1 ? '#e8cabd' : '#8a5650'); g.addColorStop(1, y0 < y1 ? '#8a5650' : '#e0beb2'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2a0a0c'; ctx.lineWidth = .55; ctx.beginPath(); ctx.moveTo(ex - 9, y1); ctx.quadraticCurveTo(ex, y1 + bow, ex + 9, y1); ctx.stroke(); };
+      lid(ey - 9.5, uy - 1.2, 2.6); lid(ey + 9.5, ly + 1, -2);
+      ctx.strokeStyle = '#140a0a'; ctx.lineWidth = .35; for (let k = -3; k <= 3; k++) { const lx = ex + k * 2, lyy = uy - 1.2 + 2.6 * (1 - (k / 4.5) * (k / 4.5)) * .5 + .9; ctx.beginPath(); ctx.moveTo(lx, lyy); ctx.lineTo(lx + k * .25, lyy + 1.5); ctx.stroke(); }   // lashes
+      ctx.restore();
     });
-    // ---------------- the spine that carries the head ----------------
+    // ---------------- the neck: a human neck, stretched far too long over a metal spine ----------------
     const crown = [hx + si * 17 * HS, hy - co * 17 * HS];
     const neck = () => {
       if (crown[1] < 28) return;
       const N0 = [0, 24], Lc = Math.hypot(crown[0] - N0[0], crown[1] - N0[1]);
       const pts = gbBez(N0, [0, 24 + Lc * .42], [crown[0] - si * Lc * .42, crown[1] - co * Lc * .42], crown, Math.max(8, Lc / 2.2 | 0));
       const off = (s, w) => pts.map(([a, b], i) => { const j = Math.min(pts.length - 1, i + 1), k = Math.max(0, i - 1), dx = pts[j][0] - pts[k][0], dy = pts[j][1] - pts[k][1], l = Math.hypot(dx, dy) || 1, o = s * (w + Math.sin(i * .7 + t * .03 + s) * .5); return [a - dy / l * o, b + dx / l * o]; });
-      gbTube(off(-1, 3.7), 1.2, ...HOSE); gbTube(off(1, 3.7), 1.2, ...HOSE);
-      gbTube(pts, 4.2, '#e4dccd', '#8f877b', '#2a2420');   // stretched sinew
-      for (let i = 1; i < pts.length; i += 2) {   // iron vertebrae clamped along it
-        const j = Math.min(pts.length - 1, i + 1), dx = pts[j][0] - pts[i - 1][0], dy = pts[j][1] - pts[i - 1][1], a = Math.atan2(dy, dx), sc = 1 - .22 * i / pts.length, [px, py] = pts[i];
-        const g = ctx.createRadialGradient(px - 1.5, py - 1.4, .2, px, py, 5 * sc); g.addColorStop(0, MET[0]); g.addColorStop(.5, MET[1]); g.addColorStop(1, MET[2]);
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py, 1.9 * sc, 4.8 * sc, a, 0, TAU); ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .55; ctx.stroke();
-        ctx.fillStyle = '#0a0809'; ctx.beginPath(); ctx.arc(px, py, .45, 0, TAU); ctx.fill();
+      gbTube(off(-1, 4.2), 1.2, ...HOSE);
+      gbTube(pts, 6.4, '#f0ddd2', '#a87e74', '#2e1614');   // skin, stretched thin
+      gbTube(off(1, 1.9), 1, ...SINEW);   // a tendon standing out
+      for (let i = 1; i < pts.length - 1; i++) {   // the spine's ridges showing through the skin; every few, a steel clamp
+        const dx = pts[i + 1][0] - pts[i - 1][0], dy = pts[i + 1][1] - pts[i - 1][1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, [px, py] = pts[i];
+        if (i % 4 === 2) { const a = Math.atan2(dy, dx), g = ctx.createRadialGradient(px - 1.5, py - 1.4, .2, px, py, 4.6); g.addColorStop(0, MET[0]); g.addColorStop(.5, MET[1]); g.addColorStop(1, MET[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py, 1.1, 4.1, a, 0, TAU); ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .5; ctx.stroke(); gbSoft(px + dx / l * 1.6, py + dy / l * 1.6, 2.4, '120,20,30', .35); continue; }
+        ctx.strokeStyle = 'rgba(60,20,20,.45)'; ctx.lineWidth = .45; ctx.beginPath(); ctx.moveTo(px + nx * 2.8, py + ny * 2.8); ctx.quadraticCurveTo(px + dx / l * .9, py + dy / l * .9, px - nx * 2.8, py - ny * 2.8); ctx.stroke();
+        gbSoft(px - nx * .6 - dx / l * .6, py - ny * .6 - dy / l * .6, 1.4, '255,240,230', .3);
       }
-      gbTube(off(1, 2.2), .7, ...MET);   // a chrome hydraulic line
+      ctx.strokeStyle = 'rgba(60,40,110,.4)'; ctx.lineWidth = .35; gbLine(off(-1, 1.4)); ctx.stroke();   // a vein down the side
+      gbStitch(off(-1, 2.6).filter((p, i) => i % 2 === 0).slice(1, -1));
     };
     // ---------------- the head ----------------
     const head = () => {
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha); ctx.scale(HS, HS);
       const look = clamp((P_.x - (x + hx)) / 50, -1.2, 1.2), lookY = clamp((P_.y - (y + hy)) / 120, -.3, 1);
       const jy = 7 + J, faceLit = lit('face'), eyeOn = faceLit && !rest && !dead;
-      [[-7.5, -14, -4, -27], [7, -14.5, 3.5, -28]].forEach(([a, b, c, e]) => gbTube([[a, b], [(a + c) / 2 + (a > 0 ? 3 : -3), (b + e) / 2], [c, e]], 1.4, ...HOSE));   // cables into the back of the skull
+      [[7, -14.5, 3.5, -28]].forEach(([a, b, c, e]) => gbTube([[a, b], [(a + c) / 2 + (a > 0 ? 3 : -3), (b + e) / 2], [c, e]], 1.4, ...HOSE));   // cables into the back of the skull
       [-1, 1].forEach(s => {   // hydraulic rams that work the jaw
         const hx0 = s * 11.8, hy0 = -1.5, jx = s * 9.6, jyy = jy + 2.5, dx = jx - hx0, dy = jyy - hy0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
         gbRod(hx0, hy0, hx0 + ux * 6.5, hy0 + uy * 6.5, 3, ...MET2); gbRod(hx0 + ux * 6, hy0 + uy * 6, jx, jyy, 1.4, ...MET); gbBall(hx0, hy0, 1.9, ...MET);
@@ -7872,10 +7884,10 @@ const COG = (() => {
           const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]);
           ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .28; ctx.stroke();
         }
-        for (let k = 0; k < 11; k++) {   // steel teeth in the iron jaw
-          const tx = -7.2 + k * 1.44, len = 2.5 + (k % 2) * .7;
+        for (let k = 0; k < 11; k++) {   // its own lower teeth, crooked; two of them steel
+          const tx = -7.2 + k * 1.44, len = 2.5 + (k % 2) * .7, mt = k === 3 || k === 8;
           ctx.beginPath(); ctx.moveTo(tx - .62, jy + .2); ctx.lineTo(tx + .62, jy + .2); ctx.lineTo(tx, jy - len); ctx.closePath();
-          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0); tg.addColorStop(0, MET[0]); tg.addColorStop(.5, MET[1]); tg.addColorStop(1, MET[2]); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .25; ctx.stroke();
+          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .25; ctx.stroke();
         }
         if (J > 3.5) [-6, -2.4, 1.6, 5.4].forEach((sx, k) => {   // drool, stretched between the teeth
           const cyc = (t + k * 37) % 150, y0 = 9.4, y1 = jy - 1.8;
@@ -7889,29 +7901,34 @@ const COG = (() => {
           } else { const dl = (cyc - 118) / 32 * (J * .5); ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + dl); ctx.stroke(); ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.arc(sx, y0 + dl, .55, 0, TAU); ctx.fill(); }   // snapped, and sagging
         });
       }
-      // the lower jaw: an iron mandible with a patch of skin stitched over the chin
+      // the lower jaw: skin over bone, steel bolted in at the hinges, a sewn-up chin
       ctx.beginPath(); ctx.moveTo(-9.8, jy - .2); ctx.lineTo(9.8, jy - .2); ctx.lineTo(8.8, jy + 4.2); ctx.quadraticCurveTo(5, jy + 9.6, 0, jy + 10); ctx.quadraticCurveTo(-5, jy + 9.6, -8.8, jy + 4.2); ctx.closePath();
-      const jg = ctx.createRadialGradient(-3, jy + 1, .5, 0, jy + 3, 13); jg.addColorStop(0, '#c2bbc0'); jg.addColorStop(.45, '#5a535a'); jg.addColorStop(1, '#0e0c0f'); ctx.fillStyle = jg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .8; ctx.stroke();
+      const jg = ctx.createRadialGradient(-3, jy + 1, .5, 0, jy + 3, 13); jg.addColorStop(0, '#f2e0d4'); jg.addColorStop(.45, '#a87c72'); jg.addColorStop(1, '#2a1414'); ctx.fillStyle = jg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .8; ctx.stroke();
       gbSoft(0, jy + 13, 10, '200,16,26', .25 * glow);
       const sk = ctx.createRadialGradient(-2.6, jy + 5.4, .2, -1.5, jy + 6.5, 4.6); sk.addColorStop(0, '#e2dccd'); sk.addColorStop(.6, '#a39b8c'); sk.addColorStop(1, '#4a443c');
       ctx.fillStyle = sk; ctx.beginPath(); ctx.ellipse(-1.5, jy + 6.4, 4.2, 2.5, -.1, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2a1a16'; ctx.lineWidth = .4; ctx.stroke();
       gbStitch([[-5.6, jy + 5.6], [-1.5, jy + 3.8], [2.6, jy + 5.6]]);
-      [[-7.4, jy + 1.6], [7.4, jy + 1.6], [-4, jy + 7.8], [4, jy + 7.8]].forEach(([a, b]) => gbBall(a, b, .7, '#e2dce0', '#6a636a', '#111'));
+      [[-8.6, jy + 1.4], [8.6, jy + 1.4]].forEach(([a, b]) => { gbSoft(a, b, 2, '120,20,28', .5); gbBall(a, b, 1.2, ...MET); });
+      ctx.strokeStyle = '#3a1416'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(-7.8, jy + .4); ctx.quadraticCurveTo(0, jy + 1.6, 7.8, jy + .4); ctx.stroke();   // a cracked lower lip
+      gbSoft(3.6, jy + 5, 2.6, '90,30,70', .35);
       // the face: skin on the left, iron on the right
       const fp = new Path2D(); fp.moveTo(0, -19); fp.bezierCurveTo(8, -19, 13.5, -13, 13.5, -6); fp.bezierCurveTo(13.5, -1, 13, 2, 11.6, 4.5); fp.quadraticCurveTo(10.6, 6.5, 8.8, 7.1); fp.quadraticCurveTo(0, 8.6, -8.8, 7.1); fp.quadraticCurveTo(-10.6, 6.5, -11.6, 4.5); fp.bezierCurveTo(-13, 2, -13.5, -1, -13.5, -6); fp.bezierCurveTo(-13.5, -13, -8, -19, 0, -19); fp.closePath();
-      const fg = ctx.createRadialGradient(-5, -9, 1, -2, -3, 22); fg.addColorStop(0, '#efe9dd'); fg.addColorStop(.3, '#c6bead'); fg.addColorStop(.68, '#887f72'); fg.addColorStop(1, '#38322c');
+      const fg = ctx.createRadialGradient(-5, -9, 1, -2, -3, 22); fg.addColorStop(0, '#f6e8de'); fg.addColorStop(.3, '#d2b4a8'); fg.addColorStop(.68, '#8e6a62'); fg.addColorStop(1, '#3a201e');
       ctx.fillStyle = fg; ctx.fill(fp);
       ctx.save(); ctx.clip(fp);
-      const pp = new Path2D(); pp.moveTo(.5, -20); pp.lineTo(15, -20); pp.lineTo(15, 8); pp.lineTo(6.5, 8); pp.lineTo(7, 4.2); pp.lineTo(3.6, 1.2); pp.lineTo(2.6, -3); pp.lineTo(3.4, -8.5); pp.lineTo(1.2, -12.5); pp.closePath();
-      ctx.strokeStyle = 'rgba(110,30,30,.45)'; ctx.lineWidth = 2.2; ctx.stroke(pp);   // raw skin along the seam
+      const pp = new Path2D(); pp.moveTo(4.4, -13); pp.lineTo(10, -15.5); pp.lineTo(15, -12); pp.lineTo(15, 1.5); pp.lineTo(9.6, 3); pp.lineTo(4.4, 1.6); pp.lineTo(2.6, -3.6); pp.closePath();
+      ctx.strokeStyle = 'rgba(140,26,32,.6)'; ctx.lineWidth = 2.8; ctx.stroke(pp);   // raw skin along the seam
       const pg = ctx.createRadialGradient(5, -12, 1, 6, -5, 18); pg.addColorStop(0, '#dcd6da'); pg.addColorStop(.35, '#7a737b'); pg.addColorStop(.8, '#24202a'); pg.addColorStop(1, '#0c0a0e'); ctx.fillStyle = pg; ctx.fill(pp);
       ctx.strokeStyle = '#08060a'; ctx.lineWidth = .6; ctx.stroke(pp);
-      [[[8, -19.5], [9, -9.5], [14, -8.5]], [[9, -9.5], [7.6, 1.5]]].forEach(sm => { ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = .5; gbLine(sm); ctx.stroke(); ctx.save(); ctx.translate(.35, .35); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = .3; gbLine(sm); ctx.stroke(); ctx.restore(); });   // panel seams
-      [[4, -15.5], [10.8, -16], [12.4, -2], [5.6, 3.6]].forEach(([a, b]) => gbBall(a, b, .8, '#e6e0e4', '#6a636a', '#111'));
-      gbStitch([[1.2, -12.5], [3.4, -8.5], [2.6, -3], [3.6, 1.2], [7, 4.2]]);
+      [[[10, -15.5], [10.6, -10], [14, -9]]].forEach(sm => { ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = .5; gbLine(sm); ctx.stroke(); ctx.save(); ctx.translate(.35, .35); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = .3; gbLine(sm); ctx.stroke(); ctx.restore(); });   // panel seams
+      [[5.2, -11.6], [12.8, -12], [12.4, -.4], [5, .4]].forEach(([a, b]) => gbBall(a, b, .75, '#e6e0e4', '#6a636a', '#111'));
+      gbStitch([[4.4, -13], [2.6, -3.6], [4.4, 1.6], [9.6, 3]]); gbStitch([[4.4, -13], [10, -15.5]]);
       ctx.strokeStyle = 'rgba(12,8,6,.55)'; ctx.lineWidth = 4.5; ctx.stroke(fp);   // shadow round the edge: the head is round, not flat
       gbSoft(0, 11, 17, '200,16,26', .18 + .3 * glow * (.5 + .5 * pul));   // red light coming up out of the mouth
       gbSoft(-6, -8.6, 6, '10,6,4', .55);   // brow shadow over the empty socket
+      gbSoft(-6, -2.4, 6.4, '90,24,60', .45); gbSoft(6.6, 2.6, 4.4, '90,24,60', .4);   // bruised all round the eyes
+      ctx.strokeStyle = 'rgba(70,36,110,.5)'; ctx.lineWidth = .32;   // veins spreading out from under the steel
+      [[[2.8, -6], [.4, -8.4], [-1.6, -12], [-4, -15]], [[.4, -8.4], [-2.4, -7.8]], [[3, -1], [.6, .8], [-.6, 4.4]], [[4.6, -13], [2.4, -16], [3, -18.6]], [[9.4, 3.2], [8, 5.6]]].forEach(v => { gbLine(v); ctx.stroke(); });
       gbSoft(-8.6, .8, 3.6, '255,250,238', .32);   // cheekbone
       gbSoft(-8.4, 4.6, 3.4, '20,12,10', .42);   // hollow cheek
       gbSoft(-4.6, -13.6, 5, '255,252,244', .42);   // forehead sheen
@@ -7946,6 +7963,11 @@ const COG = (() => {
         ctx.strokeStyle = '#1e0e0e'; ctx.lineWidth = .55; ctx.beginPath(); ctx.moveTo(s * 8.8, 7); ctx.lineTo(s * 12, 1.6); ctx.stroke();
         if (J < 10) gbStitch([[s * 8.8, 7], [s * 12, 1.6]]); else { ctx.fillStyle = '#0a0204'; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.arc(s * (8.8 + k * .8), 7 - k * 1.35, .35, 0, TAU); ctx.fill(); } }
       });
+      for (let k = 0; k < 7; k++) {   // what's left of its hair: thin, wet strands stuck to the scalp, hanging down past the face
+        const hx0 = -11.6 + k * 1.5, hy0 = -16.8 + Math.abs(k - 2.5) * .9 - (k > 3 ? (k - 3) * 1.1 : 0), len = 16 + ((k * 7) % 5) * 3.4, sw2 = Math.sin(t * .03 + k) * 1.6 - ha * 14;
+        ctx.beginPath(); ctx.moveTo(hx0, hy0); ctx.bezierCurveTo(hx0 - 3.4, hy0 + 3, hx0 - 3 + sw2 * .3, hy0 + len * .5, hx0 - 1.4 + sw2, hy0 + len);
+        ctx.strokeStyle = '#0c0808'; ctx.lineWidth = .55; ctx.stroke(); ctx.strokeStyle = 'rgba(160,150,150,.25)'; ctx.lineWidth = .15; ctx.stroke();
+      }
       if (od) { ctx.strokeStyle = `rgba(255,40,50,${.6 + .4 * pul})`; ctx.lineWidth = .7; gbLine([[-1, -19], [-2.6, -13.5], [-1.2, -8.5], [-3.4, -1.5], [-2.2, 3]]); ctx.stroke(); gbSoft(-2, -9, 5, '255,30,40', .25 + .2 * pul); }   // the skin has split and red light shows through
       if (C && C.armored && (!I || it >= GI.clamp)) {   // a riveted iron muzzle bolted through both cheeks
         const top = 3.2;

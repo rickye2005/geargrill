@@ -5491,6 +5491,13 @@ const COG = (() => {
       g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random() * .4); s.stop(t + dur + .03);
     };
+    const swell = (bus, t, dur, v, type, f, f2) => {   // noise that fades in, then cuts
+      if (!ac) return;
+      const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = nbuf; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur * .9); g.gain.linearRampToValueAtTime(0, t + dur);
+      s.connect(fl); fl.connect(g); g.connect(bus); s.start(t); s.stop(t + dur + .05);
+    };
     let lastRoar = 0;
     const growl = (t, dur, v) => {
       const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), f = ac.createBiquadFilter();
@@ -5508,6 +5515,12 @@ const COG = (() => {
       else if (k === 'S') { noise(mus, t, .14, .22, 'bandpass', 2400, 1200); osc(mus, 'triangle', 220, t, .08, .14, 140); }
       else if (k === 'h') noise(mus, t, .035, .06, 'highpass', 8000);
       else if (k === 'o') noise(mus, t, .12, .06, 'highpass', 7000);
+      else if (k === 'H') { osc(mus, 'sine', 66, t, .26, .6, 38, .004); osc(mus, 'sine', 60, t + .19, .24, .42, 36, .004); noise(mus, t, .05, .08, 'lowpass', 300); }   // a heartbeat: lub-dub
+      else if (k === 'X') { [211, 538, 1109, 1797].forEach((f, i) => osc(mus, 'sine', f, t, 1.8 - i * .35, .05 - i * .009, f * .985, .002)); noise(mus, t, .06, .1, 'bandpass', 2600); }   // a struck iron beam
+      else if (k === 'C') { osc(mus, 'sawtooth', 51, t, 1.3, .05, 43, .25, .4); osc(mus, 'p12', 1630, t + .1, 1, .006, 1460, .3, .3); }   // a long creak
+      else if (k === 'W') swell(mus, t, 1.9, .05, 'bandpass', 900, 2400);   // a breath
+      else if (k === 'D') { osc(mus, 'sine', 46, t, 2, .55, 28, .01); noise(mus, t, 1.4, .14, 'lowpass', 260, 60); }   // a deep boom
+      else if (k === 'T') { noise(mus, t, .03, .1, 'highpass', 3000); osc(mus, 'p12', 3100, t, .03, .02); }   // a clock ticking
     };
     // compile a song: tracks of 16th-note tokens ("A4", "-" hold, "." rest)
     const compile = s => {
@@ -5517,7 +5530,7 @@ const COG = (() => {
         tk.forEach((n, i) => {
           if (n === '.' || n === '-') return;
           let d = 1; while (i + d < tk.length && tk[i + d] === '-') d++;
-          (by[i] = by[i] || []).push({w: tr.w, v: tr.v, f: nf(n), d, st: tr.st});
+          (by[i] = by[i] || []).push({w: tr.w, v: tr.v, f: nf(n) * (tr.det ? Math.pow(2, tr.det / 1200) : 1), d, st: tr.st, pad: tr.pad, pl: tr.pl, bend: tr.bend});
         });
       });
       if (s.drums) { const tk = s.drums.trim().split(/\s+/); len = Math.max(len, tk.length); tk.forEach((k, i) => { if (k !== '.') (by[i] = by[i] || []).push({drum: k}); }); }
@@ -5533,8 +5546,10 @@ const COG = (() => {
         }
         (song.by[step] || []).forEach(e => {
           if (e.drum) return drum(e.drum, nextT);
-          const dur = e.d * spb * (e.st ? .5 : .92);
-          osc(mus, e.w, e.f, nextT, dur, e.v, 0, .006, Math.min(.05, dur * .4));
+          const dur = e.d * spb * (e.st ? .5 : .92), f2 = e.bend ? e.f * e.bend : 0;
+          if (e.pad) osc(mus, e.w, e.f, nextT, dur, e.v, f2, dur * .4, dur * .5);
+          else if (e.pl) osc(mus, e.w, e.f, nextT, dur, e.v, f2, .003);
+          else osc(mus, e.w, e.f, nextT, dur, e.v, f2, .006, Math.min(.05, dur * .4));
         });
         step++; nextT += spb;
       }
@@ -5651,6 +5666,14 @@ const COG = (() => {
         for (let i = 0; i < 14; i++) noise(sfx, t + Math.random() * 1.1, .02, .1, 'highpass', 4200); },
       abready: () => { const t = ac.currentTime; osc(sfx, 'p25', 988, t, .06, .06); osc(sfx, 'p25', 1319, t + .06, .06, .06); osc(sfx, 'p25', 1976, t + .12, .16, .07); },
       nope: () => { const t = ac.currentTime; osc(sfx, 'p50', 150, t, .07, .05); },
+      // the Gearbox's entrance, one sound per thing you get to see
+      rvEye: () => { const t = ac.currentTime; noise(sfx, t, .28, .3, 'bandpass', 700, 180); osc(sfx, 'p12', 2600, t, .08, .05, 1200); [110, 116.5].forEach(f => osc(sfx, 'sawtooth', f, t + .05, 2.2, .08, f * .97, .01)); osc(sfx, 'square', 1244, t + .05, 1.6, .018, 1180, .01); osc(sfx, 'sine', 55, t, 1.8, .5, 30, .01); },
+      rvArms: () => { const t = ac.currentTime; for (let i = 0; i < 7; i++) { const d = i * .09 + Math.random() * .04; noise(sfx, t + d, .05, .3, 'highpass', 2200); osc(sfx, 'triangle', 140 - i * 10, t + d, .1, .2, 60); } osc(sfx, 'sawtooth', 180, t, .9, .05, 620, .05); osc(sfx, 'sawtooth', 62, t, 1.1, .07, 44, .02); },
+      rvBody: () => { const t = ac.currentTime; osc(sfx, 'sine', 44, t, 2.4, .6, 26, .01); noise(sfx, t, 1.6, .25, 'lowpass', 500, 60); for (let i = 0; i < 4; i++) { noise(sfx, t + i * .07, .05, .18, 'bandpass', 3200); osc(sfx, 'square', 120, t + i * .07, .05, .05); } osc(sfx, 'sawtooth', 60, t + .3, 1.8, .03, 60, .2, .5); osc(sfx, 'sawtooth', 120, t + .3, 1.8, .02, 121, .2, .5); },
+      rvNeck: () => { const t = ac.currentTime; for (let i = 0; i < 14; i++) { noise(sfx, t + i * .085, .03, .2, 'highpass', 2600 + i * 120); osc(sfx, 'p12', 900 + i * 40, t + i * .085, .03, .03); } osc(sfx, 'sawtooth', 46, t, 1.5, .08, 78, .1, .3); osc(sfx, 'p12', 700, t, 1.5, .012, 1400, .2, .3); },
+      rvFace: () => { const t = ac.currentTime; swell(sfx, t, 1.1, .3, 'highpass', 1200, 5000); [220, 233.1, 311.1, 329.6, 349.2].forEach(f => osc(sfx, 'sawtooth', f, t + 1.08, 2.6, .035, f * .96, .005, 1.4)); osc(sfx, 'sine', 50, t + 1.08, 2, .6, 28, .005); noise(sfx, t + 1.08, .5, .3, 'lowpass', 1600, 100); },
+      rvScream: () => { const t = ac.currentTime; [1320, 1395, 1480, 990].forEach(f => osc(sfx, 'sawtooth', f, t, 1.4, .07, f * .22, .02, .3)); noise(sfx, t, 1.3, .32, 'bandpass', 2200, 500); growl(t, 1.4, .55); osc(sfx, 'sine', 40, t, 2, .7, 24, .01); },
+      clamp: () => { const t = ac.currentTime; noise(sfx, t, .25, .4, 'bandpass', 1800, 400); [311, 787, 1621].forEach((f, i) => osc(sfx, 'sine', f, t, .9 - i * .2, .1 - i * .025, f * .99, .002)); osc(sfx, 'triangle', 90, t, .3, .4, 40); osc(sfx, 'sawtooth', 300, t + .08, .5, .05, 80); },
     };
     const fx = (k, a) => { if (!init() || !S[k]) return; S[k](a); };
     const toggle = () => { muted = !muted; try { localStorage.setItem('gg-cog-mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, .02); return muted; };
@@ -5820,25 +5843,46 @@ const COG = (() => {
     Ab5 . Eb6 . Ab6 . C7 . Bb6 . Ab6 . G6 . Eb6 . Db6 . F6 . Ab6 . Db7 . C7 . Ab6 . F6 . Db6 .
     B5 - D6 - G6 - B6 - D7 - B6 - G6 - D6 -      G6 - - - F6 - - - Eb6 - - - D6 - B5 -`, 'p25', 'xx.xx.x.xx.xx.x.', 'drive',
     ['K h K h S h K h K K S h S h S S', 'K h K h S h K K K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_engine2, 4, 1)}]);
-  // GEARBOX, the final boss
-  const CH_b_gear1 = ['Am', 'F', 'G', 'E', 'Am', 'F', 'Dm', 'E'];
-  SONGS.b_gear1 = bossSong(156, CH_b_gear1, `
-    A4 - - - E5 - A5 - C6 - B5 - A5 - E5 -       F5 - - - C6 - F6 - E6 - D6 - C6 - A5 -
-    G5 - - - D6 - G6 - F6 - E6 - D6 - B5 -       G#5 - B5 - E6 - G#6 - B6 - - - G#6 - E6 -
-    A5 - C6 - E6 - A6 - G6 - E6 - C6 - E6 -      F6 - E6 - D6 - C6 - D6 - E6 - F6 - A6 -
-    D6 - F6 - A6 - D7 - C7 - A6 - F6 - D6 -      E6 - - - G#6 - - - B6 - - - E7 - - -`, 'p50', 'x..x..x.x..x..x.', 'pump',
-    ['K . h K S . h . K . h K S . S S', 'K . h K S . h K K . S . S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_gear1, 4, 1)}]);
-  // GEARBOX, overdrive
-  const CH_b_gear2 = ['Am', 'Bb', 'Am', 'E', 'F', 'Bb', 'E', 'E'];
-  SONGS.b_gear2 = bossSong(188, CH_b_gear2, `
-    A5 . A5 . E6 . A5 . C6 . B5 . A5 . G#5 .     Bb5 . Bb5 . F6 . Bb5 . D6 . C6 . Bb5 . A5 .
-    A5 . C6 . E6 . A6 . G#6 . E6 . C6 . B5 .     G#5 - B5 - D6 - E6 - F6 - E6 - D6 - B5 -
-    F6 . F6 . C6 . F6 . A6 . G6 . F6 . E6 .      D6 . F6 . Bb6 . D7 . C7 . Bb6 . A6 . F6 .
-    E6 - G#6 - B6 - E7 - D7 - B6 - G#6 - E6 -    E7 - - - D7 - - - C7 - - - B6 - G#6 -`, 'p50', 'x.xx.x.xx.xx.x.x', 'drive',
-    ['K h K h S h K h K K S h S S S S', 'K h K h S h K K K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_gear2, 4, 1)}]);
+  // GEARBOX, the final boss: no beat to nod along to. A heartbeat, a drone a tritone apart, iron being struck somewhere in the dark,
+  // and a music-box tune with a second copy of itself playing slightly out of tune underneath.
+  const HD = (nt, len) => [nt, ...Array(len - 1).fill('-')].join(' '), RS = len => Array(len).fill('.').join(' ');
+  const GB_BOX0 = [RS(40), HD('E6', 12), RS(20), HD('Bb5', 12), RS(20), HD('D#6', 16), RS(8)].join(' ');
+  SONGS.b_gear0 = AU.compile({bpm: 60, loop: true, tracks: [   // its entrance: almost nothing at all
+    {w: 'sawtooth', v: .045, pad: true, n: [HD('A1', 32), HD('Bb1', 32), HD('A1', 32), HD('Ab1', 32)].join(' ')},
+    {w: 'sawtooth', v: .03, pad: true, det: 14, n: HD('A1', 64) + ' ' + HD('A1', 64)},
+    {w: 'triangle', v: .05, pad: true, n: [RS(16), HD('D#3', 16), RS(48), HD('E3', 16), RS(32)].join(' ')},
+    {w: 'sine', v: .035, pl: true, n: GB_BOX0}, {w: 'sine', v: .02, pl: true, det: -40, n: GB_BOX0}],
+    drums: ['H . . . T . . . H . . . T . . .', 'H . . . T . . . H . . . T . C .', 'H . . . W . . . H . . . T . . .', 'H . . . T . . . H . . . X . . .'].concat(['D . . . T . . . H . . . T . . .', 'H . . . T . . . H . . . T . . .', 'H . . . W . . . H . . . T . C .', 'H . . . T . . . H . . . T . . .']).join(' ')});
+  const GB_BOX1 = `
+    E6 - - - A5 - - - C6 - - - B5 - A5 -       G#5 - - - - - - - - - - - . . . .
+    E6 - - - A5 - - - C6 - - - D#6 - E6 -      F6 - - - - - - - E6 - - - - - - -
+    A6 - - - G#6 - - - F6 - - - E6 - - -       D#6 - E6 - C6 - - - B5 - - - - - - -
+    Bb5 - - - A5 - - - G#5 - - - A5 - - -      E5 - - - - - - - - - - - . . . .`;
+  SONGS.b_gear1 = AU.compile({bpm: 72, loop: true, tracks: [
+    {w: 'sawtooth', v: .045, pad: true, n: [HD('A1', 32), HD('Bb1', 16), HD('A1', 16), HD('A1', 32), HD('G#1', 16), HD('A1', 16)].join(' ')},
+    {w: 'sawtooth', v: .025, pad: true, det: 15, n: HD('A1', 64) + ' ' + HD('A1', 64)},
+    {w: 'triangle', v: .05, pad: true, n: [HD('D#2', 64), HD('E2', 32), HD('D#2', 32)].join(' ')},
+    {w: 'sine', v: .05, pl: true, n: GB_BOX1}, {w: 'sine', v: .022, pl: true, det: -38, n: GB_BOX1},
+    {w: 'sawtooth', v: .009, pad: true, det: 20, n: [RS(32), HD('E5', 32), RS(32), HD('F5', 32)].join(' ')}],
+    drums: ['D . . . . . . . H . . . T . . .', 'H . . . T . . . H . . C . . . .', 'H . . . T . . . H . . . T . . .', 'H . . . T . . . X . . . . . . .',
+      'D . . . W . . . H . . . T . . .', 'H . . . T . . . H . . . T . C .', 'H . . . T . . . H . . . T . . .', 'H . . . T . . . X . . . H . H .'].join(' ')});
+  // GEARBOX, unmuzzled: the heart skips, the bass sinks a half step every bar, something high up wails and falls
+  const GB_BOX2 = `
+    A5 - - - D#6 - - - A5 - - - . . . .        G#5 - - - D6 - - - G#5 - - - . . . .
+    A5 - - - E6 - - - F6 - - - E6 - - -        D#6 - - - - - - - . . . . . . . .
+    A5 - - - D#6 - - - A5 - - - . . . .        G#5 - - - D6 - - - G#5 - - - . . . .
+    A5 - - - E6 - - - F6 - - - G#6 - - -       E6 - D#6 - D6 - C#6 - C6 - B5 - Bb5 - A5 -`;
+  SONGS.b_gear2 = AU.compile({bpm: 92, loop: true, tracks: [
+    {w: 'sawtooth', v: .05, pad: true, n: [HD('Bb1', 32), HD('A1', 32), HD('Bb1', 32), HD('A1', 32)].join(' ')},
+    {w: 'triangle', v: .06, pad: true, n: [HD('E2', 32), HD('D#2', 32), HD('E2', 32), HD('D#2', 32)].join(' ')},
+    {w: 'triangle', v: .14, n: ['A2', 'G#2', 'G2', 'F#2', 'F2', 'E2', 'Eb2', 'D2'].map(nt => HD(nt, 16)).join(' ')},
+    {w: 'sawtooth', v: .012, pad: true, bend: .9, n: [HD('A5', 32), HD('Bb5', 32), HD('G#5', 32), HD('A5', 32)].join(' ')},
+    {w: 'sine', v: .05, pl: true, det: -45, n: GB_BOX2}, {w: 'sine', v: .02, pl: true, n: GB_BOX2}],
+    drums: ['D . . . . . H . . . H . . . . .', 'H . . . . . H . X . H . . . T .', 'H . . . . . H . . . H . . C . .', 'H . . . . . H . X . H . . . . .',
+      'D . . . W . H . . . H . . . . .', 'H . . . . . H . X . H . . . T .', 'H . . . . . H . . . H . T . T .', 'H . . H . . H . X . H . H . H .'].join(' ')});
   const POOL = ['game', 'overclock', 'torque', 'redline'];
   let songI = 0;
-  const song = () => G && G.bossSt && !G.bossDone ? SONGS['b_' + bossKindOf(G.stage) + (BOSS && BOSS.open ? 2 : 1)] : SONGS[POOL[songI % POOL.length]];
+  const song = () => BOSS && BOSS.intro ? SONGS.b_gear0 : G && G.bossSt && !G.bossDone ? SONGS['b_' + bossKindOf(G.stage) + (BOSS && BOSS.open ? 2 : 1)] : SONGS[POOL[songI % POOL.length]];
 
   /* ---------------- pixel sprites ---------------- */
   const PAL = {k: '#120a1c', w: '#f5eafd', W: '#ffffff', y: '#ffd23f', Y: '#c98a1a', l: '#fff3b0', p: '#ff4d8d', P: '#b8236a',
@@ -6713,13 +6757,14 @@ const COG = (() => {
     // collisions: shots vs foes
     for (const s of shots) {
       if (s.hop) continue;
-      if (BOSS && BOSS.clutchOn && !BOSS.dying && Math.abs(s.x - BOSS.x) < 49 && Math.abs(s.y - BOSS.y) < 23) {   // clutch in: your shot bounces straight back at you
+      if (BOSS && BOSS.clutchOn && !BOSS.dying && ((Math.abs(s.x - BOSS.x) < 34 && s.y - BOSS.y > -22 && s.y - BOSS.y < 28) || (bp('C') && Math.abs(s.x - bp('C').x) < 17 && Math.abs(s.y - bp('C').y) < 20))) {   // clutch in: your shot bounces straight back at you
         s.hit = true; AU.fx('clink'); burst(s.x, s.y, ['#ffffff', '#38d6ff'], 4, 1.2);
         const dx = P.x - s.x, dy = Math.max(30, P.y - s.y), m = Math.hypot(dx, dy); eshots.push({x: s.x, y: s.y + 8, vx: dx / m * 2.3, vy: dy / m * 2.3, k: 'spark'}); continue;
       }
       if (BOSS && !BOSS.dying && !foes.some(e => e.t === 'mech' && Math.abs(s.x - e.x) < e.hw && Math.abs(s.y - e.y) < e.hh) && bossHull(s.x, s.y)) { s.hit = true; AU.fx('clink'); BOSS.hullT = 30; if (parts.length < 250) [-1, 1].forEach(d => parts.push({x: s.x, y: s.y, vx: d * rnd(.9, 1.6), vy: rnd(.6, 1.3), life: 9, max: 9, c: '#5b6390', s: 1})); continue; }
       for (const e of foes) {
         if (e.dead || e.y < -8) continue;
+        if (e.t === 'mech' && BOSS && BOSS.intro) continue;
         const hw = e.hw || (e.t === 'boss' || e.t === 'duck' ? 9 : 8), hh = e.hh || 9;
         if (s.skip && s.skip.includes(e)) continue;
         if (Math.abs(s.x - e.x) < hw && Math.abs(s.y - e.y) < hh) {
@@ -6957,7 +7002,7 @@ const COG = (() => {
   const spawnBoss = () => {
     const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .03, H_ = v => Math.round(v * hm);
     BOSS = {kind, x: W / 2, y: -50, ty: 60, t: 0, lv, mk: Math.floor((st - 3) / 16), agg: 1 - tier * .01, rage: false, dying: 0, open: false, fL: 70, fR: 110, fan: 60};
-    if (kind === 'gear') { Object.assign(BOSS, {ty: 88, armT: 360, vuln: 0, vulnMax: 330, lift: 0, gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -38, 14, H_(14 + lv * 3), 12, 12), mkPart('R', 38, 14, H_(14 + lv * 3), 12, 12), mkPart('C', 0, -1, H_(42 + lv * 7), 16, 15, true)); }
+    if (kind === 'gear') { Object.assign(BOSS, {ty: 72, y: -80, y0: -80, intro: {t: 0}, nk: -30, jw: 2, armT: 360, vuln: 0, vulnMax: 330, lift: 0, gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -38, 14, H_(14 + lv * 3), 12, 12), mkPart('R', 38, 14, H_(14 + lv * 3), 12, 12), mkPart('C', 0, -1, H_(42 + lv * 7), 20, 20, true)); }
     else if (kind === 'beest') {
       Object.assign(BOSS, {y: -70, ty: 60, th: 0, dir: 1, punchT: 110, pun: [], dy: 0, dv: 0, an: 0, av: 0, feet: {}, zapT: 90, blink: 0, gustT: 380, gust: 0, gdir: 1, wind: 0, sail: 0, stun: 0, armT: 420, vuln: 0, vulnMax: 240, lift: 0});
       foes.push(mkPart('L', -BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('R', BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('C', 0, -1, H_(15 + lv * 5), 17, 11, true));   // head: softer, the fight was running long
@@ -6970,7 +7015,7 @@ const COG = (() => {
       foes.push(mkPart('C', 0, 0, H_(30 + lv * 7), 13, 13, true));
     }
   };
-  const bossFollow = () => { for (const p of foes) if (p.t === 'mech') { p.x = BOSS.x + p.ox; p.y = BOSS.y + p.oy - (BOSS.lift || 0); } };
+  const bossFollow = () => { if (BOSS && BOSS.kind === 'gear') gearNeck(BOSS); for (const p of foes) if (p.t === 'mech') { p.x = BOSS.x + p.ox; p.y = BOSS.y + p.oy - (BOSS.lift || 0); } };
   // warning pings: o carries its own schedule. The gap between pings shrinks and the pitch climbs as t nears W
   const telePing = (o, t, W_) => {
     const rem = W_ - t; if (rem <= 0) return;
@@ -6990,7 +7035,7 @@ const COG = (() => {
   // shots that hit the machine's body (not a weak point) just clink off
   const bossHull = (sx, sy) => {
     const B = BOSS; if (!B || B.dying) return false;
-    if (B.kind === 'gear') { const dy = sy - (B.y - (B.lift || 0)); return Math.abs(sx - B.x) < 47 && dy > -21 && dy < 10; }   // the bottom edge stays open so shots can reach the face and the eyes
+    if (B.kind === 'gear') { const dy = sy - (B.y - (B.lift || 0)); return Math.abs(sx - B.x) < 31 && dy > -21 && dy < 24; }   // the bottom edge stays open so shots can reach the face and the eyes
     if (B.kind === 'beam') {
       if (!B.open) return Math.abs(sx - B.x) < 73 && Math.abs(sy - beamY(B, sx)) < 4;
       const [l, r, c] = beamWings(B); return segD(sx, sy, c[0], c[1], l[0], l[1]) < 4 || segD(sx, sy, c[0], c[1], r[0], r[1]) < 4;
@@ -7486,8 +7531,8 @@ const COG = (() => {
     } else if (C) {
       // 3RD and OVERDRIVE: the open core: rotating rings, a grinding spiral, and saw blades called in
       const spiralOn = cyc % 200 < 90;
-      if (fire && !spiralOn && --B.fan <= 0) { ringShot(C.x, C.y + 4, B.gearN === 4 ? 12 : 10, B.t * .07, 1.4 + B.lv * .08); B.fan = (B.gearN === 4 ? 42 : 54) * B.agg; AU.fx('eshot'); horrorFlash(); }
-      if (fire && spiralOn && !(B.t % 6)) { const a = -B.t * .1; [a, a + Math.PI].forEach(q => eshots.push({x: C.x, y: C.y, vx: Math.cos(q) * 1.25, vy: Math.sin(q) * 1.25 + .15})); }
+      if (fire && !spiralOn && --B.fan <= 0) { ringShot(C.x, C.y + 8, B.gearN === 4 ? 12 : 10, B.t * .07, 1.14 + B.lv * .06); B.fan = (B.gearN === 4 ? 42 : 54) * B.agg; AU.fx('eshot'); horrorFlash(); }
+      if (fire && spiralOn && !(B.t % 6)) { const a = -B.t * .1; [a, a + Math.PI].forEach(q => eshots.push({x: C.x, y: C.y + 8, vx: Math.cos(q) * 1.06, vy: Math.sin(q) * 1.06 + .1})); }
       if (!(B.t % 450)) callIn('saw', 3);
       if (B.gearN === 4 && !B.clutch && --B.lungeT <= 0) { B.lunge = {ph: 0, t: 0}; popup(B.x, B.y + 40, 'SLAM!', '#ff4f45', 46); AU.fx('windup'); }
     }
@@ -7499,159 +7544,458 @@ const COG = (() => {
       ctx.fillStyle = '#ff4f45'; for (let q = y + 26; q < P.y + 6; q += 6) { ctx.fillRect(x - 44, q, 2, 2); ctx.fillRect(x + 43, q, 2, 2); }
       ctx.globalAlpha = .12; ctx.fillRect(x - 44, y + 24, 89, P.y + 6 - y - 24); ctx.globalAlpha = 1;
     }
-    if (B.clutch > 0) {   // the clutch plate: a flicker of warning, then a solid blue shimmer over the whole housing
+    if (B.clutch > 0) {   // the clutch: a flicker of warning, then a cold blue sheen over the body and the head
       const on = B.clutchOn; if (on || (frameN >> 2) & 1) {
-        ctx.globalAlpha = on ? .32 : .18; ctx.fillStyle = '#38d6ff'; ctx.fillRect(x - 49, y - 23, 98, 46);
-        ctx.globalAlpha = on ? .7 : .4; ctx.fillStyle = '#bff4ff'; for (let k = -60; k < 60; k += 9) { const o = (k + frameN) % 90 - 45; for (let q = 0; q < 46; q += 2) { const px = x + o + q * .5 - 12; if (px > x - 49 && px < x + 49) ctx.fillRect(Math.round(px), y - 23 + q, 1, 1); } }
-        ctx.globalAlpha = 1; ctx.fillStyle = '#38d6ff'; ctx.fillRect(x - 49, y - 23, 98, 1); ctx.fillRect(x - 49, y + 22, 98, 1); ctx.fillRect(x - 49, y - 23, 1, 46); ctx.fillRect(x + 48, y - 23, 1, 46);
+        const Cc = bp('C'), sh = [[x, y + 3, 36, 27]]; if (Cc) sh.push([Cc.x, Cc.y + 4, 18, 22]);
+        const pathE = () => { ctx.beginPath(); sh.forEach(([a, b, rx, ry]) => { ctx.moveTo(a + rx, b); ctx.ellipse(a, b, rx, ry, 0, 0, TAU); }); };
+        ctx.save(); pathE(); ctx.globalAlpha = on ? .26 : .14; ctx.fillStyle = '#38d6ff'; ctx.fill(); ctx.clip();
+        ctx.globalAlpha = on ? .6 : .35; ctx.strokeStyle = '#bff4ff'; ctx.lineWidth = .8; for (let k = -90; k < 90; k += 8) { const o = (k + frameN * 1.5) % 180 - 90; ctx.beginPath(); ctx.moveTo(x + o - 40, y - 40); ctx.lineTo(x + o + 40, y + 150); ctx.stroke(); }
+        ctx.restore(); ctx.save(); ctx.globalAlpha = on ? .9 : .5; ctx.strokeStyle = '#38d6ff'; ctx.lineWidth = 1; pathE(); ctx.stroke(); ctx.restore();
       }
     }
     if (B.gearN === 2) { const T = bp('L') || bp('R'); if (T) { ctx.fillStyle = '#ffd23f'; for (let k = 0; k < 6; k++) { const a = frameN * .3 + k * TAU / 6; ctx.fillRect(Math.round(T.x + Math.cos(a) * 13), Math.round(T.y + Math.sin(a) * 13), 2, 2); } } }
     if (B.grounded) { for (let k = 0; k < 3; k++) { const a = frameN * .15 + k * TAU / 3; ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(x + Math.cos(a) * 20) - 1, Math.round(y - 26 + Math.sin(a) * 3), 3, 1); ctx.fillRect(Math.round(x + Math.cos(a) * 20), Math.round(y - 27 + Math.sin(a) * 3), 1, 3); } if ((frameN >> 3) & 1) txt('x2', x, y - 40, '#4ee08a', 'center'); }
   };
-  /* -- the GEARBOX, drawn as a different kind of thing from everything else in the game: smooth shaded metal at full screen
-        resolution instead of pixels, writhing hoses, giant meshing gears, pumping pistons, two camera eyes that track you,
-        and a cracked CRT for a face that glitches and tears the screen around it -- */
-  const drawGearbox = (B, x, y) => {
-    // THE GEARBOX, horror edition: a rusted iron reliquary wearing a cracked porcelain mask. Hollow eyes that follow you,
-    // oil weeping from the sockets, a stitched mouth that tears open into a grin of gear teeth, bulging veined eyeballs
-    // on the turret mounts, dead cables hanging from the dark, lights that keep dying.
-    const t = frameN, L = bp('L'), R = bp('R'), C = bp('C'), n = B.gearN || 1, od = n >= 4, hot = !!B.open, rest = B.vuln > 0, dead = !!B.dying;
-    const stutter = (t % 47) < 39 ? 1 : 0;   // the gears catch and jerk instead of turning smoothly
-    const spin = B.grounded || dead ? .002 : rest ? .003 : (.012 + n * .007) * stutter;
-    B.ga = (B.ga || 0) + spin;
-    const P_ = (P && P.x != null) ? P : {x: W / 2, y: 262};
-    const beat = t % 70, pul = beat < 6 ? 1 - beat / 6 : beat < 14 && beat > 9 ? 1 - (beat - 9) / 5 : 0;   // a heartbeat: thump-thump ... thump-thump
-    ctx.save();
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    // the whole screen sinks into darkness around it
-    const vg = ctx.createRadialGradient(x, y + 40, 60, x, y + 40, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${od ? .75 : .6})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    // the dark around it breathes red with the heartbeat
-    const halo = ctx.createRadialGradient(x, y, 10, x, y, 170);
-    halo.addColorStop(0, `rgba(${od ? 150 : 90},0,${od ? 10 : 14},${.35 + .35 * pul})`); halo.addColorStop(.55, `rgba(30,0,6,${.25 + .15 * pul})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo; ctx.fillRect(x - 170, y - 170, 340, 340);
-    // dead cables hanging out of the dark, swaying; a few spit sparks
-    const cable = (sx, sy, ex, ey, ph, w) => {
-      const sw = Math.sin(t * .03 + ph) * (od ? 10 : 6);
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(sx + sw, sy + (ey - sy) * .45, ex - sw, ey - (ey - sy) * .3, ex, ey);
-      ctx.strokeStyle = '#050307'; ctx.lineWidth = w + 1.6; ctx.stroke(); ctx.strokeStyle = '#1c1416'; ctx.lineWidth = w; ctx.stroke();
-      ctx.strokeStyle = 'rgba(120,90,80,.25)'; ctx.lineWidth = w * .3; ctx.stroke();
-    };
-    cable(x - 90, -10, x - 46, y - 18, 0, 3); cable(x + 96, -10, x + 46, y - 18, 1.7, 3); cable(x - 20, -10, x - 14, y - 26, 3.1, 2); cable(x + 26, -10, x + 16, y - 26, 4.4, 2);
-    cable(x - 50, y + 20, -12, y + 70, 2.2, 4); cable(x + 50, y + 20, W + 12, y + 74, 5.1, 4);
-    [[x - 60, y + 46 + Math.sin(t * .05) * 4], [x + 64, y + 52 + Math.sin(t * .05 + 2) * 4]].forEach(([cx, cy], i) => {   // severed ends dangling below
-      ctx.strokeStyle = '#1c1416'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x + (i ? 40 : -40), y + 22); ctx.quadraticCurveTo(cx + (i ? 6 : -6), cy - 18, cx, cy); ctx.stroke();
-      if (!((t + i * 13) % 17) && parts.length < 250) parts.push({x: cx, y: cy, vx: rnd(-.8, .8), vy: rnd(-.4, .8), life: 10, max: 10, c: pick(['#ffd23f', '#ffffff', '#ff9a3c']), s: 1});
-    });
-    // rusted gears, grinding in fits and starts
-    const gear = (cx, cy, r, teeth, a, hotG) => {
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-      const st = TAU / teeth; ctx.beginPath();
-      for (let i = 0; i < teeth; i++) { const b = i * st, chip = (i * 7) % 5 === 0 ? .9 : 1; [[.8, -.5], [.8, -.27], [chip, -.18], [chip, .18], [.8, .27]].forEach(([rr, o], j) => { const px = Math.cos(b + o * st) * r * rr, py = Math.sin(b + o * st) * r * rr; if (!i && !j) ctx.moveTo(px, py); else ctx.lineTo(px, py); }); }
-      ctx.closePath();
-      const g = ctx.createLinearGradient(-r, -r, r, r);
-      if (hotG) { g.addColorStop(0, '#a0382a'); g.addColorStop(.5, '#4a0c0a'); g.addColorStop(1, '#120203'); } else { g.addColorStop(0, '#8a6a52'); g.addColorStop(.45, '#4a3326'); g.addColorStop(1, '#120a07'); }
-      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#030203'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.fillStyle = 'rgba(160,70,30,.35)'; for (let k = 0; k < 6; k++) { const q = k * 1.7, rr = r * (.45 + (k % 3) * .12); ctx.beginPath(); ctx.arc(Math.cos(q) * rr, Math.sin(q) * rr, r * (.07 + (k % 2) * .05), 0, TAU); ctx.fill(); }   // rust blooms
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(0, 0, r * .6, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#030203'; for (let k = 0; k < 5; k++) { const q = k * TAU / 5; ctx.beginPath(); ctx.arc(Math.cos(q) * r * .38, Math.sin(q) * r * .38, r * .12, 0, TAU); ctx.fill(); }
-      ctx.fillStyle = '#2a1c16'; ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#030203'; ctx.stroke();
-      ctx.restore();
-    };
-    gear(x - 74, y - 6, 38, 14, B.ga, od); gear(x + 74, y - 6, 38, 14, -B.ga + .11, od); gear(x, y - 40, 24, 9, -B.ga * 1.55 + .2, od || hot);
-    // pistons: corroded, twitching
-    [-1, 1].forEach(d => {
-      const px = x + d * 52, pump = rest ? 1 : (Math.sin(t * (od ? .32 : .16) + (d > 0 ? Math.PI : 0)) * .5 + .5) * 10 + (od && (t % 9) < 2 ? 2 : 0);
-      ctx.fillStyle = '#6b6a66'; ctx.fillRect(px - 1.6, y + 8, 3.2, 14 + pump); ctx.fillStyle = 'rgba(140,60,30,.6)'; ctx.fillRect(px - 1.6, y + 14, 3.2, 3);
-      const cg = ctx.createLinearGradient(px - 5, 0, px + 5, 0); cg.addColorStop(0, '#1a1210'); cg.addColorStop(.4, '#5a4436'); cg.addColorStop(1, '#0c0806');
-      ctx.fillStyle = cg; ctx.fillRect(px - 5, y - 10, 10, 20); ctx.strokeStyle = '#030203'; ctx.lineWidth = 1; ctx.strokeRect(px - 5, y - 10, 10, 20);
-      ctx.fillStyle = '#2a1c16'; ctx.fillRect(px - 4, y + 22 + pump, 8, 3); ctx.strokeRect(px - 4, y + 22 + pump, 8, 3);
-    });
-    // the iron reliquary: rust-streaked, dented, weeping oil from its bottom edge
-    ctx.beginPath(); ctx.moveTo(x - 50, y - 16); ctx.lineTo(x - 40, y - 26); ctx.lineTo(x + 40, y - 26); ctx.lineTo(x + 50, y - 16); ctx.lineTo(x + 50, y + 18); ctx.lineTo(x + 42, y + 26); ctx.lineTo(x - 42, y + 26); ctx.lineTo(x - 50, y + 18); ctx.closePath();
-    const hg = ctx.createLinearGradient(x, y - 26, x, y + 26); hg.addColorStop(0, '#3a3230'); hg.addColorStop(.5, '#1e1817'); hg.addColorStop(1, '#0a0707');
-    ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = '#030203'; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.save(); ctx.clip();
-    for (let k = 0; k < 9; k++) { const rx = x - 46 + k * 11.5 + ((k * 5) % 3), rh = 10 + ((k * 13) % 17); const rg = ctx.createLinearGradient(0, y - 26, 0, y - 26 + rh * 2); rg.addColorStop(0, 'rgba(150,60,25,.55)'); rg.addColorStop(1, 'rgba(150,60,25,0)'); ctx.fillStyle = rg; ctx.fillRect(rx, y - 26, 2 + (k % 2), rh * 2); }   // rust runs
-    ctx.restore();
-    ctx.fillStyle = '#5a4a40'; [[-44, -18], [44, -18], [-44, 14], [44, 14], [-24, -22], [24, -22]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(x + a, y + b, 1.1, 0, TAU); ctx.fill(); });
-    for (let k = 0; k < 7; k++) {   // oil dripping off the bottom edge, each drop on its own slow cycle
-      const dx = x - 36 + k * 12 + ((k * 7) % 5), cyc = (t + k * 37) % 120, len = Math.min(cyc, 60) / 60 * (8 + (k % 3) * 5), dy0 = y + 25;
-      ctx.fillStyle = '#050304'; ctx.fillRect(dx - .8, dy0, 1.6, len); ctx.beginPath(); ctx.arc(dx, dy0 + len, 1.4, 0, TAU); ctx.fill();
-      if (cyc > 60) { const fy = dy0 + len + (cyc - 60) * (cyc - 60) * .03; if (fy < H) { ctx.beginPath(); ctx.arc(dx, fy, 1.1, 0, TAU); ctx.fill(); } }
+  /* -- THE GEARBOX, techno-horror: a starved human body that machines have eaten most of. It hangs from cables, its chest is
+        pried open around an iron heart, servo arms reach out to the screen edges, its eyes sit on mechanical stalks, and its
+        head rides on a metal spine that uncoils out of the torso. Half the face is skin and half is plate, with a hydraulic
+        jaw that opens far wider than a jaw should. Everything is drawn smooth and lit, at full screen resolution. -- */
+  const GI = {desc: 300, eyes: 330, arms: 420, body: 510, neck: 600, face: 700, mouth: 790, clamp: 850, end: 905};   // the entrance, in frames
+  const gearIntro = B => {
+    const I = B.intro, t = ++I.t;
+    const k = Math.min(1, t / GI.desc); B.y = B.y0 + (B.ty - B.y0) * (1 - Math.pow(1 - k, 3));   // a long, slow descent
+    const at = {eyes: 'rvEye', arms: 'rvArms', body: 'rvBody', neck: 'rvNeck', mouth: 'rvScream'};
+    for (const key in at) if (t === GI[key]) { AU.fx(at[key]); B.rvT = 12; G.shake = Math.max(G.shake, key === 'mouth' ? 18 : 5); }
+    if (t === GI.face - 66) AU.fx('rvFace');   // its rush of air lands on the reveal
+    if (t === GI.face) { B.rvT = 12; G.shake = Math.max(G.shake, 6); }
+    if (t === GI.mouth) { G.hf = 16; G.hfCd = 120; }
+    if (t === GI.clamp) { AU.fx('clamp'); G.shake = Math.max(G.shake, 8); }
+    if (t >= GI.end) { B.intro = null; B.y = B.ty; AU.play(SONGS.b_gear1); }
+  };
+  // where the head hangs, how far the jaw has dropped and how the head is tilted: moved once per frame, in update
+  const gearNeck = B => {
+    const C = foes.find(f => f.t === 'mech' && f.part === 'C' && !f.dead), I = B.intro, it = I ? I.t : 1e9, od = B.gearN >= 4, open = !!B.open, t = B.t || 0;
+    if (B.rvT > 0) B.rvT--;
+    let amp, sp;
+    if (I) { const u = clamp((it - GI.neck) / 80, 0, 1); B.nk = -30 + 56 * (1 - Math.pow(1 - u, 3)); amp = 8 * u; sp = .016; }
+    else {
+      if (B.nk == null) B.nk = 32;
+      const tgt = B.dying ? 36 : (B.lunge || B.grounded > 0) ? -30 : B.vuln > 0 ? 46 : od ? 44 : open ? 38 : 32;
+      B.nk += (tgt - B.nk) * (tgt < B.nk ? .16 : .03);
+      amp = B.dying ? 3 : B.vuln > 0 ? 4 : od ? 26 : open ? 20 : 12; sp = od ? .042 : open ? .027 : .018;
     }
-    // bulging eyeballs in rusted sockets on the turret mounts: veined, twitching, tiny pupils locked on you
-    [[L, -1], [R, 1]].forEach(([T, d]) => {
-      const ex = x + d * 38, ey = y + 14;
-      ctx.fillStyle = '#120c0a'; ctx.beginPath(); ctx.arc(ex, ey, 12, 0, TAU); ctx.fill(); ctx.strokeStyle = '#4a3326'; ctx.lineWidth = 1.6; ctx.stroke();
-      if (!T) {   // gouged out: a black hole leaking oil, sparking
-        ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(ex, ey, 9, 0, TAU); ctx.fill();
-        const dl = 6 + ((t >> 1) % 20); ctx.fillStyle = '#050304'; ctx.fillRect(ex - 1, ey + 6, 2, dl);
-        if (!((t + d * 7) % 11) && parts.length < 250) parts.push({x: ex + rnd(-4, 4), y: ey + rnd(-3, 3), vx: rnd(-.8, .8), vy: rnd(-1, .4), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+    B.ns = (B.ns || 0) + sp;   // a running phase, so the swing never jumps when its speed changes
+    const reach = clamp((B.nk + 30) / 56, 0, 1), sw = Math.sin(B.ns) * amp * reach + (od && !I && !B.dying ? Math.sin(t * .21) * 1.6 : 0);
+    B.hx = sw; B.hy = 44 + B.nk - Math.abs(sw) * .22;
+    // the tilt: it leans into the swing, and every few seconds it snaps over to one side and holds there
+    const ph = t % 260, snap = ph < 70 ? Math.sin(Math.min(1, ph / 7) * Math.PI / 2) * (1 - Math.max(0, ph - 50) / 20) : 0, sd = (Math.floor(t / 260) % 2) ? 1 : -1;
+    B.ha = -sw * .012 + Math.sin(t * .013) * .08 + (I || B.dying ? 0 : snap * .42 * sd);
+    const hf = G && G.hf > 0;
+    let jt;
+    if (I) jt = it < GI.mouth ? 1.5 : it < GI.clamp ? 40 + Math.sin(it * .9) * 1.5 : 4;
+    else if (B.dying) jt = 40 + rnd(-3, 3);
+    else if (C && C.armored) jt = 3.5 + Math.sin(t * .11) * 1.2 + (hf ? 3 : 0);   // straining against the clamp
+    else if (B.vuln > 0) jt = 14;
+    else jt = (od ? 24 : 16) + Math.sin(t * (od ? .07 : .045)) * 4 + (hf ? 18 : 0);
+    if (B.jw == null) B.jw = 2;
+    B.jw += (jt - B.jw) * (jt > B.jw ? .3 : .09);
+    if (C) { C.ox = B.hx; C.oy = B.hy; }
+  };
+  // ---- lit-shape helpers ----
+  let gbc = null, gbx = null;
+  const gbLayer = () => {
+    if (!gbc || gbc.width !== cv.width || gbc.height !== cv.height) { gbc = document.createElement('canvas'); gbc.width = cv.width; gbc.height = cv.height; gbx = gbc.getContext('2d'); }
+    gbx.setTransform(1, 0, 0, 1, 0, 0); gbx.globalCompositeOperation = 'source-over'; gbx.globalAlpha = 1; gbx.clearRect(0, 0, gbc.width, gbc.height);
+    gbx.setTransform(ctx.getTransform()); gbx.lineJoin = 'round'; gbx.lineCap = 'round';
+    return gbx;
+  };
+  // draw fn as a black cut-out with a red rim along its lower edges: how each part looks before the light finds it
+  const gbSil = (on, fn) => {
+    if (!on || !cv) return fn();
+    const m = ctx, L = gbLayer(); ctx = L; try { fn(); } finally { ctx = m; }
+    const w = gbc.width, h = gbc.height;
+    L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-in';
+    m.save(); m.setTransform(1, 0, 0, 1, 0, 0);
+    L.fillStyle = '#a00c1a'; L.fillRect(0, 0, w, h); m.globalAlpha = .9; m.drawImage(gbc, 0, Math.round(K * 1.2));
+    L.fillStyle = '#7a7480'; L.fillRect(0, 0, w, h); m.globalAlpha = .28; m.drawImage(gbc, -Math.round(K * .8), -Math.round(K * .8));
+    L.fillStyle = '#030203'; L.fillRect(0, 0, w, h); m.globalAlpha = 1; m.drawImage(gbc, 0, 0);
+    m.restore();
+  };
+  const gbBall = (x, y, r, c0, c1, c2) => { const g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .08, x, y, r); g.addColorStop(0, c0); g.addColorStop(.5, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+  const gbRod = (x0, y0, x1, y1, w, c0, c1, c2) => {   // a lit cylinder: the bright edge always faces the light (up and to the left)
+    const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * .6 + ny * .8 > 0) { nx = -nx; ny = -ny; }
+    ctx.strokeStyle = '#050304'; ctx.lineWidth = w + 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, g = ctx.createLinearGradient(mx + nx * w / 2, my + ny * w / 2, mx - nx * w / 2, my - ny * w / 2);
+    g.addColorStop(0, c1); g.addColorStop(.22, c0); g.addColorStop(.52, c1); g.addColorStop(1, c2);
+    ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  };
+  const gbLine = pts => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  const gbTube = (pts, w, c0, c1, c2) => {   // a lit hose along a path
+    gbLine(pts); ctx.strokeStyle = '#040203'; ctx.lineWidth = w + 1.1; ctx.stroke(); ctx.strokeStyle = c2; ctx.lineWidth = w; ctx.stroke();
+    ctx.save(); ctx.translate(-w * .12, -w * .1); gbLine(pts); ctx.strokeStyle = c1; ctx.lineWidth = w * .66; ctx.stroke();
+    ctx.translate(-w * .1, -w * .08); gbLine(pts); ctx.strokeStyle = c0; ctx.lineWidth = w * .22; ctx.stroke(); ctx.restore();
+  };
+  const gbBez = (a, b, c, d, n) => { const o = []; for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; o.push([v * v * v * a[0] + 3 * v * v * u * b[0] + 3 * v * u * u * c[0] + u * u * u * d[0], v * v * v * a[1] + 3 * v * v * u * b[1] + 3 * v * u * u * c[1] + u * u * u * d[1]]); } return o; };
+  const gbSoft = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const gbStitch = (pts, col) => {   // surgical stitches along a polyline
+    ctx.strokeStyle = col || '#1a0f0e'; ctx.lineWidth = .42;
+    for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], l = Math.hypot(c - a, d - b), nx = -(d - b) / l, ny = (c - a) / l; for (let s = 1; s < l; s += 2) { const px = a + (c - a) * s / l, py = b + (d - b) * s / l; ctx.beginPath(); ctx.moveTo(px - nx * 1.2 - (c - a) / l * .5, py - ny * 1.2 - (d - b) / l * .5); ctx.lineTo(px + nx * 1.2 + (c - a) / l * .5, py + ny * 1.2 + (d - b) / l * .5); ctx.stroke(); } }
+  };
+  const MET = ['#d6d0d4', '#615a60', '#110e11'], MET2 = ['#9a9296', '#3a3437', '#0a0809'], SKIN = ['#e3ddcf', '#9b9587', '#2a2622'], HOSE = ['#7a6e70', '#2c2527', '#0c0a0b'];
+  const drawGearbox = (B, x, y) => {
+    const t = frameN, L = bp('L'), R = bp('R'), C = bp('C'), n = B.gearN || 1, od = n >= 4, hot = !!B.open, rest = B.vuln > 0, dead = !!B.dying, pv = !!B.pv;
+    const I = B.intro, it = I ? I.t : 1e9, lit = k => it >= GI[k];
+    const bodyOn = !I || it >= GI.body + 28 || (it >= GI.body && [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1][((it - GI.body) / 2 | 0) % 14] === 1);   // the lights stutter on
+    const ae = I ? clamp((it - GI.arms) / 45, 0, 1) : 1, aeE = 1 - Math.pow(1 - ae, 3);
+    const P_ = (P && P.x != null) ? P : {x: W / 2, y: 262};
+    const beat = t % 64, pul = beat < 6 ? 1 - beat / 6 : (beat > 9 && beat < 15) ? 1 - (beat - 9) / 6 : 0;   // lub-dub
+    const glow = od ? .95 : hot ? .65 : .38;
+    const hx = B.hx != null ? B.hx : 0, hy = B.hy != null ? B.hy : 68, ha = B.ha || 0, J = B.jw != null ? B.jw : 8;
+    const HS = 1.4, co = Math.cos(ha), si = Math.sin(ha), rot = (px, py) => [hx + (px * co - py * si) * HS, hy + (px * si + py * co) * HS];
+    B.ga = (B.ga || 0) + (dead ? .002 : rest ? .01 : .03 + n * .012);
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (!pv) {
+      // the lights go down around it; during its entrance, almost all the way
+      const dk = I ? Math.min(.9, it / 70 * .9) : od ? .7 : .55;
+      const vg = ctx.createRadialGradient(x, y + 40, I ? 30 : 70, x, y + 40, I ? 210 : 280); vg.addColorStop(0, `rgba(0,0,0,${I ? dk * .5 : 0})`); vg.addColorStop(1, `rgba(0,0,0,${dk})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      const halo = ctx.createRadialGradient(x, y + 16, 8, x, y + 16, 160);
+      halo.addColorStop(0, `rgba(${od ? 165 : 115},0,${od ? 12 : 18},${.36 + .34 * pul})`); halo.addColorStop(.5, `rgba(38,0,8,${.22 + .14 * pul})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo; ctx.fillRect(x - 160, y - 144, 320, 320);
+    }
+    ctx.translate(x, y);
+    // ---------------- the cables it hangs from ----------------
+    const PLUGS = [[-84, -23, -13, 3.2, 0], [-40, -13, -17.5, 2.4, 1.3], [-8, -5, -19, 2, 2.6], [10, 6, -19, 2, 3.4], [44, 14, -17, 2.4, 4.1], [88, 24, -13.5, 3.2, 5]];
+    const cables = () => PLUGS.forEach(([sx, ex, ey, w, ph]) => {
+      const top = -y - 14, s = Math.sin(t * .025 + ph) * (od ? 6 : 3);
+      gbTube(gbBez([sx, top], [sx + s, top + (ey - top) * .4], [ex - s * .6, ey - 24], [ex, ey], 14), w, ...HOSE);
+    });
+    // ---------------- the long arms: skin to the elbow, machine after it ----------------
+    const arms = () => [-1, 1].forEach(d => {
+      const S = [d * 27, -8], rs = rest ? 1 : 0, jit = od && !I ? Math.sin(t * .9 + d) * .8 : 0;
+      const Ef = [d * (60 + Math.sin(t * .017 + d) * 2), -21 + Math.cos(t * .021 + d) * 2.5 + rs * 14 + jit], Wf = [d * (90 + Math.sin(t * .023 + d * 2) * 1.5), 5 + Math.sin(t * .019 + d) * 3 + rs * 26];
+      const Eo = [d * 37, 7], Wo = [d * 30, 20], lerp = (a, b) => [a[0] + (b[0] - a[0]) * aeE, a[1] + (b[1] - a[1]) * aeE];
+      const E = lerp(Eo, Ef), Wr = lerp(Wo, Wf);
+      const dx = E[0] - S[0], dy = E[1] - S[1], ul = Math.hypot(dx, dy) || 1, ux = dx / ul, uy = dy / ul;
+      gbTube([[S[0] - uy * 3.4, S[1] + ux * 3.4], [(S[0] + E[0]) / 2 - uy * 4.6, (S[1] + E[1]) / 2 + ux * 4.6 + 1.5], [E[0] - uy * 2.6, E[1] + ux * 2.6]], 1.2, ...HOSE);   // a feed line into the elbow
+      gbRod(S[0], S[1], E[0], E[1], 5.4, ...SKIN);
+      [.3, .64].forEach(f => { const bx = S[0] + dx * f, by = S[1] + dy * f; gbRod(bx - ux * 1.2, by - uy * 1.2, bx + ux * 1.2, by + uy * 1.2, 6.8, ...MET2); });   // iron bands sunk into the skin
+      // forearm: two bare metal bones and a piston between them
+      const fx = Wr[0] - E[0], fy = Wr[1] - E[1], fl = Math.hypot(fx, fy) || 1, vx = fx / fl, vy = fy / fl, nx = -vy, ny = vx;
+      [-1.5, 1.5].forEach(o => gbRod(E[0] + nx * o, E[1] + ny * o, Wr[0] + nx * o * .6, Wr[1] + ny * o * .6, 1.6, ...MET));
+      const pump = Math.sin(t * (od ? .2 : .08) + d) * 1.5;
+      gbRod(E[0] + vx * 3, E[1] + vy * 3, E[0] + vx * (fl * .5 + pump), E[1] + vy * (fl * .5 + pump), 2.8, ...MET2);
+      gbRod(E[0] + vx * (fl * .5 + pump), E[1] + vy * (fl * .5 + pump), Wr[0] - vx * 2, Wr[1] - vy * 2, 1.2, ...MET);
+      gbBall(E[0], E[1], 3.8, ...MET); ctx.fillStyle = '#0a0809'; ctx.beginPath(); ctx.arc(E[0], E[1], .9, 0, TAU); ctx.fill();
+      // the hand: a palm plate and four long jointed fingers with hooked claws, always tapping
+      const ab = d > 0 ? .62 : Math.PI - .62, pal = [Wr[0] + Math.cos(ab) * 3, Wr[1] + Math.sin(ab) * 3];
+      gbRod(Wr[0], Wr[1], pal[0], pal[1], 4.2, ...MET2); gbBall(Wr[0], Wr[1], 2.6, ...MET);
+      for (let k = 0; k < 4; k++) {
+        let a = ab + d * (k - 1.5) * .34, px = pal[0], py = pal[1];
+        const curl = .22 + (1 - aeE) * .9 + rs * .35 + Math.sin(t * (od ? .22 : .11) + k * 1.4 + d) * .14;
+        [6.4, 5.4, 4.4].forEach((sl, j) => {
+          a += d * curl; const qx = px + Math.cos(a) * sl, qy = py + Math.sin(a) * sl;
+          gbRod(px, py, qx, qy, [1.7, 1.4, 1.1][j], ...MET); gbBall(px, py, .95, ...MET2);
+          px = qx; py = qy;
+        });
+        a += d * curl * 1.3; const cx2 = px + Math.cos(a) * 3, cy2 = py + Math.sin(a) * 3;   // the claw
+        ctx.fillStyle = '#d9d0bf'; ctx.strokeStyle = '#050304'; ctx.lineWidth = .4; ctx.beginPath(); ctx.moveTo(px - Math.sin(a) * .75, py + Math.cos(a) * .75); ctx.quadraticCurveTo(px + Math.cos(a) * 2, py + Math.sin(a) * 2 - .4, cx2, cy2); ctx.lineTo(px + Math.sin(a) * .75, py - Math.cos(a) * .75); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    });
+    // ---------------- eye stalks: segmented metal, reaching out from behind the shoulders ----------------
+    const stalks = () => [[L, -1], [R, 1]].forEach(([T, d]) => {
+      const end = T ? [d * 38, 14] : [d * (46 + Math.sin(t * .03 + d) * 2), 42 + Math.sin(t * .04) * 3];
+      const pts = gbBez([d * 15, -12], [d * 34, -28], [d * 58, T ? -6 : 18], end, 16);
+      gbTube(pts, 3.4, ...MET2);
+      ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = .7;
+      for (let i = 2; i < pts.length - 1; i += 2) { const [a, b] = pts[i - 1], [c, e] = pts[i + 1], l = Math.hypot(c - a, e - b) || 1, nx = -(e - b) / l, ny = (c - a) / l; ctx.beginPath(); ctx.moveTo(pts[i][0] + nx * 2, pts[i][1] + ny * 2); ctx.lineTo(pts[i][0] - nx * 2, pts[i][1] - ny * 2); ctx.stroke(); }
+      if (!T) {   // the eye's been shot off: a torn stalk end, sparking and leaking
+        gbBall(end[0], end[1], 2.6, ...MET2); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(end[0], end[1], 1.4, 0, TAU); ctx.fill();
+        if (!((t + d * 7) % 9) && parts.length < 250) parts.push({x: x + end[0] + rnd(-2, 2), y: y + end[1] + rnd(-1, 2), vx: rnd(-.9, .9), vy: rnd(-1, .5), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
+        const dl = 3 + ((t >> 1) % 24); ctx.fillStyle = '#050304'; ctx.fillRect(end[0] - .5, end[1] + 2, 1, dl);
+      }
+    });
+    // ---------------- the torso ----------------
+    const torso = () => {
+      const tp = new Path2D();
+      tp.moveTo(-7, -19); tp.quadraticCurveTo(-18, -17.5, -28, -13); tp.quadraticCurveTo(-34, -9, -27.5, -1.5); tp.bezierCurveTo(-24, 7, -17.5, 13, -16, 20);
+      [[-12.5, 26], [-9, 22.5], [-5.5, 27.5], [-2, 24], [2, 28.5], [5.5, 23.5], [9, 27], [12.5, 22.5], [16, 20]].forEach(([a, b]) => tp.lineTo(a, b));
+      tp.bezierCurveTo(17.5, 13, 24, 7, 27.5, -1.5); tp.quadraticCurveTo(34, -9, 28, -13); tp.quadraticCurveTo(18, -17.5, 7, -19); tp.closePath();
+      // torn hoses hanging out of the bottom, dripping
+      [[-11, 25, 13, 0], [-5, 27, 9, 1.3], [4, 27, 15, 2.2], [10, 25, 10, 3.1], [14, 22, 8, 4]].forEach(([a, b, l, ph], i) => {
+        const s = Math.sin(t * .04 + ph) * 2, ex = a + s, ey = b + l;
+        gbTube([[a, b], [a + s * .4, b + l * .5], [ex, ey]], 1.3, ...HOSE);
+        const cyc = (t + i * 41) % 110, fy = ey + (cyc > 50 ? (cyc - 50) * (cyc - 50) * .03 : 0);
+        ctx.fillStyle = '#060405'; ctx.beginPath(); ctx.arc(ex, cyc > 50 ? fy : ey + cyc / 50 * 1.5, .8 + Math.min(cyc, 50) / 50 * .5, 0, TAU); ctx.fill();
+      });
+      const sg = ctx.createRadialGradient(-9, -9, 2, -2, 0, 42); sg.addColorStop(0, '#d8d4c4'); sg.addColorStop(.3, '#a4a191'); sg.addColorStop(.65, '#5f5d51'); sg.addColorStop(1, '#1c1b17');
+      ctx.fillStyle = sg; ctx.fill(tp);
+      ctx.save(); ctx.clip(tp);
+      for (let k = 0; k < 5; k++) { const ry = -7 + k * 5.2; [-1, 1].forEach(s => {   // starved ribs pressing through the skin
+        ctx.beginPath(); ctx.moveTo(s * 6, ry); ctx.quadraticCurveTo(s * 16, ry - 2.5, s * (24 - k * 1.6), ry + 5); ctx.strokeStyle = 'rgba(20,16,12,.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 6, ry - 1.3); ctx.quadraticCurveTo(s * 16, ry - 3.8, s * (24 - k * 1.6), ry + 3.7); ctx.strokeStyle = 'rgba(255,250,235,.2)'; ctx.lineWidth = .8; ctx.stroke();
+      }); }
+      [-1, 1].forEach(s => {   // collarbones
+        ctx.beginPath(); ctx.moveTo(s * 4, -15.6); ctx.quadraticCurveTo(s * 14, -14.6, s * 24, -11.6); ctx.strokeStyle = 'rgba(255,250,235,.35)'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 4, -14.2); ctx.quadraticCurveTo(s * 14, -13.2, s * 24, -10.2); ctx.strokeStyle = 'rgba(20,16,12,.5)'; ctx.lineWidth = .9; ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(8,6,5,.65)'; ctx.lineWidth = 6; ctx.stroke(tp);   // shadow at every edge, so it reads as round
+      gbSoft(0, 36, 34, '190,14,24', .3 + .3 * pul);   // red light from below
+      gbSoft(-12, -12, 11, '255,252,240', .28);   // the key light's sheen
+      ctx.restore();
+      ctx.strokeStyle = '#050304'; ctx.lineWidth = 1.1; ctx.stroke(tp);
+      // iron plates bolted into the skin, stitched at the seams
+      const plate = (pts, bolts) => {
+        ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), g = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+        g.addColorStop(0, '#aaa3a8'); g.addColorStop(.35, '#58525a'); g.addColorStop(1, '#131015'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .9; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(pts[0][0] + .6, pts[0][1] + .6); ctx.lineTo(pts[1][0] + .6, pts[1][1] + .6); ctx.stroke();
+        bolts.forEach(([a, b]) => gbBall(a, b, .95, '#e2dce0', '#6a636a', '#111'));
+      };
+      plate([[-29, -13], [-14, -17.5], [-11, -10], [-17, -4], [-27, -3]], [[-25, -11], [-15.5, -13.5], [-20, -6]]);
+      gbStitch([[-27, -2], [-17, -3], [-10.5, -9.5]]);
+      plate([[10, 7], [19, 4], [21.5, 12], [16, 17], [10.5, 15]], [[12, 9], [18.5, 7], [16, 14.5]]);
+      gbStitch([[9.6, 7.6], [9.8, 15.6], [16, 18]]);
+      for (let k = 0; k < 3; k++) { ctx.fillStyle = '#0a0809'; ctx.fillRect(13 + k * 2.2, 10, 1, 4); }   // vents in the side plate
+      // the chest, held open around an iron heart with a gear turning in its core
+      const cav = new Path2D(); cav.moveTo(0, -12); cav.bezierCurveTo(7.5, -12, 11.5, -4, 10.5, 4); cav.bezierCurveTo(9.5, 11, 4.5, 16, 0, 16); cav.bezierCurveTo(-4.5, 16, -9.5, 11, -10.5, 4); cav.bezierCurveTo(-11.5, -4, -7.5, -12, 0, -12); cav.closePath();
+      const cg = ctx.createRadialGradient(0, 3, 0, 0, 3, 13); cg.addColorStop(0, `rgb(${110 + 110 * pul * glow | 0},6,16)`); cg.addColorStop(.35, '#2a0206'); cg.addColorStop(.75, '#0a0103'); cg.addColorStop(1, '#000');
+      ctx.fillStyle = cg; ctx.fill(cav);
+      ctx.save(); ctx.clip(cav);
+      const hs = 1 + .1 * pul;
+      [[-1, -2, -6, -9, -4, -14], [1.5, -2, 6, -8, 3, -14]].forEach(([a, b, c, d2, e, f]) => gbTube([[a, b], [c, d2], [e, f]], 1.5, '#8a5a5a', '#3a1416', '#100406'));
+      gbBall(0, 3.5, 6.2 * hs, '#8a8086', '#3a3036', '#0a0608');
+      gbSoft(0, 3.5, 5 * hs, '255,50,40', .55 + .45 * pul);
+      ctx.save(); ctx.translate(0, 3.5); ctx.rotate(B.ga); ctx.fillStyle = '#1a0a0c'; ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const b = i * TAU / 8; [[2.1, -.2], [3.1, -.12], [3.1, .12], [2.1, .2]].forEach(([r, o], j) => { const px = Math.cos(b + o * 3) * r, py = Math.sin(b + o * 3) * r; (i || j) ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); }
+      ctx.closePath(); ctx.fill(); ctx.fillStyle = `rgba(255,${120 + 100 * pul | 0},90,.9)`; ctx.beginPath(); ctx.arc(0, 0, .9, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.restore();
+      ctx.strokeStyle = '#2a0a0e'; ctx.lineWidth = 1.6; ctx.stroke(cav); ctx.save(); ctx.translate(-.35, -.35); ctx.strokeStyle = 'rgba(255,225,215,.22)'; ctx.lineWidth = .5; ctx.stroke(cav); ctx.restore();
+      [[-6.5, 1, 1], [-.5, 1, 1], [5.5, 1, .45], [5.5, -1, 1]].forEach(([ry, sd, len]) => {   // iron ribs caging the heart, one of them snapped
+        const x0 = -10.4 * sd, x1 = x0 + 20.8 * sd * len, cy2 = ry + 2.8;
+        const path = () => { ctx.beginPath(); ctx.moveTo(x0, ry); ctx.quadraticCurveTo(0, cy2, x1, ry + (len < 1 ? 1.4 : 0)); };
+        path(); ctx.strokeStyle = '#050304'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.strokeStyle = '#5c555c'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.save(); ctx.translate(-.2, -.45); path(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = .45; ctx.stroke(); ctx.restore();
+        [x0, len < 1 ? null : x1].forEach(a => a != null && gbBall(a, ry, 1.2, ...MET));
+      });
+      gbStitch([[-1.5, 17.5], [0, 21]], '#2a1210');
+      // where its head used to be: a capped collar and loose wires
+      [[-2, -20, -8, -30, 0, '#b0342a'], [1, -20, 5, -32, 1.7, '#c9a032'], [3, -20, 11, -27, 3.1, '#3a66a8']].forEach(([a, b, c, e, ph, col]) => {
+        const s = Math.sin(t * .05 + ph) * 2; ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2 + s, b - 8, c + s, e);
+        ctx.strokeStyle = '#050304'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = .7; ctx.stroke();
+        ctx.fillStyle = '#e8b070'; ctx.beginPath(); ctx.arc(c + s, e, .5, 0, TAU); ctx.fill();
+        if (!pv && !((t + (ph * 10 | 0)) % 29) && parts.length < 250) parts.push({x: x + c + s, y: y + e, vx: rnd(-.6, .6), vy: rnd(-.8, .3), life: 8, max: 8, c: pick(['#ffffff', '#9ad8ff', '#ffd23f']), s: 1});
+      });
+      gbRod(-6.5, -19.3, 6.5, -19.3, 3.2, ...MET2); ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.ellipse(0, -19.8, 4.2, 1.2, 0, 0, TAU); ctx.fill();
+      PLUGS.forEach(([, ex, ey, w]) => { gbRod(ex, ey - 2.4, ex, ey + 1.4, w + 1.3, ...MET); });   // where the cables bite in
+      gbBall(0, 24, 4.4, ...MET); ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.arc(0, 24.6, 2.2, 0, TAU); ctx.fill();   // the socket the spine comes out of
+    };
+    // ---------------- the eyes, each in an iron housing with an aperture for a lid ----------------
+    const pods = () => [[L, -1], [R, 1]].forEach(([T, d]) => {
+      const ex = d * 38, ey = 14;
+      gbBall(ex, ey, 10.8, '#a29a9e', '#423b40', '#0b090a');
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.arc(ex, ey, 10, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
+      [.8, 2.4, 3.9, 5.5].forEach(q => gbBall(ex + Math.cos(q) * 9.6, ey + Math.sin(q) * 9.6, .8, '#e2dce0', '#6a636a', '#111'));
+      ctx.fillStyle = '#040203'; ctx.beginPath(); ctx.arc(ex, ey, 8.5, 0, TAU); ctx.fill();
+      if (!T) {   // shot out: a cracked, empty housing
+        ctx.strokeStyle = '#0a0809'; ctx.lineWidth = .7; [[.4, 10.8], [2.2, 10.8], [4.4, 10.8]].forEach(([q, r]) => { ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * 8.5, ey + Math.sin(q) * 8.5); ctx.lineTo(ex + Math.cos(q + .15) * r, ey + Math.sin(q + .15) * r); ctx.stroke(); });
+        ctx.fillStyle = '#3a3437'; [[.9, 1], [3, 1.4], [5, .8]].forEach(([q, s]) => { ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * 8.4, ey + Math.sin(q) * 8.4); ctx.lineTo(ex + Math.cos(q + .4) * 8.4, ey + Math.sin(q + .4) * 8.4); ctx.lineTo(ex + Math.cos(q + .2) * (8.4 - 3 * s), ey + Math.sin(q + .2) * (8.4 - 3 * s)); ctx.fill(); });
+        if (!((t + d * 5) % 13) && parts.length < 250) parts.push({x: x + ex + rnd(-4, 4), y: y + ey + rnd(-3, 3), vx: rnd(-.8, .8), vy: rnd(-1, .4), life: 10, max: 10, c: pick(['#ffd23f', '#ff9a3c', '#ffffff']), s: 1});
         return;
       }
-      const tw = !rest && (t % 53) < 3 ? rnd(-1.2, 1.2) : 0;   // twitch
-      const eg = ctx.createRadialGradient(ex - 3, ey - 4, 1, ex, ey, 10); eg.addColorStop(0, T.flash ? '#ffffff' : '#f2ead2'); eg.addColorStop(.7, '#c8bc98'); eg.addColorStop(1, '#6a5a40');
-      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex + tw, ey, 9.5, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(170,20,30,.75)'; ctx.lineWidth = .5;   // veins creeping in from the rim
-      for (let k = 0; k < 9; k++) { const q = k * TAU / 9 + d, r0 = 9.4; ctx.beginPath(); ctx.moveTo(ex + tw + Math.cos(q) * r0, ey + Math.sin(q) * r0); ctx.lineTo(ex + tw + Math.cos(q + .25) * 6.5, ey + Math.sin(q + .25) * 6.5); ctx.lineTo(ex + tw + Math.cos(q - .1) * 4.8, ey + Math.sin(q - .1) * 4.8); ctx.stroke(); }
-      const ang = Math.atan2(P_.y - ey, P_.x - ex), ix = ex + tw + Math.cos(ang) * 4, iy = ey + Math.sin(ang) * 4, irisC = od ? '#c8102a' : n >= 3 ? '#8a7a10' : '#5a6a20';
-      ctx.fillStyle = irisC; ctx.beginPath(); ctx.arc(ix, iy, 3.2, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(ix, iy, od ? 1.6 : .9, 0, TAU); ctx.fill();   // a pinprick pupil
-      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(ex + tw - 3, ey - 4, 1, 0, TAU); ctx.fill();
-      if (rest) { ctx.fillStyle = '#2a1c16'; ctx.beginPath(); ctx.arc(ex, ey, 9.8, Math.PI, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(ex, ey, 9.8, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#000'; ctx.fillRect(ex - 9.5, ey - .5, 19, 1.2); }   // iron lids clamp shut
+      gbBall(ex, ey, 8.2, T.flash ? '#ffffff' : '#fbf6ec', '#d8cbb2', '#5a4834');
+      ctx.strokeStyle = 'rgba(170,22,32,.7)'; ctx.lineWidth = .4;   // veins
+      for (let k = 0; k < 10; k++) { const q = k * TAU / 10 + d * .4, r0 = 8, q2 = q + Math.sin(k * 3.1) * .35; ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * r0, ey + Math.sin(q) * r0); ctx.quadraticCurveTo(ex + Math.cos(q2) * 6.2, ey + Math.sin(q2) * 6.2, ex + Math.cos(q2 + .2) * 4.6, ey + Math.sin(q2 + .2) * 4.6); ctx.stroke(); }
+      const tw = !rest && (t % 53) < 3 ? rnd(-.8, .8) : 0, a = Math.atan2(P_.y - (y + ey), P_.x - (x + ex)), o = 3.1;
+      ctx.save(); ctx.translate(ex + Math.cos(a) * o + tw, ey + Math.sin(a) * o); ctx.rotate(a); ctx.scale(.84, 1);   // foreshortened as it rolls toward you
+      const ig = ctx.createRadialGradient(0, 0, 0, 0, 0, 3.5), ic = od ? ['#ff8a6a', '#a8101e', '#2a0204'] : n >= 3 ? ['#f0d860', '#8a6a10', '#1a1205'] : ['#d8e070', '#5f7418', '#121805'];
+      ig.addColorStop(0, ic[0]); ig.addColorStop(.55, ic[1]); ig.addColorStop(.86, ic[2]); ig.addColorStop(1, '#050302'); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .25; for (let k = 0; k < 12; k++) { const q = k * TAU / 12; ctx.beginPath(); ctx.moveTo(Math.cos(q) * 1.3, Math.sin(q) * 1.3); ctx.lineTo(Math.cos(q + .1) * 3.2, Math.sin(q + .1) * 3.2); ctx.stroke(); }
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, od ? .7 : 1.1, 0, TAU); ctx.fill();
+      ctx.restore();
+      const ao = ctx.createRadialGradient(ex, ey, 5.2, ex, ey, 8.3); ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = ao; ctx.beginPath(); ctx.arc(ex, ey, 8.3, 0, TAU); ctx.fill();
+      gbSoft(ex - 3, ey - 3.3, 2.6, '255,255,255', .6); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(ex - 2.3, ey - 3.5, .65, 0, TAU); ctx.fill();   // wet highlights
+      // the aperture: closed before it wakes and while it rests, and it blinks
+      const bl = (t + d * 50) % 230, c = (I && it < GI.eyes) ? 1 : rest ? 1 : bl < 10 ? Math.sin(bl / 10 * Math.PI) : 0;
+      if (c > .02) {
+        const r0 = 8.4, ri = Math.max(.05, r0 * (1 - c));
+        ctx.beginPath(); ctx.arc(ex, ey, r0, 0, TAU); ctx.arc(ex, ey, ri, 0, TAU, true);
+        const sh = ctx.createRadialGradient(ex - 3, ey - 3.5, 1, ex, ey, r0); sh.addColorStop(0, '#8f888e'); sh.addColorStop(.6, '#3a3438'); sh.addColorStop(1, '#100d10'); ctx.fillStyle = sh; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = .4; for (let k = 0; k < 7; k++) { const q = k * TAU / 7 + c * 1.4; ctx.beginPath(); ctx.moveTo(ex + Math.cos(q) * ri, ey + Math.sin(q) * ri); ctx.quadraticCurveTo(ex + Math.cos(q + .5) * (ri + r0) / 2, ey + Math.sin(q + .5) * (ri + r0) / 2, ex + Math.cos(q + 1.1) * r0, ey + Math.sin(q + 1.1) * r0); ctx.stroke(); }
+      }
+      ctx.fillStyle = `rgba(255,${40 + 60 * pul | 0},40,${.5 + .5 * pul})`; ctx.beginPath(); ctx.arc(ex + d * 7.6, ey - 7.6, .7, 0, TAU); ctx.fill();   // status light
     });
-    // THE FACE: a cracked porcelain mask. Hollow sockets, pinprick eyes that follow you, oil running from them like tears
-    const glitch = dead || (C && C.flash) || B.clunk > 0;
-    const fx = x + (glitch ? rnd(-1.5, 1.5) : 0), fy = y - 1;
-    const mg = ctx.createRadialGradient(fx - 4, fy - 8, 2, fx, fy, 20); mg.addColorStop(0, '#f4efe4'); mg.addColorStop(.6, '#d8d0c0'); mg.addColorStop(1, '#8a8274');
-    ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(fx, fy, 16.5, 19, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#030203'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.strokeStyle = 'rgba(30,20,20,.8)'; ctx.lineWidth = .6;   // cracks, more of them as it shifts up
-    const cracks = [[[-6, -15], [-3, -8], [-6, -2], [-2, 4]], [[8, -14], [5, -9], [9, -4]], [[12, 2], [7, 6], [9, 12]], [[-13, 4], [-8, 7], [-10, 13]], [[2, -16], [3, -11]]];
-    cracks.slice(0, 2 + n).forEach(c => { ctx.beginPath(); c.forEach(([a, b], i) => i ? ctx.lineTo(fx + a, fy + b) : ctx.moveTo(fx + a, fy + b)); ctx.stroke(); });
-    const look = clamp((P_.x - x) / 40, -1.6, 1.6), lookY = clamp((P_.y - y) / 160, 0, 1.2);
-    [-1, 1].forEach(d => {
-      const sx2 = fx + d * 6, sy2 = fy - 4;
-      ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(sx2, sy2, 4.8, 6.2, d * -.3, 0, TAU); ctx.fill();   // hollow socket
-      ctx.fillStyle = '#050304'; const tear = 6 + ((t + d * 40) % 90) / 90 * 20; ctx.fillRect(sx2 - .7 + d * .5, sy2 + 3, 1.4, tear); ctx.beginPath(); ctx.arc(sx2 + d * .5, sy2 + 3 + tear, 1.1, 0, TAU); ctx.fill();   // oil tears
-      if (!rest && !(glitch && (t & 2))) { ctx.fillStyle = od ? '#ff2030' : '#ffffff'; ctx.beginPath(); ctx.arc(sx2 + look, sy2 + lookY, od ? 1.3 : .9, 0, TAU); ctx.fill(); }   // a pinprick of light, watching
-    });
-    // the mouth: stitched shut until the core opens, then torn wide into a grin of gear teeth with a red glow deep inside
-    if (!hot && !od) {
-      ctx.strokeStyle = '#030203'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(fx - 13, fy + 2); ctx.quadraticCurveTo(fx, fy + 14, fx + 13, fy + 2); ctx.stroke();   // a smile stitched from cheek to cheek
-      for (let k = -5; k <= 5; k++) { const mx = fx + k * 2.3, my = fy + 2 + (1 - (k * k) / 30) * 5.6; ctx.beginPath(); ctx.moveTo(mx - 1, my - 1.6); ctx.lineTo(mx + 1, my + 1.6); ctx.moveTo(mx + 1, my - 1.6); ctx.lineTo(mx - 1, my + 1.6); ctx.stroke(); }
-    } else {
-      const open = od ? 7 + Math.sin(t * .4) * 1.5 : 5;
-      ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.moveTo(fx - 11, fy + 5); ctx.quadraticCurveTo(fx, fy + 6 + open * 2.2, fx + 11, fy + 5); ctx.quadraticCurveTo(fx, fy + 5 + open * .3, fx - 11, fy + 5); ctx.fill();
-      const rg = ctx.createRadialGradient(fx, fy + 8 + open * .6, 0, fx, fy + 8 + open * .6, 7); rg.addColorStop(0, `rgba(255,30,30,${.5 + .4 * pul})`); rg.addColorStop(1, 'rgba(80,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(fx - 10, fy + 4, 20, 14);
-      ctx.fillStyle = '#e8e0cc'; for (let k = -4; k <= 4; k++) { const mx = fx + k * 2.4, top = fy + 5.6 + Math.abs(k) * .25; ctx.beginPath(); ctx.moveTo(mx - 1.1, top); ctx.lineTo(mx + 1.1, top); ctx.lineTo(mx, top + 2.6); ctx.fill(); const bot = fy + 5 + open * 1.6 - Math.abs(k) * .5; ctx.beginPath(); ctx.moveTo(mx - 1.1, bot); ctx.lineTo(mx + 1.1, bot); ctx.lineTo(mx, bot - 2.4); ctx.fill(); }
-    }
-    if (od) {   // the mask has split: a sliver of red light glares out of the crack down its middle
-      ctx.strokeStyle = `rgba(255,30,40,${.6 + .4 * pul})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx + 1, fy - 17); ctx.lineTo(fx - 1, fy - 9); ctx.lineTo(fx + 1.5, fy - 2); ctx.stroke();
-    }
-    if (C && C.armored) {   // a rusted iron cage bolted over the face until the core opens
-      ctx.strokeStyle = '#030203'; ctx.lineWidth = 2.6; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(fx + k * 5.4, fy - 17); ctx.lineTo(fx + k * 5.4, fy + 16); ctx.stroke(); }
-      ctx.strokeStyle = '#5a4436'; ctx.lineWidth = 1.4; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(fx + k * 5.4, fy - 17); ctx.lineTo(fx + k * 5.4, fy + 16); ctx.stroke(); }
-      ctx.fillStyle = '#4a3326'; ctx.fillRect(fx - 15, fy - 2, 30, 2.4);
-    }
+    // ---------------- the spine that carries the head ----------------
+    const crown = [hx + si * 17 * HS, hy - co * 17 * HS];
+    const neck = () => {
+      if (crown[1] < 28) return;
+      const N0 = [0, 24], Lc = Math.hypot(crown[0] - N0[0], crown[1] - N0[1]);
+      const pts = gbBez(N0, [0, 24 + Lc * .42], [crown[0] - si * Lc * .42, crown[1] - co * Lc * .42], crown, Math.max(8, Lc / 2.2 | 0));
+      const off = (s, w) => pts.map(([a, b], i) => { const j = Math.min(pts.length - 1, i + 1), k = Math.max(0, i - 1), dx = pts[j][0] - pts[k][0], dy = pts[j][1] - pts[k][1], l = Math.hypot(dx, dy) || 1, o = s * (w + Math.sin(i * .7 + t * .03 + s) * .5); return [a - dy / l * o, b + dx / l * o]; });
+      gbTube(off(-1, 3.7), 1.2, ...HOSE); gbTube(off(1, 3.7), 1.2, ...HOSE);
+      gbTube(pts, 4.2, '#e4dccd', '#8f877b', '#2a2420');   // stretched sinew
+      for (let i = 1; i < pts.length; i += 2) {   // iron vertebrae clamped along it
+        const j = Math.min(pts.length - 1, i + 1), dx = pts[j][0] - pts[i - 1][0], dy = pts[j][1] - pts[i - 1][1], a = Math.atan2(dy, dx), sc = 1 - .22 * i / pts.length, [px, py] = pts[i];
+        const g = ctx.createRadialGradient(px - 1.5, py - 1.4, .2, px, py, 5 * sc); g.addColorStop(0, MET[0]); g.addColorStop(.5, MET[1]); g.addColorStop(1, MET[2]);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py, 1.9 * sc, 4.8 * sc, a, 0, TAU); ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .55; ctx.stroke();
+        ctx.fillStyle = '#0a0809'; ctx.beginPath(); ctx.arc(px, py, .45, 0, TAU); ctx.fill();
+      }
+      gbTube(off(1, 2.2), .7, ...MET);   // a chrome hydraulic line
+    };
+    // ---------------- the head ----------------
+    const head = () => {
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha); ctx.scale(HS, HS);
+      const look = clamp((P_.x - (x + hx)) / 50, -1.2, 1.2), lookY = clamp((P_.y - (y + hy)) / 120, -.3, 1);
+      const jy = 7 + J, faceLit = lit('face'), eyeOn = faceLit && !rest && !dead;
+      [[-7.5, -14, -4, -27], [7, -14.5, 3.5, -28]].forEach(([a, b, c, e]) => gbTube([[a, b], [(a + c) / 2 + (a > 0 ? 3 : -3), (b + e) / 2], [c, e]], 1.4, ...HOSE));   // cables into the back of the skull
+      [-1, 1].forEach(s => {   // hydraulic rams that work the jaw
+        const hx0 = s * 11.8, hy0 = -1.5, jx = s * 9.6, jyy = jy + 2.5, dx = jx - hx0, dy = jyy - hy0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+        gbRod(hx0, hy0, hx0 + ux * 6.5, hy0 + uy * 6.5, 3, ...MET2); gbRod(hx0 + ux * 6, hy0 + uy * 6, jx, jyy, 1.4, ...MET); gbBall(hx0, hy0, 1.9, ...MET);
+      });
+      if (J > 3) [-1, 1].forEach(s => {   // the cheeks, stretched down to the jaw until they tear
+        ctx.beginPath(); ctx.moveTo(s * 11.6, 2.5); ctx.quadraticCurveTo(s * (12.8 + J * .05), (2.5 + jy) / 2, s * 9.8, jy + 1.5); ctx.lineTo(s * 7.5, jy + .5); ctx.quadraticCurveTo(s * (9.2 + J * .02), (7 + jy) / 2, s * 8.6, 7); ctx.closePath();
+        const fg2 = ctx.createLinearGradient(s * 13, 0, s * 7.5, 0); fg2.addColorStop(0, '#3a332c'); fg2.addColorStop(.5, '#a39986'); fg2.addColorStop(1, '#5a3a34'); ctx.fillStyle = fg2; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .6; ctx.stroke();
+        ctx.strokeStyle = 'rgba(40,20,20,.55)'; ctx.lineWidth = .35; for (let k = 1; k < 4; k++) { const f = k / 4; ctx.beginPath(); ctx.moveTo(s * (11.6 - f * 3), 2.5 + f * 4.5); ctx.lineTo(s * (9.8 - f * 2.3), jy + 1.5 - f); ctx.stroke(); }
+        if (J > 18) { ctx.fillStyle = '#0a0204'; ctx.beginPath(); ctx.ellipse(s * 10.4, (7 + jy) / 2 + 2, .9, J * .12, 0, 0, TAU); ctx.fill(); }
+      });
+      if (J > .8) {   // inside the mouth: dark and wet, with a red lens deep in the throat
+        ctx.beginPath(); ctx.moveTo(-8.8, 7); ctx.quadraticCurveTo(0, 8.6, 8.8, 7); ctx.lineTo(7.8, jy + .5); ctx.lineTo(-7.8, jy + .5); ctx.closePath();
+        const mg = ctx.createRadialGradient(0, 7 + J * .55, 0, 0, 7 + J * .55, Math.max(5, J * .75)); mg.addColorStop(0, `rgb(${90 + 120 * glow * (.6 + .4 * pul) | 0},8,18)`); mg.addColorStop(.35, '#22030a'); mg.addColorStop(.8, '#070103'); mg.addColorStop(1, '#000');
+        ctx.fillStyle = mg; ctx.fill();
+        if (J > 6) { const ly = 7 + J * .58; gbSoft(0, ly, 7, '255,30,40', .35 * glow + .15); gbBall(0, ly, 1.9, '#ffe2e2', '#ff2638', '#4a0008'); }
+        ctx.fillStyle = '#3a1016'; ctx.beginPath(); ctx.moveTo(-8.8, 6.6); ctx.quadraticCurveTo(0, 8.2, 8.8, 6.6); ctx.lineTo(8.6, 7.8); ctx.quadraticCurveTo(0, 9.4, -8.6, 7.8); ctx.fill();   // gums
+        ctx.fillRect(-7.8, jy - .9, 15.6, 1.3);
+        for (let k = 0; k < 12; k++) {   // its own teeth up top, yellowed, a few gone, one replaced with steel
+          if (k === 3 || k === 10) continue;
+          const tx = -8 + k * 1.45, len = (k === 2 || k === 9) ? 3.7 : 2.3 + ((k * 7) % 3) * .35, ty = 7.6 + (1 - Math.abs(tx) / 8.8) * .6, mt = k === 7;
+          ctx.beginPath(); ctx.moveTo(tx - .62, ty); ctx.lineTo(tx + .62, ty); ctx.lineTo(tx + .42, ty + len - .5); ctx.quadraticCurveTo(tx, ty + len + .2, tx - .42, ty + len - .5); ctx.closePath();
+          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]);
+          ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .28; ctx.stroke();
+        }
+        for (let k = 0; k < 11; k++) {   // steel teeth in the iron jaw
+          const tx = -7.2 + k * 1.44, len = 2.5 + (k % 2) * .7;
+          ctx.beginPath(); ctx.moveTo(tx - .62, jy + .2); ctx.lineTo(tx + .62, jy + .2); ctx.lineTo(tx, jy - len); ctx.closePath();
+          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0); tg.addColorStop(0, MET[0]); tg.addColorStop(.5, MET[1]); tg.addColorStop(1, MET[2]); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .25; ctx.stroke();
+        }
+        if (J > 3.5) [-6, -2.4, 1.6, 5.4].forEach((sx, k) => {   // drool, stretched between the teeth
+          const cyc = (t + k * 37) % 150, y0 = 9.4, y1 = jy - 1.8;
+          ctx.lineWidth = .55;
+          if (cyc < 118) {
+            const bow = J * .13 + Math.sin(t * .05 + k) * .5, mx2 = sx * 1.1 + (k % 2 ? bow : -bow) * .4, my = (y0 + y1) / 2 + J * .12;
+            ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.quadraticCurveTo(mx2, my, sx + Math.sin(k * 2.1) * 1.2, y1); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = .18; ctx.beginPath(); ctx.moveTo(sx - .2, y0); ctx.quadraticCurveTo(mx2 - .2, my, sx + Math.sin(k * 2.1) * 1.2 - .2, y1); ctx.stroke();
+            const bu = (cyc / 118), bx = sx + (mx2 - sx) * 2 * bu * (1 - bu) + (Math.sin(k * 2.1) * 1.2) * bu * bu, by = y0 + (my - y0) * 2 * bu * (1 - bu) + (y1 - y0) * bu * bu;   // a bead sliding down it
+            ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.ellipse(bx, by, .5, .7, 0, 0, TAU); ctx.fill();
+          } else { const dl = (cyc - 118) / 32 * (J * .5); ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + dl); ctx.stroke(); ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.arc(sx, y0 + dl, .55, 0, TAU); ctx.fill(); }   // snapped, and sagging
+        });
+      }
+      // the lower jaw: an iron mandible with a patch of skin stitched over the chin
+      ctx.beginPath(); ctx.moveTo(-9.8, jy - .2); ctx.lineTo(9.8, jy - .2); ctx.lineTo(8.8, jy + 4.2); ctx.quadraticCurveTo(5, jy + 9.6, 0, jy + 10); ctx.quadraticCurveTo(-5, jy + 9.6, -8.8, jy + 4.2); ctx.closePath();
+      const jg = ctx.createRadialGradient(-3, jy + 1, .5, 0, jy + 3, 13); jg.addColorStop(0, '#c2bbc0'); jg.addColorStop(.45, '#5a535a'); jg.addColorStop(1, '#0e0c0f'); ctx.fillStyle = jg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .8; ctx.stroke();
+      gbSoft(0, jy + 13, 10, '200,16,26', .25 * glow);
+      const sk = ctx.createRadialGradient(-2.6, jy + 5.4, .2, -1.5, jy + 6.5, 4.6); sk.addColorStop(0, '#e2dccd'); sk.addColorStop(.6, '#a39b8c'); sk.addColorStop(1, '#4a443c');
+      ctx.fillStyle = sk; ctx.beginPath(); ctx.ellipse(-1.5, jy + 6.4, 4.2, 2.5, -.1, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2a1a16'; ctx.lineWidth = .4; ctx.stroke();
+      gbStitch([[-5.6, jy + 5.6], [-1.5, jy + 3.8], [2.6, jy + 5.6]]);
+      [[-7.4, jy + 1.6], [7.4, jy + 1.6], [-4, jy + 7.8], [4, jy + 7.8]].forEach(([a, b]) => gbBall(a, b, .7, '#e2dce0', '#6a636a', '#111'));
+      // the face: skin on the left, iron on the right
+      const fp = new Path2D(); fp.moveTo(0, -19); fp.bezierCurveTo(8, -19, 13.5, -13, 13.5, -6); fp.bezierCurveTo(13.5, -1, 13, 2, 11.6, 4.5); fp.quadraticCurveTo(10.6, 6.5, 8.8, 7.1); fp.quadraticCurveTo(0, 8.6, -8.8, 7.1); fp.quadraticCurveTo(-10.6, 6.5, -11.6, 4.5); fp.bezierCurveTo(-13, 2, -13.5, -1, -13.5, -6); fp.bezierCurveTo(-13.5, -13, -8, -19, 0, -19); fp.closePath();
+      const fg = ctx.createRadialGradient(-5, -9, 1, -2, -3, 22); fg.addColorStop(0, '#efe9dd'); fg.addColorStop(.3, '#c6bead'); fg.addColorStop(.68, '#887f72'); fg.addColorStop(1, '#38322c');
+      ctx.fillStyle = fg; ctx.fill(fp);
+      ctx.save(); ctx.clip(fp);
+      const pp = new Path2D(); pp.moveTo(.5, -20); pp.lineTo(15, -20); pp.lineTo(15, 8); pp.lineTo(6.5, 8); pp.lineTo(7, 4.2); pp.lineTo(3.6, 1.2); pp.lineTo(2.6, -3); pp.lineTo(3.4, -8.5); pp.lineTo(1.2, -12.5); pp.closePath();
+      ctx.strokeStyle = 'rgba(110,30,30,.45)'; ctx.lineWidth = 2.2; ctx.stroke(pp);   // raw skin along the seam
+      const pg = ctx.createRadialGradient(5, -12, 1, 6, -5, 18); pg.addColorStop(0, '#dcd6da'); pg.addColorStop(.35, '#7a737b'); pg.addColorStop(.8, '#24202a'); pg.addColorStop(1, '#0c0a0e'); ctx.fillStyle = pg; ctx.fill(pp);
+      ctx.strokeStyle = '#08060a'; ctx.lineWidth = .6; ctx.stroke(pp);
+      [[[8, -19.5], [9, -9.5], [14, -8.5]], [[9, -9.5], [7.6, 1.5]]].forEach(sm => { ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = .5; gbLine(sm); ctx.stroke(); ctx.save(); ctx.translate(.35, .35); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = .3; gbLine(sm); ctx.stroke(); ctx.restore(); });   // panel seams
+      [[4, -15.5], [10.8, -16], [12.4, -2], [5.6, 3.6]].forEach(([a, b]) => gbBall(a, b, .8, '#e6e0e4', '#6a636a', '#111'));
+      gbStitch([[1.2, -12.5], [3.4, -8.5], [2.6, -3], [3.6, 1.2], [7, 4.2]]);
+      ctx.strokeStyle = 'rgba(12,8,6,.55)'; ctx.lineWidth = 4.5; ctx.stroke(fp);   // shadow round the edge: the head is round, not flat
+      gbSoft(0, 11, 17, '200,16,26', .18 + .3 * glow * (.5 + .5 * pul));   // red light coming up out of the mouth
+      gbSoft(-6, -8.6, 6, '10,6,4', .55);   // brow shadow over the empty socket
+      gbSoft(-8.6, .8, 3.6, '255,250,238', .32);   // cheekbone
+      gbSoft(-8.4, 4.6, 3.4, '20,12,10', .42);   // hollow cheek
+      gbSoft(-4.6, -13.6, 5, '255,252,244', .42);   // forehead sheen
+      ctx.strokeStyle = '#c9c5cd'; ctx.lineWidth = .4; for (let k = 0; k < 5; k++) { const sx = -10 + k * 2.2, sy = -14.6 - k * .9; ctx.beginPath(); ctx.moveTo(sx - .8, sy + .5); ctx.lineTo(sx - .8, sy - .3); ctx.lineTo(sx + .8, sy - .5); ctx.lineTo(sx + .8, sy + .3); ctx.stroke(); }   // scalp staples
+      ctx.strokeStyle = 'rgba(70,50,90,.35)'; ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(-12.6, -9); ctx.quadraticCurveTo(-11, -11, -11.6, -13); ctx.moveTo(-11.5, -10.4); ctx.lineTo(-9.6, -11.2); ctx.stroke();   // a vein at the temple
+      const cracks = [[[-11.8, -4], [-9.6, -2.6], [-10.2, .6], [-8.2, 2.2]], [[-3, -18.5], [-4, -15.8], [-2.8, -13.4]], [[-12.4, 2.6], [-10.6, 3.8]], [[-2.4, 4.8], [-4.2, 6.2]]];
+      cracks.slice(0, 1 + n).forEach(cr => { ctx.strokeStyle = 'rgba(25,15,12,.75)'; ctx.lineWidth = .4; gbLine(cr); ctx.stroke(); ctx.save(); ctx.translate(.3, .3); ctx.strokeStyle = 'rgba(255,250,240,.35)'; ctx.lineWidth = .25; gbLine(cr); ctx.stroke(); ctx.restore(); });
+      ctx.restore();
+      ctx.strokeStyle = '#050304'; ctx.lineWidth = .9; ctx.stroke(fp);
+      // the human side: a deep empty socket with one point of light at the bottom of it
+      const sk2 = ctx.createRadialGradient(-5.8, -4, 0, -5.8, -4, 6.6); sk2.addColorStop(0, '#000'); sk2.addColorStop(.48, '#000'); sk2.addColorStop(.72, 'rgba(28,20,16,.8)'); sk2.addColorStop(1, 'rgba(40,30,24,0)');
+      ctx.fillStyle = sk2; ctx.beginPath(); ctx.arc(-5.8, -4, 6.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(-5.8, -4, 3.2, 4, .22, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,248,236,.3)'; ctx.lineWidth = .45; ctx.beginPath(); ctx.ellipse(-5.8, -3.6, 4.2, 5, .22, .35, 2.4); ctx.stroke();   // the lower rim of the socket catching light
+      if (eyeOn) { const ex2 = -5.8 + look, ey2 = -3.4 + lookY * 1.2, pc = od ? '255,30,40' : '255,255,255'; gbSoft(ex2, ey2, 2.8, pc, .55); ctx.fillStyle = `rgb(${pc})`; ctx.beginPath(); ctx.arc(ex2, ey2, .75, 0, TAU); ctx.fill(); }
+      const tl = 3 + ((t + 20) % 100) / 100 * 9;   // a tear of oil
+      ctx.strokeStyle = '#060405'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5.2, -.2); ctx.quadraticCurveTo(-5.9, tl * .5, -6.4, tl); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = .25; ctx.beginPath(); ctx.moveTo(-5.5, .2); ctx.quadraticCurveTo(-6.2, tl * .5, -6.7, tl - .4); ctx.stroke();
+      gbBall(-6.4, tl + .4, .8, '#5a5658', '#0a0809', '#000');
+      // the machine side: a red lens that focuses on you
+      gbBall(5.8, -4, 4.7, '#8a8288', '#2c262b', '#08060a'); ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.arc(5.8, -4, 3.6, 0, TAU); ctx.fill();
+      const lx = 5.8 + look * .55, ly2 = -4 + lookY * .6;
+      if (eyeOn) {
+        gbSoft(lx, ly2, od ? 11 : 9, '255,24,40', od ? .5 : .32);
+        const lg = ctx.createRadialGradient(lx - .9, ly2 - 1, .1, lx, ly2, 3); lg.addColorStop(0, '#ffe8e8'); lg.addColorStop(.28, '#ff2a3c'); lg.addColorStop(.75, '#7a0010'); lg.addColorStop(1, '#1e0004'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly2, 3, 0, TAU); ctx.fill();
+      } else { const lg = ctx.createRadialGradient(lx - .9, ly2 - 1, .1, lx, ly2, 3); lg.addColorStop(0, '#6a4a4e'); lg.addColorStop(.5, '#2a0508'); lg.addColorStop(1, '#0a0002'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly2, 3, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = .35; for (let k = 0; k < 8; k++) { const q = k * TAU / 8 + t * (od ? .06 : .02); ctx.beginPath(); ctx.moveTo(5.8 + Math.cos(q) * 3.1, -4 + Math.sin(q) * 3.1); ctx.lineTo(5.8 + Math.cos(q) * 4.4, -4 + Math.sin(q) * 4.4); ctx.stroke(); }   // the focus ring turning
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(4.6, -5.4, .55, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#060404'; [[-1, 2.6, .35], [1, 2.6, -.35]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.ellipse(a, b, .55, 1.35, r, 0, TAU); ctx.fill(); });   // no nose, just the cavity
+      ctx.strokeStyle = 'rgba(255,250,240,.35)'; ctx.lineWidth = .4; ctx.beginPath(); ctx.moveTo(-.9, -2.4); ctx.lineTo(-.6, 1); ctx.stroke();
+      [-1, 1].forEach(s => {   // an old stitched cut out from each corner of the mouth, torn open when the jaw drops
+        ctx.strokeStyle = '#1e0e0e'; ctx.lineWidth = .55; ctx.beginPath(); ctx.moveTo(s * 8.8, 7); ctx.lineTo(s * 12, 1.6); ctx.stroke();
+        if (J < 10) gbStitch([[s * 8.8, 7], [s * 12, 1.6]]); else { ctx.fillStyle = '#0a0204'; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.arc(s * (8.8 + k * .8), 7 - k * 1.35, .35, 0, TAU); ctx.fill(); } }
+      });
+      if (od) { ctx.strokeStyle = `rgba(255,40,50,${.6 + .4 * pul})`; ctx.lineWidth = .7; gbLine([[-1, -19], [-2.6, -13.5], [-1.2, -8.5], [-3.4, -1.5], [-2.2, 3]]); ctx.stroke(); gbSoft(-2, -9, 5, '255,30,40', .25 + .2 * pul); }   // the skin has split and red light shows through
+      if (C && C.armored && (!I || it >= GI.clamp)) {   // a riveted iron muzzle bolted through both cheeks
+        const top = 3.2;
+        ctx.beginPath(); ctx.moveTo(-12.8, top); ctx.quadraticCurveTo(0, top - 2.4, 12.8, top); ctx.lineTo(12.6, top + 2.8); ctx.quadraticCurveTo(0, top + .4, -12.6, top + 2.8); ctx.closePath();
+        const mg2 = ctx.createLinearGradient(0, top - 2, 0, top + 3); mg2.addColorStop(0, '#cfc9cd'); mg2.addColorStop(.5, '#5a535a'); mg2.addColorStop(1, '#141116'); ctx.fillStyle = mg2; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .7; ctx.stroke();
+        for (let k = -2; k <= 2; k++) gbRod(k * 3.3, top + 1.6, k * 3.05, jy + 5.5, 1.3, ...MET);
+        ctx.beginPath(); ctx.moveTo(-9.8, jy + 2); ctx.quadraticCurveTo(0, jy + 12.6, 9.8, jy + 2); ctx.strokeStyle = '#050304'; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = '#6a636a'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = .4; ctx.stroke();
+        [-12.2, 12.2].forEach(a => { gbSoft(a, top + 1.3, 2.6, '60,10,10', .6); gbBall(a, top + 1.3, 1.3, ...MET); });
+      }
+      if (C && C.flash > 2 && !C.armored) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(fp); }
+      ctx.restore();
+      // long strings of drool hanging off the chin, swinging, letting go
+      [-1.8, 1.4].forEach((o, k) => {
+        const [cx0, cy0] = rot(o, jy + 9.6), cyc = (t + k * 71) % 160, maxL = 8 + J * .7, len = Math.min(cyc, 120) / 120 * maxL, wob = Math.sin(t * .05 + k * 2) * 2.2;
+        ctx.strokeStyle = 'rgba(206,222,210,.5)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.quadraticCurveTo(cx0 + wob * .3, cy0 + len * .6, cx0 + wob, cy0 + len); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = .22; ctx.beginPath(); ctx.moveTo(cx0 - .25, cy0); ctx.quadraticCurveTo(cx0 + wob * .3 - .25, cy0 + len * .6, cx0 + wob - .25, cy0 + len); ctx.stroke();
+        ctx.fillStyle = 'rgba(214,228,216,.62)'; ctx.beginPath(); ctx.ellipse(cx0 + wob, cy0 + len, 1, 1.4, 0, 0, TAU); ctx.fill();
+        if (cyc > 120) { const fy = cy0 + maxL + (cyc - 120) * (cyc - 120) * .05; if (y + fy < H) { ctx.beginPath(); ctx.ellipse(cx0 + wob, fy, .9, 1.3, 0, 0, TAU); ctx.fill(); } }
+      });
+      B._eyes = [rot(-5.8 + look, -3.4), rot(5.8, -4)].map(([a, b]) => [x + a, y + b]);
+    };
+    // draw it, back to front; during the entrance each part stays a silhouette until its moment
+    gbSil(!bodyOn, cables);
+    gbSil(!lit('arms'), arms);
+    gbSil(!lit('eyes'), stalks);
+    gbSil(!bodyOn, torso);
+    gbSil(!lit('eyes'), pods);
+    if (!I || it >= GI.neck) { neck(); gbSil(!lit('face'), head); }
     ctx.restore();
-    // its lights keep dying: every so often the whole thing drops into near-darkness except the eyes
-    const blackout = !dead && ((t % 160) < 4 || (od && (t % 61) < 2));
-    if (blackout) { ctx.fillStyle = 'rgba(0,0,0,.82)'; ctx.fillRect(x - 120, y - 70, 240, 130); [-1, 1].forEach(d => { ctx.fillStyle = od ? '#ff2030' : '#ffffff'; ctx.fillRect(Math.round(x + d * 6 + look), Math.round(y - 5 + lookY), 1, 1); }); }
+    if (pv) return;
+    // its lights keep dying: every so often everything drops into darkness except the eyes
+    const blackout = !dead && !I && ((t % 160) < 4 || (od && (t % 61) < 2));
+    if (blackout) {
+      ctx.fillStyle = 'rgba(0,0,0,.84)'; ctx.fillRect(0, y - 80, W, 200);
+      (B._eyes || []).forEach(([a, b], i) => { ctx.fillStyle = i ? '#ff2030' : od ? '#ff2030' : '#ffffff'; ctx.fillRect(Math.round(a), Math.round(b), i ? 2 : 1, i ? 2 : 1); });
+      [[L, -1], [R, 1]].forEach(([T, d]) => { if (T) { ctx.fillStyle = '#ff3040'; ctx.fillRect(Math.round(x + d * 38), Math.round(y + 14), 1, 1); } });
+    }
     // the screen itself tears and smears around it
-    const tearS = dead || B.clunk > 20 || (od && Math.random() < .2) || (C && C.flash > 4 && Math.random() < .5) || (t % 97) < 2;
+    const tearS = B.rvT > 0 || dead || B.clunk > 20 || (od && Math.random() < .2) || (C && C.flash > 4 && Math.random() < .5) || (!I && (t % 97) < 2);
     if (tearS && cv) {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      for (let k = 0; k < 4; k++) { const ty = Math.round((y - 40 + Math.random() * 90) * K), th = Math.round((2 + Math.random() * 6) * K), off = Math.round((Math.random() * 16 - 8) * K); if (ty > 0 && ty + th < cv.height) ctx.drawImage(cv, 0, ty, cv.width, th, off, ty, cv.width, th); }
-      ctx.globalAlpha = .35; ctx.globalCompositeOperation = 'lighter'; const sy0 = Math.max(0, Math.round((y - 50) * K)), shh = Math.round(110 * K);
+      for (let k = 0; k < 4; k++) { const ty = Math.round((y - 40 + Math.random() * 150) * K), th = Math.round((2 + Math.random() * 6) * K), off = Math.round((Math.random() * 16 - 8) * K); if (ty > 0 && ty + th < cv.height) ctx.drawImage(cv, 0, ty, cv.width, th, off, ty, cv.width, th); }
+      ctx.globalAlpha = .35; ctx.globalCompositeOperation = 'lighter'; const sy0 = Math.max(0, Math.round((y - 50) * K)), shh = Math.round(170 * K);
       if (sy0 + shh < cv.height) { ctx.filter = 'sepia(1) saturate(8) hue-rotate(-40deg)'; ctx.drawImage(cv, 0, sy0, cv.width, shh, Math.round(-2 * K), sy0, cv.width, shh); ctx.filter = 'none'; }   // a red ghost image, offset
       ctx.restore();
     }
-    if ((od || hot) && !dead) { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < (od ? 30 : 10); k++) ctx.fillRect(Math.round(x + rnd(-110, 110)), Math.round(y + rnd(-60, 70)), 1, 1); }   // VHS static
+    if ((od || hot) && !dead && !I) { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < (od ? 30 : 10); k++) ctx.fillRect(Math.round(x + rnd(-110, 110)), Math.round(y + rnd(-60, 130)), 1, 1); }   // VHS static
   };
   const BUPD = {gear: null, beest: beestUpd, beam: beamUpd, engine: engineUpd};
   const bossUpdate = () => {
-    if (G.bossSt && !BOSS && !G.bossDone && mode === 'play' && G.t >= 70) { spawnBoss(); if (AU.cur() !== SONGS['b_' + BOSS.kind + '1']) AU.play(SONGS['b_' + BOSS.kind + '1']); }
+    if (G.bossSt && !BOSS && !G.bossDone && mode === 'play' && G.t >= 70) { spawnBoss(); const s0 = BOSS.intro ? SONGS.b_gear0 : SONGS['b_' + BOSS.kind + '1']; if (AU.cur() !== s0) AU.play(s0); }
     if (!BOSS) return;
     const B = BOSS; B.t++;
     for (const p of foes) if (p.t === 'mech') { if (p.flash > 0) p.flash--; if (p.abCd > 0) p.abCd--; }
@@ -7661,6 +8005,7 @@ const COG = (() => {
       if (!B.dying) { foes = foes.filter(f => f.t !== 'mech'); dexMark('B_' + B.kind, W / 2, 130); G.bossDone = true; BOSS = null; AU.play(SONGS.clear, () => AU.play(song())); G.shake = 22; G.hs = 10; addScore(10000 * (B.lv + 1)); popup(W / 2, 90, BOSS_NAME[B.kind] + ' DOWN!', '#ffd23f', 110); popup(W / 2, 106, '+' + (10000 * (B.lv + 1)), '#ff4d8d', 110); AU.fx('bossdown'); burst(B.x, B.y, ['#ffffff', '#ffd23f', '#ff9a3c', '#c5cee6'], 60, 3.4); }
       bossFollow(); return;
     }
+    if (B.intro) { gearIntro(B); bossFollow(); return; }   // the Gearbox's long entrance
     if (B.y < B.ty) {   // on its way in
       B.y = Math.min(B.ty, B.y + 1.1);
       if (B.kind === 'beest') { B.th -= .05; } if (B.kind === 'engine') { B.rot += B.rs; engParts(B); }
@@ -7672,7 +8017,7 @@ const COG = (() => {
     bossFollow();
   };
   const mechHit = (e, dmg, pierce) => {   // pierce: Sparky's Tesla zap ignores a boss's shields (not its hard armour)
-    if (e.dead) return;
+    if (e.dead || (BOSS && BOSS.intro)) return;
     if (e.armored) { e.shf = 5; AU.fx('clink'); burst(e.x, e.y + 4, ['#c5cee6', '#5a7bd0'], 2, .8); return; }   // no flash: it took nothing
     if (BOSS && BOSS.kind === 'beest' && dmg > 0 && BOSS.pun) {   // hit the crank that's winding up a punch (or the head, once haywire) and you can jam it
       const pu = BOSS.pun.find(q => q.t < q.W && (e.part === 'C' ? BOSS.open : q.u === (e.part === 'L' ? -1 : 1)));
@@ -7765,7 +8110,7 @@ const COG = (() => {
     for (let q = 0; q < 6; q++) { const a = q * TAU / 6 + p.shf * .2; for (let t = -1; t <= 1; t++) ctx.fillRect(Math.round(x + Math.cos(a + t * .12) * r), Math.round(y + Math.sin(a + t * .12) * r), 1, 1); }
   };
   const aimHint = B => {
-    if (!(B.hullT > 0) || B.dying) return; B.hullT--;
+    if (!(B.hullT > 0) || B.dying || B.intro) return; B.hullT--;
     if (!((B.hullT >> 2) & 1)) return;
     ctx.fillStyle = '#ffd23f';
     for (const p of foes) if (p.t === 'mech' && !p.dead && !p.armored) {
@@ -7788,7 +8133,7 @@ const COG = (() => {
   const drawBossBar = () => {
     if (!BOSS && !(G.bossSt && !G.bossDone && mode === 'play')) return;
     let hp = 0, mx = 0; for (const f of foes) if (f.t === 'mech') { hp += Math.max(0, f.hp); mx += f.hpMax; }
-    if (!BOSS) return; if (!mx) mx = 1;
+    if (!BOSS || BOSS.intro) return; if (!mx) mx = 1;
     const w = 150, x0 = (W - w) >> 1, y0 = 26;
     const angry = BOSS.rage || (BOSS.open && BOSS.kind !== 'gear') || BOSS.grounded > 0;
     txt(BOSS_NAME[BOSS.kind] + ' MK-' + ROMAN[Math.min(BOSS.mk, 6)] + (BOSS.kind === 'gear' ? ' ' + GEAR_LBL[BOSS.gearN - 1] : ''), W / 2, y0 - 1, angry ? '#ff4f45' : '#ffd23f', 'center');
@@ -8571,12 +8916,12 @@ const COG = (() => {
     ['pump', 'PUMPY', 'A hydraulic cylinder that never skips leg day. The rod slams out on every stroke.'],
     ['saw', 'SAWBONES', 'A circular saw with angry eyebrows. The real ones rev up shaking, then rip straight at you.'],
     ['gauge', 'GAUGEY', 'A pressure gauge stuck in the red. Always one twitch away from going PSSH.'],
-    ['app', 'JOB APPLICATION', 'Shows up alone at the end of stage 5. Thirty-five hits to shred, and it never stops coming. Do not let it reach you.'],
     ['magnet', 'MAGGIE', 'A horseshoe magnet with a magnetic personality. Very attached to you, literally.'],
     ['B_beest', 'STRANDBEAST', 'Boss of stage 3. Walks on real Jansen linkage legs and punches with a scissor arm. Shoot its glowing crank to jam the punch.'],
     ['B_beam', 'MAX MOMENT', 'Boss of stage 7. A simply supported beam with a weight problem. Shoot the falling weights and find the gap in the moment wave.'],
     ['B_engine', 'BIG BANG', 'Boss of stage 11. Nine cylinders, one bad temper. Pop its valves and the hub cracks open.'],
-    ['B_gear', 'GEARBOX', 'The final boss, stage 15. Shifts up a gear as it takes damage. When the clutch glows blue, hold fire.']
+    ['B_gear', 'GEARBOX', 'The final boss, stage 15. Shifts up a gear as it takes damage. When the clutch glows blue, hold fire.'],
+    ['app', 'JOB APPLICATION', '']
   ];
   let DEX = {}, MENU = null, mbtns = [];
   const loadDex = () => { try { DEX = JSON.parse(localStorage.getItem('gg.cog.dex') || '{}') || {}; } catch (e) { DEX = {}; } };
@@ -8617,7 +8962,7 @@ const COG = (() => {
   };
   // boss portraits for the journal: the real boss drawing code, run on a stand-in boss and scaled down
   const fakeBoss = kind => {
-    const B = {kind, x: 112, y: 100, ty: 100, t: 0, lv: 0, mk: 0, agg: 1, open: false, dying: 0, rage: false};
+    const B = {kind, x: 112, y: 100, ty: 100, t: 0, lv: 0, mk: 0, agg: 1, open: false, dying: 0, rage: false, pv: true};
     if (kind === 'beest') Object.assign(B, {th: 0, pun: [], dy: 0, an: 0, blink: 0, sail: 0, wind: 0, stun: 0, zapT: 99, gust: 0, gdir: 1});
     if (kind === 'beam') Object.assign(B, {d: 4, sagL: 0, sagR: 0, stack: [0, 1, 2], drops: [], waves: [], face: 0, flap: 0, wind: 0});
     if (kind === 'engine') Object.assign(B, {rot: 0, gas: Array(9).fill(-99), arcs: [], stall: 0, rev: 0});
@@ -8634,7 +8979,7 @@ const COG = (() => {
     const B = PREV[kind] || (PREV[kind] = fakeBoss(kind)), sv = [BOSS, foes, P, parts];
     B.t = frameN; if (kind === 'beest') B.th -= .05; if (kind === 'engine') { B.rot += .012; if (!(frameN % 12)) B.gas[(frameN / 12 | 0) % 9] = frameN; }
     BOSS = B; foes = B.parts; P = P || {x: W / 2, y: 262, alive: true}; parts = [];
-    ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2], clip[3]); ctx.clip(); } ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-B.x, -B.y - (kind === 'beest' ? 22 : kind === 'beam' ? 0 : 4));
+    ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2], clip[3]); ctx.clip(); } ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-B.x, -B.y - (kind === 'beest' ? 22 : kind === 'beam' ? 0 : kind === 'gear' ? 30 : 4));
     try { drawBoss(); } catch (e) {}
     ctx.restore();
     [BOSS, foes, P, parts] = sv;
@@ -8714,7 +9059,7 @@ const COG = (() => {
     const list = ships ? cs : ENEMY_DEX, cols = ships ? 4 : 5, cw = ships ? 49 : 40, ch = ships ? 34 : 27, x0 = (W - cols * cw) / 2, y0 = 40;
     MENU.sel = Math.min(MENU.sel, list.length - 1);
     list.forEach((it, i) => {
-      const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * ch, on = i === MENU.sel;
+      const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * ch + (!ships && i >= 15 ? 7 : 0), on = i === MENU.sel;
       const known = ships ? it.open : !!DEX[it[0]], boss = !ships && it[0].startsWith('B_');
       ctx.fillStyle = on ? '#2b2152' : '#160f2c'; ctx.fillRect(cx + 1, cy + 1, cw - 2, ch - 2);
       if (on) { ctx.fillStyle = ships ? '#ffd23f' : '#ff4d8d'; ctx.fillRect(cx + 1, cy + 1, cw - 2, 1); ctx.fillRect(cx + 1, cy + ch - 2, cw - 2, 1); ctx.fillRect(cx + 1, cy + 1, 1, ch - 2); ctx.fillRect(cx + cw - 2, cy + 1, 1, ch - 2); }
@@ -8724,8 +9069,13 @@ const COG = (() => {
       else { const img = enemyImg(it[0]); if (img) { if (known) drawScaled(img, mx, my, 1); else blackout(img, mx, my, 1); } }
       mbtns.push({x: cx, y: cy, w: cw, h: ch, fn: () => { MENU.sel = i; AU.fx('tick'); }});
     });
+    if (!ships) {   // a border between the regular enemies and the bosses
+      const by = y0 + 3 * ch + 2, bw = cols * cw;
+      ctx.fillStyle = '#3a2152'; ctx.fillRect(x0, by, bw, 3); ctx.fillStyle = '#ff4d8d'; ctx.fillRect(x0, by + 1, bw, 1);
+      ctx.fillStyle = '#ffd23f'; [x0, x0 + bw - 3].forEach(a => ctx.fillRect(a, by, 3, 3));
+    }
     // the detail card
-    const dy = y0 + Math.ceil(list.length / cols) * ch + 6, it = list[MENU.sel];
+    const dy = y0 + Math.ceil(list.length / cols) * ch + 6 + (ships ? 0 : 7), it = list[MENU.sel];
     ctx.fillStyle = '#120d24'; ctx.fillRect(8, dy, W - 16, 262 - dy); ctx.fillStyle = '#3a2152'; ctx.fillRect(8, dy, W - 16, 1);
     if (it) {
       const bob = Math.round(Math.sin(frameN / 12) * 2), px = 34, py = dy + 24;
@@ -8744,7 +9094,7 @@ const COG = (() => {
         if (boss) { if (known) bossPreview(it[0].slice(2), px + 6, py + 4 + bob, it[0] === 'B_gear' ? .3 : .36, [9, dy + 1, 58, 262 - dy - 2]); else txt('?', px, py - 6, '#4a4470', 'center', 16); }
         else { const img = enemyImg(it[0]); if (img) { if (known) drawScaled(img, px, py + bob, 3); else blackout(img, px, py + bob, 3); } }
         txt(known ? it[1] : '???', 70, dy + 8, known ? '#ffffff' : '#7a6f9a', 'left', 8);
-        wrapTxt(known ? it[2] : (boss ? 'Beat this boss to fill in this page.' : 'Defeat one to fill in this page.'), 70, dy + 22, W - 82, known ? '#c9bde0' : '#7a6f9a');
+        if (!known || it[2]) wrapTxt(known ? it[2] : (boss ? 'Beat this boss to fill in this page.' : 'Defeat one to fill in this page.'), 70, dy + 22, W - 82, known ? '#c9bde0' : '#7a6f9a');
       }
     }
     const nK = ships ? cs.filter(x => x.open).length : ENEMY_DEX.filter(e => DEX[e[0]]).length;

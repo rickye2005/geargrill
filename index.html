@@ -6975,6 +6975,8 @@ const COG = (() => {
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   const bossKindOf = st => BOSS_KINDS[Math.floor((st - 3) / 4) % 4];
   const canHurt = () => P.alive && mode === 'play' && P.inv <= 0 && !(P.tc > 0) && !(P.dashInv > 0);
+  // timed fire rate hits harder than the old shots-on-screen limit did, so boss HP goes up to keep each fight about as long as before
+  const BOSS_HP = {beest: 1.35, beam: 1.25, engine: 1.4, gear: 1.15};
   const mkPart = (part, ox, oy, hp, hw, hh, armored) => ({t: 'mech', part, ox, oy, hp, hpMax: hp, hw, hh, st: 'mech', x: BOSS.x + ox, y: BOSS.y + oy, fo: 0, flash: 0, abCd: 0, armored: !!armored});
   const bp = k => foes.find(f => f.t === 'mech' && f.part === k && !f.dead);
   // pixel line and pixel-filled triangle, so the big machines stay as crisp as the sprites
@@ -7001,7 +7003,7 @@ const COG = (() => {
   const legAng = (u, sd, far, th) => { const ph = (u > 0 ? Math.PI : 0) + (far ? Math.PI / 2 : 0); return sd > 0 ? th + ph : Math.PI - (th + ph); };
 
   const spawnBoss = () => {
-    const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .03, H_ = v => Math.round(v * hm);
+    const st = G.stage, lv = Math.floor(st / 4), kind = bossKindOf(st), tier = TIER[shipId] || 0, hm = 1 + tier * .03, H_ = v => Math.round(v * hm * (BOSS_HP[kind] || 1));
     BOSS = {kind, x: W / 2, y: -50, ty: 60, t: 0, lv, mk: Math.floor((st - 3) / 16), agg: 1 - tier * .01, rage: false, dying: 0, open: false, fL: 70, fR: 110, fan: 60};
     if (kind === 'gear') { Object.assign(BOSS, {ty: 72, y: -80, y0: -80, intro: {t: 0}, nk: -30, jw: 2, armT: 470, vuln: 0, vulnMax: 330, lift: 0, gearN: 1, clunk: 0, clutch: 0, clutchOn: false, clutchT: 360, tossT: 200, lunge: null, lungeT: 60, grounded: 0, spinT: 0}); foes.push(mkPart('L', -38, 14, H_(10 + lv * 3), 12, 12), mkPart('R', 38, 14, H_(10 + lv * 3), 12, 12), mkPart('C', 0, -1, H_(42 + lv * 7), 20, 20, true)); }
     else if (kind === 'beest') {

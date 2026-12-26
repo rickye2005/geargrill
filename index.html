@@ -940,7 +940,7 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .mpinv p{margin:0}.mpinv div{display:flex;gap:10px}
 </style>
 <section id="view-dev" class="view" hidden>
-  <div class="sky slim"><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>Dev: question bank</h1><p class="lede">Every question, numbered. Click one to play it, Next steps through the list.</p></div></div>
+  <div class="sky slim"><div class="wrap"><button class="backb" aria-label="Back"><i></i>Back</button><h1>Dev: question bank</h1><p class="lede">New questions wait for your OK at the top. Below is every live question, numbered: click one to play it.</p></div></div>
   <div class="band"><div class="wrap solo" id="devw"></div></div>
 </section>
 <style>
@@ -974,9 +974,25 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
     </div>
   </div></div>
   <div class="band tsec"><div class="wrap solo"><div class="about">
-      <h2 class="tshead">What people say</h2>
-      <div class="tcar" id="tcar"><button class="tnav prev" data-tc="-1" aria-label="Previous testimony"><i></i></button><div class="ttrack" id="ttrack"></div><button class="tnav next" data-tc="1" aria-label="Next testimony"><i></i></button></div>
-      <div class="tdots" id="tdots"></div>
+      <h2 class="tshead">Submit your own question</h2>
+      <p class="qslede">Got grilled on something in an interview? Send it in. Good ones get added to the game for everyone.</p>
+      <form class="qsub" id="qsub" novalidate>
+        <div class="qsrow">
+          <label>Topic<select name="topic" id="qstopic"></select></label>
+          <label>Difficulty<select name="diff"><option value="e">Easy</option><option value="n" selected>Medium</option><option value="h">Hard</option></select></label>
+        </div>
+        <label>Question<textarea name="prompt" maxlength="500" rows="3" required placeholder="e.g. A cantilever's length doubles. What happens to its tip deflection?"></textarea></label>
+        <label>Right answer<input name="answer" maxlength="160" required autocomplete="off" placeholder="It goes up 8×"></label>
+        <fieldset><legend>Three wrong answers</legend>
+          <input name="w1" maxlength="160" required autocomplete="off" aria-label="Wrong answer 1" placeholder="It doubles">
+          <input name="w2" maxlength="160" required autocomplete="off" aria-label="Wrong answer 2" placeholder="It goes up 4×">
+          <input name="w3" maxlength="160" required autocomplete="off" aria-label="Wrong answer 3" placeholder="It stays the same">
+        </fieldset>
+        <label><span>Why is the right answer right? <span class="qopt">optional</span></span><textarea name="expl" maxlength="800" rows="2" placeholder="δ = FL³/3EI, so deflection goes with L³: 2³ = 8×."></textarea></label>
+        <label><span>Credit me as <span class="qopt">optional</span></span><input name="name" id="qsname" maxlength="40" autocomplete="nickname" placeholder="Your name or username"></label>
+        <label class="qshp" aria-hidden="true">Leave this empty<input name="site" tabindex="-1" autocomplete="off"></label>
+        <div class="qsact"><button class="qsbtn" type="submit">Send it in</button><p class="qsmsg" id="qsmsg" role="status" aria-live="polite"></p></div>
+      </form>
       <p class="abrk"><span id="brkgo" role="button" tabindex="0" aria-label="Take a break: play a hidden arcade game">take a break.</span></p>
   </div></div></div>
 </section>
@@ -991,6 +1007,44 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offse
 .acard span{font-size:16px;line-height:1.5;color:var(--muted)}
 .adisc{margin-top:26px!important;font-size:13px;line-height:1.5;color:var(--muted)}
 .tsec{border-top:3px solid #572b7e;background:linear-gradient(#1c0f2b,transparent 240px)}
+.qslede{margin:-6px 0 22px;color:var(--muted)}
+.qsub{display:grid;gap:16px;margin:0 0 34px}
+.qsub label,.qsub legend{display:grid;gap:8px;font:400 11px/1.4 "Press Start 2P",monospace;text-transform:uppercase;color:var(--ink)}
+.qsub .qopt{display:inline;font:400 16px/1 "VT323",monospace;text-transform:none;color:var(--muted);margin-left:6px}
+.qsub fieldset{display:grid;gap:10px;margin:0;padding:0;border:0}
+.qsub legend{margin-bottom:8px;padding:0}
+.qsub input,.qsub select,.qsub textarea{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:0;background:var(--panel);color:var(--ink);font:500 16px/1.45 "IBM Plex Sans",sans-serif;text-transform:none;box-shadow:inset 0 0 0 2px var(--ink);resize:vertical}
+.qsub input:focus,.qsub select:focus,.qsub textarea:focus{outline:none;box-shadow:inset 0 0 0 2px #38d6ff,0 0 0 3px rgba(56,214,255,.35)}
+.qsub .bad{box-shadow:inset 0 0 0 2px #ff4d6d}
+.qsrow{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.qshp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.qsact{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.qsbtn{min-height:52px;padding:0 26px;border:0;background:#ffd23f;color:#1f122b;font:400 14px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 3px #1f122b,0 6px 0 #b8860b}
+.qsbtn:hover{filter:brightness(1.06)}.qsbtn:active{transform:translateY(3px);box-shadow:0 0 0 3px #1f122b,0 3px 0 #b8860b}
+.qsbtn:disabled{opacity:.6;cursor:default}
+.qsmsg{margin:0;font:400 20px/1.2 "VT323",monospace;color:var(--muted)}.qsmsg.ok{color:#4ee08a}.qsmsg.err{color:#ff4d6d}
+@media (max-width:560px){.qsrow{grid-template-columns:1fr}}
+/* dev: the approval queue */
+.rvbox{margin:0 0 34px;padding:18px;background:var(--panel);box-shadow:0 0 0 3px #ffd23f}
+.rvhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rvhd h2{margin:0;font:400 16px/1.3 "Press Start 2P",monospace;color:#ffd23f}
+.rvgo{min-height:44px;padding:0 18px;border:0;background:#ffd23f;color:#1f122b;font:400 11px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 0 #b8860b}
+.rvgo:disabled{opacity:.45;cursor:default}
+.rvtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.rvtabs button{min-height:38px;padding:0 14px;border:0;background:var(--bg);color:var(--muted);font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 0 2px var(--muted)}
+.rvtabs button b{margin-left:6px;color:var(--ink)}
+.rvtabs button[aria-selected=true]{color:#1f122b;background:#38d6ff;box-shadow:none}.rvtabs button[aria-selected=true] b{color:#1f122b}
+.rvwarn{margin:0 0 12px;padding:10px 12px;background:rgba(255,77,109,.12);box-shadow:inset 3px 0 0 #ff4d6d;font-size:15px;line-height:1.45}
+.rvnone,.rvtip{margin:8px 0 0;color:var(--muted);font:400 18px/1.3 "VT323",monospace}
+.rvl em{font-style:normal;color:#ffd23f}
+.rvbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:#120a1d;box-shadow:0 0 0 3px #ffd23f}
+.rvid{font:400 11px/1.3 "Press Start 2P",monospace;color:#ffd23f}
+.rvst{padding:4px 8px;font:400 9px/1 "Press Start 2P",monospace;color:#1f122b;background:#b295c6}.rvst.approved{background:#4ee08a}.rvst.declined{background:#ff4d6d}
+.rvbtns{display:flex;gap:8px;margin-left:auto}
+.rvb{min-height:40px;padding:0 14px;border:0;font:400 10px/1 "Press Start 2P",monospace;text-transform:uppercase;cursor:pointer;color:#1f122b}
+.rvb.ok{background:#4ee08a;box-shadow:0 4px 0 #23864e}.rvb.no{background:#ff6b7f;box-shadow:0 4px 0 #a3283b}.rvb.cp{background:#2a1a3c;color:#f2f0ff;box-shadow:inset 0 0 0 2px #b295c6}
+.rvb:disabled{opacity:.5;cursor:default}
+
 .tshead{margin:0 0 18px;font:400 18px/1.3 "Press Start 2P",monospace}
 .tcar{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .ttrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;gap:24px;padding:6px 10px 14px}
@@ -2392,6 +2446,56 @@ const inS = (z, x, y) => {
 const shp = (z, cls) => z[0] === 'c' ? `<circle cx="${z[1]}" cy="${z[2]}" r="${z[3]}" class="${cls}"/>` : z[0] === 'e' ? `<ellipse cx="${z[1]}" cy="${z[2]}" rx="${z[3]}" ry="${z[4]}" class="${cls}"/>` : z[0] === 'r' ? `<rect x="${z[1]}" y="${z[2]}" width="${z[3]}" height="${z[4]}" class="${cls}"/>` : `<circle cx="${z[1]}" cy="${z[2]}" r="${(z[3] + z[4]) / 2}" class="${cls} ring" style="stroke-width:${z[4] - z[3]}px"/>`;
 // tension / compression badge just above (or below) a zone, spelled out so it can't be misread
 const zy = z => z[0] === 'c' || z[0] === 'e' || z[0] === 'a' ? z[2] : z[2] + z[4] / 2;
+// diagrams for the questions waiting approval (same 400 x 220 canvas as everything above)
+const rod2 = (x1, y1, x2, y2, w = 10) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${KK}" stroke-width="${w + 5}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ST}" stroke-width="${w}" stroke-linecap="round"/>`;
+const joint = (x, y, r = 7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" stroke="${KK}" stroke-width="3"/>`;
+const gearSvg = (cx, cy, r, lab, f = ST) => {
+  const n = Math.max(8, Math.round(r / 4.2)), pts = [];
+  for (let i = 0; i < n; i++) { const b = i * Math.PI * 2 / n, s = Math.PI * 2 / n; [[r - 4, -.5], [r + 4, -.24], [r + 4, .24], [r - 4, .5]].forEach(([rr, o]) => pts.push(`${(cx + Math.cos(b + o * s) * rr).toFixed(1)},${(cy + Math.sin(b + o * s) * rr).toFixed(1)}`)); }
+  return `<polygon points="${pts.join(' ')}" fill="${f}" stroke="${KK}" stroke-width="3" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="${Math.max(5, r * .22)}" fill="${ST2}" stroke="${KK}" stroke-width="3"/>` + (lab ? `<text x="${cx}" y="${cy + r * .62 + 5}" text-anchor="middle" style="font:700 15px 'IBM Plex Sans',sans-serif;fill:${KK}">${lab}</text>` : '');
+};
+const spin = (cx, cy, r, cw = true) => {   // a curved arrow showing which way something turns
+  const a0 = -2.4, a1 = -.9, x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r, x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+  const [sx, sy, ex, ey] = cw ? [x0, y0, x1, y1] : [x1, y1, x0, y0], ang = Math.atan2(ey - cy, ex - cx) + (cw ? Math.PI / 2 : -Math.PI / 2);
+  const hx = ex + Math.cos(ang) * 2, hy = ey + Math.sin(ang) * 2, px = Math.cos(ang + Math.PI / 2) * 7, py = Math.sin(ang + Math.PI / 2) * 7;
+  return `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}A${r} ${r} 0 0 ${cw ? 1 : 0} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${LD}" stroke-width="5"/><polygon points="${(hx + Math.cos(ang) * 12).toFixed(1)},${(hy + Math.sin(ang) * 12).toFixed(1)} ${(hx + px).toFixed(1)},${(hy + py).toFixed(1)} ${(hx - px).toFixed(1)},${(hy - py).toFixed(1)}" fill="${LD}"/>`;
+};
+const PLOT = (yl, xl, zeroY = 206) => `<path d="M46 14V206M46 ${zeroY}H384" fill="none" stroke="${KK}" stroke-width="3"/>` + tx(16, 30, yl) + tx(372 - (xl.length - 1) * 8, zeroY + 16 > 218 ? zeroY - 8 : zeroY + 16, xl);
+Object.assign(ART, {
+  truss2: () => rod2(60, 170, 200, 170) + rod2(200, 170, 340, 170) + rod2(200, 170, 200, 62) + rod2(60, 170, 200, 62) + rod2(200, 62, 340, 170)
+    + pinS(60, 177) + rollS(340, 177) + joint(60, 170) + joint(200, 170) + joint(340, 170) + joint(200, 62) + arrow(200, 4, 200, 50) + tx(212, 26, 'F'),
+  bracket2: () => hatch(18, 12, 32, 196) + rod2(50, 50, 300, 50) + rod2(50, 170, 300, 50) + joint(50, 50) + joint(50, 170) + joint(300, 50)
+    + `<line x1="300" y1="57" x2="300" y2="118" stroke="${KK}" stroke-width="3"/>` + rc(276, 118, 48, 40, ST2) + tx(292, 144, 'W'),
+  ibeamx: () => rc(110, 30, 180, 26) + rc(188, 56, 24, 108) + rc(110, 164, 180, 26)
+    + `<path d="M78 110H322" stroke="#4d7cff" stroke-width="2" stroke-dasharray="7 6"/>` + `<text x="330" y="115" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#4d7cff">NA</text>`
+    + arrow(360, 50, 360, 170) + tx(368, 116, 'V'),
+  rollw: () => hatch(16, 190, 368, 16) + `<circle cx="200" cy="110" r="74" fill="none" stroke="${KK}" stroke-width="16"/><circle cx="200" cy="110" r="74" fill="none" stroke="#3a3f5c" stroke-width="10"/><circle cx="200" cy="110" r="64" fill="${ST}" stroke="${KK}" stroke-width="3"/>`
+    + [0, 1, 2, 3, 4].map(i => { const a = i * Math.PI * 2 / 5 - Math.PI / 2; return `<line x1="200" y1="110" x2="${(200 + Math.cos(a) * 60).toFixed(1)}" y2="${(110 + Math.sin(a) * 60).toFixed(1)}" stroke="${ST2}" stroke-width="6"/>`; }).join('')
+    + `<circle cx="200" cy="110" r="10" fill="${ST2}" stroke="${KK}" stroke-width="3"/>` + spin(200, 110, 96) + arrow(300, 110, 372, 110) + tx(378, 116, 'v'),
+  geartrain: () => gearSvg(80, 112, 50, 'A', '#ffd9a8') + gearSvg(156, 112, 26, 'B') + gearSvg(222, 112, 40, 'C') + gearSvg(296, 112, 34, 'D') + spin(80, 112, 64) + `<text x="80" y="198" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">motor</text>`,
+  beltdrive: () => {
+    const belt = 'M110 62L300 44A66 66 0 0 1 300 176L110 158A48 48 0 0 1 110 62Z';
+    return `<path d="${belt}" fill="none" stroke="${KK}" stroke-width="11" stroke-linejoin="round"/><path d="${belt}" fill="none" stroke="#4a4f6e" stroke-width="6" stroke-linejoin="round"/>`
+      + `<circle cx="110" cy="110" r="44" fill="${ST}" stroke="${KK}" stroke-width="3"/><circle cx="110" cy="110" r="9" fill="${ST2}" stroke="${KK}" stroke-width="3"/><circle cx="300" cy="110" r="62" fill="${ST}" stroke="${KK}" stroke-width="3"/><circle cx="300" cy="110" r="10" fill="${ST2}" stroke="${KK}" stroke-width="3"/>`
+      + spin(110, 110, 28) + `<text x="110" y="208" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">motor</text>`;
+  },
+  fourbar: () => hatch(70, 184, 260, 14) + `<polygon points="110,170 96,184 124,184" fill="${ST2}" stroke="${KK}" stroke-width="3"/><polygon points="290,170 276,184 304,184" fill="${ST2}" stroke="${KK}" stroke-width="3"/>`
+    + rod2(110, 170, 130, 135) + rod2(130, 135, 249, 57) + rod2(290, 170, 249, 57) + joint(110, 170) + joint(130, 135) + joint(249, 57) + joint(290, 170),
+  venturi2: () => `<path d="M20 58H128C160 58 176 92 200 92H230C254 92 272 58 304 58H380V162H304C272 162 254 128 230 128H200C176 128 160 162 128 162H20Z" fill="#cfe4ff" stroke="${KK}" stroke-width="3"/>`
+    + arrow(36, 110, 100, 110) + `<text x="40" y="100" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#2f5fd0">flow</text>` + arrow(316, 110, 372, 110),
+  // drawing questions
+  drawVp: () => rc(40, 30, 320, 12) + pinS(60, 42) + rollS(340, 42) + arrow(200, 0, 200, 28) + tx(210, 18, 'P')
+    + `<path d="M46 76V210M46 142H362" fill="none" stroke="${KK}" stroke-width="3"/><path d="M60 76V210M340 76V210" stroke="#9aa3c7" stroke-width="1.5" stroke-dasharray="4 5"/>` + tx(20, 92, 'V') + tx(366, 156, 'x') + tx(26, 148, '0'),
+  drawMc: () => hatch(28, 8, 32, 52) + rc(60, 28, 280, 12) + arrow(334, 0, 334, 26) + tx(346, 18, 'F') + MAX,
+  drawMw: () => hatch(28, 8, 32, 52) + rc(60, 30, 280, 12) + `<path d="M60 6H340" stroke="${LD}" stroke-width="3"/>` + [60, 100, 140, 180, 220, 260, 300, 340].map(x => `<path d="M${x} 6V22" stroke="${LD}" stroke-width="3"/><polygon points="${x - 5},20 ${x + 5},20 ${x},27" fill="${LD}"/>`).join('') + tx(352, 16, 'w') + MAX,
+  drawFv: () => PLOT('v', 't') + tx(26, 206, '0') + `<circle cx="70" cy="40" r="9" fill="${LD}" stroke="${KK}" stroke-width="2"/>` + tx(86, 46, 'dropped from rest'),
+  drawFh: () => PLOT('h', 't') + `<circle cx="52" cy="40" r="7" fill="${LD}" stroke="${KK}" stroke-width="2"/>` + tx(64, 34, 'let go') + `<text x="54" y="198" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">ground</text>`,
+  drawRes: () => PLOT('X', 'ω') + `<path d="M46 170H384" stroke="#2f5fd0" stroke-width="2" stroke-dasharray="8 6"/><text x="380" y="164" text-anchor="end" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#2f5fd0">static deflection</text>`
+    + `<path d="M200 206v8" stroke="${KK}" stroke-width="2"/><text x="200" y="200" text-anchor="middle" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#5b6390">ωₙ</text>`,
+  drawPd: () => PLOT('p', '') + `<text x="200" y="198" text-anchor="middle" style="font:700 15px 'IBM Plex Sans',sans-serif;fill:#14122b">depth →</text>` + `<path d="M46 160H384" stroke="#2f5fd0" stroke-width="2" stroke-dasharray="8 6"/><text x="384" y="154" text-anchor="end" style="font:700 13px 'IBM Plex Sans',sans-serif;fill:#2f5fd0">atmospheric</text>`
+    + `<path d="M60 206v8M340 206v8" stroke="${KK}" stroke-width="2"/><text x="60" y="200" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">surface</text><text x="340" y="200" text-anchor="middle" style="font:700 12px 'IBM Plex Sans',sans-serif;fill:#5b6390">bottom</text>`,
+  drawDc: () => PLOT('T', 'speed') + tx(26, 206, '0')
+});
 const lab = (z, t, cls, up = true) => {
   if (z[0] === 'a') return '';
   const word = t === 'T' ? 'TENSION' : 'COMPRESSION', w = word.length * 7.2 + 12, h = 15;
@@ -2541,7 +2645,198 @@ const DRAW = {
     }
   }
 };
+// graders for the drawing questions waiting approval
+const DLINE = pts => { const p = pts.slice().sort((a, b) => a[0] - b[0]), a = p[0], b = p[p.length - 1]; return {d: DRAW._dev(p, a, b), L: Math.hypot(b[0] - a[0], b[1] - a[1])}; };
+Object.assign(DRAW, {
+  vpoint: {
+    model: 'M60 142V102H200V182H340V142',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw the whole diagram, support to support.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 100 || x1 < 300) return [false, 'Draw from support to support.'];
+      const L = (yAt(90) + yAt(130) + yAt(170)) / 3, R = (yAt(230) + yAt(270) + yAt(310)) / 3;
+      const pos = L < 130 && R > 154, neg = L > 154 && R < 130;   // either sign convention is fine
+      if (!pos && !neg) return [false, Math.abs(L - 142) < 12 && Math.abs(R - 142) < 12 ? 'Shear isn\'t zero between the supports: each reaction is P/2, so the diagram sits off the zero line on both sides.' : 'The two halves sit on opposite sides of zero: +P/2 left of the load, −P/2 right of it.'];
+      if (Math.abs(yAt(90) - yAt(170)) > 22 || Math.abs(yAt(230) - yAt(310)) > 22) return [false, 'There\'s no load between a support and the center, so shear stays flat on each side. No slopes.'];
+      if (Math.abs(Math.abs(142 - L) - Math.abs(R - 142)) > 26) return [false, 'Make both halves the same size: each reaction is P/2.'];
+      let xj = null; for (let x = 110; x <= 290; x += 4) if ((yAt(x) - 142) * (yAt(x - 4) - 142) <= 0 && Math.abs(yAt(x) - yAt(x - 4)) > 0) { xj = x; break; }
+      if (xj == null || xj < 166 || xj > 234) return [false, 'The jump happens right under the load, at mid-span.'];
+      return [true, null];
+    }
+  },
+  mcant: {
+    model: 'M60 108L340 200',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw the diagram from the wall to the tip.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 95 || x1 < 305) return [false, 'Draw from the wall all the way to the tip.'];
+      if (yAt(x1) < 178) return [false, 'At the free tip there\'s nothing left to bend: the moment is zero there.'];
+      if (yAt(x0 + 4) > 150) return [false, 'The moment is biggest at the wall, where the lever arm is the whole length.'];
+      for (let x = x0 + 16; x <= x1; x += 16) if (yAt(x) < yAt(x - 16) - 10) return [false, 'It only shrinks moving out toward the tip.'];
+      const a = 200 - yAt(x0 + 4), m = 200 - yAt((x0 + x1) / 2);
+      if (Math.abs(m - a / 2) > a * .2) return [false, m < a / 2 ? 'Too curved. A single tip load gives a straight line: halfway out, the moment is half the wall value.' : 'Too full. A single tip load gives a straight line: halfway out, the moment is half the wall value.'];
+      return [true, null];
+    }
+  },
+  mcantw: {
+    model: 'M60 108Q200 200 340 200',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw the diagram from the wall to the tip.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 95 || x1 < 305) return [false, 'Draw from the wall all the way to the tip.'];
+      if (yAt(x1) < 180) return [false, 'At the free tip there\'s nothing left to bend: the moment is zero there.'];
+      if (yAt(x0 + 4) > 150) return [false, 'The moment is biggest at the wall: it carries the whole load at the longest average lever arm.'];
+      for (let x = x0 + 16; x <= x1; x += 16) if (yAt(x) < yAt(x - 16) - 10) return [false, 'It only shrinks moving out toward the tip.'];
+      const a = 200 - yAt(x0 + 4), m = 200 - yAt((x0 + x1) / 2);
+      if (m > a * .4) return [false, 'Too straight. Halfway out, both the load left to carry and its lever arm have halved, so the moment is only a quarter of the wall value. It curves, flattening out at the tip.'];
+      if (m < a * .06) return [false, 'Too saggy: halfway out the moment is still about a quarter of the wall value.'];
+      return [true, null];
+    }
+  },
+  fallv: {
+    model: 'M52 204L360 40',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw speed over time.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 95) return [false, 'Start at time zero, the moment it\'s let go.'];
+      if (yAt(x0) < 178) return [false, 'Dropped from rest: speed starts at zero.'];
+      if (x1 < 260) return [false, 'Keep going: show it falling for longer.'];
+      for (let x = x0 + 16; x <= x1; x += 16) if (yAt(x) > yAt(x - 16) + 8) return [false, 'Gravity never slows it on the way down: speed only goes up.'];
+      if (yAt(x1) > yAt(x0) - 60) return [false, 'It keeps speeding up the whole way down.'];
+      const {d, L} = DLINE(pts);
+      if (d > Math.max(20, L * .12)) return [false, 'Gravity adds the same 9.81 m/s every second, so speed climbs in a straight line, not a curve.'];
+      return [true, null];
+    }
+  },
+  fallh: {
+    model: 'M52 40Q200 40 330 204',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw height over time.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 95 || yAt(x0) > 72) return [false, 'Start at the top, where it\'s let go.'];
+      if (yAt(x1) < 184) return [false, 'Take it all the way down to the ground.'];
+      for (let x = x0 + 16; x <= x1; x += 16) if (yAt(x) < yAt(x - 16) - 8) return [false, 'It only falls: height never goes back up.'];
+      const t = (x1 - x0) / 3, first = yAt(x0 + t) - yAt(x0), last = yAt(x1) - yAt(x1 - t);
+      if (first > last * 1.1) return [false, 'That\'s backwards: it starts slow (from rest) and falls faster and faster.'];
+      if (first > last * .6) return [false, 'Close, but it isn\'t a straight line. It starts slow and speeds up, so the curve starts flat and bends steeper (a parabola).'];
+      return [true, null];
+    }
+  },
+  resonance: {
+    model: 'M50 170C120 166 168 124 200 44C232 124 280 186 372 198',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw the amplitude across the whole frequency range.'];
+      const {yAt, x0, x1, p} = DRAW._f(pts);
+      if (x0 > 95 || x1 < 300) return [false, 'Draw from low frequency all the way across.'];
+      if (Math.abs(yAt(x0) - 170) > 24) return [false, 'At very low frequency it just follows the force slowly: amplitude equals the static deflection (the dashed line).'];
+      const pk = p.reduce((a, b) => (b[1] < a[1] ? b : a));
+      if (pk[1] > 135) return [false, 'With light damping there\'s a big peak: much taller than the static deflection.'];
+      if (pk[0] < 150 || pk[0] > 248) return [false, 'The peak sits at the natural frequency, ωₙ.'];
+      if (yAt(x1) < 180) return [false, 'Well above ωₙ the mass can\'t keep up, so the amplitude drops below static and heads toward zero.'];
+      return [true, null];
+    }
+  },
+  pdepth: {
+    model: 'M60 160L340 62',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw pressure from the surface down to the bottom.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 95 || x1 < 300) return [false, 'Draw from the surface all the way to the bottom.'];
+      if (yAt(x0) > 182) return [false, 'Absolute pressure at the surface isn\'t zero: the air is already pressing on it. Start at atmospheric.'];
+      if (Math.abs(yAt(x0) - 160) > 20) return [false, 'At the surface the water is at atmospheric pressure. Start on the dashed line.'];
+      if (yAt(x1) > yAt(x0) - 40) return [false, 'Pressure grows with depth: every meter of water adds about 9.8 kPa.'];
+      const {d, L} = DLINE(pts);
+      if (d > Math.max(18, L * .1)) return [false, 'Water barely compresses, so p = p_atm + ρgh grows in a straight line. No curve.'];
+      return [true, null];
+    }
+  },
+  dcmotor: {
+    model: 'M50 50L350 204',
+    grade: pts => {
+      if (pts.length < 4) return [false, 'Draw torque across the whole speed range.'];
+      const {yAt, x0, x1} = DRAW._f(pts);
+      if (x0 > 90) return [false, 'Start at zero speed, on the torque axis.'];
+      if (yAt(x0) > 100) return [false, 'At zero speed (stall), a DC motor makes its MOST torque. Start high.'];
+      if (yAt(x1) < 188) return [false, 'At its no-load speed, torque falls all the way to zero. End on the speed axis.'];
+      for (let x = x0 + 16; x <= x1; x += 16) if (yAt(x) < yAt(x - 16) - 8) return [false, 'Torque only falls as speed rises.'];
+      const {d, L} = DLINE(pts);
+      if (d > Math.max(20, L * .1)) return [false, 'For a brushed DC motor it\'s a straight line: back-EMF grows with speed and cuts the current, so torque drops in proportion.'];
+      return [true, null];
+    }
+  }
+});
 const PTS = {e:30, n:50, h:70}, DN = {e:'Easy', n:'Medium', h:'Hard'};
+/* ---------- WAITING APPROVAL ----------
+   New questions land here first, numbered N###. They stay out of every game until the dev accepts them on the Dev page
+   (Waiting approval). Accepted ones go live for everyone; declined ones stay hidden. */
+const PEND = [
+/* statics */
+{n:'N001',d:'e',t:'Statics',q:'What does a fixed (built-in) support resist in 2D?',a:[['Two forces and a moment'],['Two forces only','That\'s a pin. A pin lets the beam rotate, so it can\'t take a moment.'],['One force only','That\'s a roller: one force, perpendicular to the surface.'],['A moment only','A fixed support also stops the beam sliding in both directions, so it gives two forces as well.']],x:'A fixed support stops sliding in x, sliding in y and rotation, so it gives 3 reactions: R_{x}, R_{y} and a moment. That\'s why a cantilever can stand with one support.'},
+{n:'N002',d:'n',t:'Statics',q:'Two truss members meet at a joint, not in a line, with no load or support at that joint. What force does each carry?',a:[['Zero'],['Equal and opposite forces','Two non-collinear forces can\'t cancel each other. Each has a component the other can\'t balance.'],['Half the nearest load each','A load elsewhere doesn\'t reach these members through this joint.'],['It depends on the angle','The angle doesn\'t matter: both must be zero.']],x:'Sum forces at the joint. With only two members at an angle and nothing else, the only way ΣF = 0 is if both forces are zero. Spotting zero-force members first makes trusses much quicker to solve.'},
+{n:'N003',d:'n',t:'Statics',q:'A box needs 100 N to start sliding across the floor. You stack an identical box on top. How much force does it take now?',a:[['About 200 N'],['Still 100 N','Friction doesn\'t depend on contact area, but it does depend on how hard the surfaces press together. That just doubled.'],['About 141 N','Friction scales linearly with the normal force, not with its square root.'],['About 400 N','Friction is F = μN. Double N, double F, not four times.']],x:'Static friction is F = μN. Stacking a second box doubles the normal force, so it takes about twice the force: 200 N.'},
+{n:'N004',d:'n',t:'Statics',q:'A 2 m crowbar sits on a fulcrum 0.2 m from the rock. You push 300 N down on the far end. About how much force reaches the rock?',a:[['2,700 N'],['3,000 N','That uses the whole 2 m as your lever arm. Your arm is only the part past the fulcrum: 1.8 m.'],['600 N','A lever multiplies force by the ratio of the arms, here 9×, not 2×.'],['33 N','That\'s backwards: the long arm is on your side, so the force at the rock goes up.']],x:'Take moments about the fulcrum: 300 N × 1.8 m = F × 0.2 m, so F = 2,700 N. The price is distance: the rock end moves 9× less than your hand.'},
+{n:'N005',d:'h',t:'Statics',q:'A ladder leans on a frictionless wall. As you climb higher, what happens to the friction force needed at the floor?',a:[['It increases'],['It decreases','Your weight\'s moment about the foot grows as you climb, and the wall has to push harder to balance it.'],['It stays the same','The normal force at the floor stays the same, but the friction needed doesn\'t.'],['It drops to zero at the top','At the top your weight has its biggest moment about the foot, so the wall push, and the friction, are biggest.']],x:'Moments about the foot: the wall\'s push has to balance your weight times your horizontal distance from the foot. Climbing raises that distance, so the wall pushes harder, and floor friction has to match it. That\'s why ladders slip near the top.'},
+{n:'N006',d:'h',t:'Statics',q:'A rope wraps 1.5 turns around a fixed post, with μ = 0.3. About how much load can a 100 N pull hold?',a:[['About 1,700 N'],['About 160 N','That treats 1.5 as radians. 1.5 turns is 3π ≈ 9.4 radians.'],['About 380 N','That grows the force linearly. The capstan equation is exponential: T_{2} = T_{1}e^{μθ}.'],['About 100 N','The post doesn\'t just redirect the rope: friction along the wrap adds a lot of holding force.']],x:'Capstan equation: T_{2} = T_{1}e^{μθ} = 100 × e^{0.3 × 9.42} ≈ 100 × 17 ≈ 1,700 N. Every extra turn multiplies the holding force again, which is how sailors hold big loads by hand.'},
+{n:'N007',d:'h',t:'Statics',q:'Three non-parallel forces hold a body in equilibrium. What must be true about their lines of action?',a:[['They all pass through one point'],['They all pass through the center of mass','Only if gravity is one of them. In general they meet at some point, which needn\'t be the center of mass.'],['They form an equilateral triangle','The force vectors close into a triangle tip to tail, but of any shape.'],['Two must be perpendicular','Any angles work, as long as the lines meet at one point.']],x:'Take moments about the point where two of the lines cross: those two have no moment there, so the third must also pass through it. Otherwise it would leave a net moment. That\'s the three-force member rule.'},
+{n:'N008',d:'n',t:'Statics',q:'A triangular load rises from zero to w over a beam length L. For finding the reactions, where does its resultant act?',a:[['L/3 from the high end'],['At mid-span','That\'s for a uniform load. A triangle has more load near its high end.'],['L/3 from the zero end','That\'s the wrong side: the resultant sits closer to where the load is heaviest.'],['At the high end','The load is spread out, so its resultant sits inside the triangle, at its centroid.']],x:'Replace it with one force of wL/2 (the triangle\'s area) at the triangle\'s centroid: L/3 from the high end, 2L/3 from the zero end.'},
+{n:'N009',d:'n',t:'Statics',type:'spot',art:'truss2',q:'Load at the top joint. Click the member that carries zero force.',hit:[['r',190,74,20,86]],near:[{s:['c',130,116,22],m:'This diagonal carries the load down toward the left support. It\'s in compression.'},{s:['c',270,116,22],m:'This diagonal carries the load down toward the right support. It\'s in compression.'},{s:['r',84,160,96,22],m:'The bottom chord stops the supports being pushed apart. It\'s in tension.'},{s:['r',220,160,96,22],m:'The bottom chord stops the supports being pushed apart. It\'s in tension.'}],x:'Look at the bottom-middle joint: two chord members in a straight line, plus the vertical, and no load there. Sum forces vertically: only the vertical has a vertical component, so its force is zero. The load at the top goes straight into the two diagonals.',miss:'That member carries load. Look for a joint where two members are in line and nothing else pushes on it.'},
+{n:'N010',d:'e',t:'Statics',type:'spot',art:'bracket2',q:'Wall bracket holding a weight. Click the member in compression.',hit:[['c',110,141,18],['c',175,110,18],['c',240,79,18]],near:[{s:['r',72,40,210,20],m:'The top member holds the tip up by pulling back on the wall. It\'s in tension.'}],x:'The weight tries to swing the tip down and away from the wall. The top member pulls the tip back toward the wall (tension). The diagonal strut pushes up and out to hold it (compression). That\'s the one that has to be checked for buckling.',miss:'Click one of the two members.'},
+/* mechanics of materials */
+{n:'N011',d:'e',t:'Mechanics of materials',q:'A rod\'s length doubles. Same load, same material, same cross-section. What happens to how much it stretches?',a:[['It doubles'],['It stays the same','Stress and strain stay the same, but strain acts over twice the length.'],['It quadruples','δ = {{FL|AE}} is linear in length.'],['It halves','A longer rod stretches more, not less.']],x:'δ = {{FL|AE}}. Same stress and strain, but twice as much material stretching, so twice the elongation.'},
+{n:'N012',d:'n',t:'Mechanics of materials',q:'You double a solid shaft\'s diameter. How much stiffer does it get in torsion?',a:[['16×'],['2×','Torsional stiffness goes with J, and J goes with d^{4}, not d.'],['4×','That\'s how the cross-section area grows. J grows with d^{4}.'],['8×','d^{3} is how torsional strength scales (stress). Stiffness goes with J ∝ d^{4}.']],x:'Twist angle is θ = {{TL|GJ}}, and J = {{πd^{4}|32}}. Double d and J goes up 2^{4} = 16×. Strength (max shear) only goes up 8×, since τ = {{16T|πd^{3}}}.'},
+{n:'N013',d:'n',t:'Mechanics of materials',q:'What\'s the best way to make a beam stiffer for the same weight?',a:[['Make it deeper'],['Use a higher-strength steel','All steels have about the same E (≈ 200 GPa). Strength stops it yielding but doesn\'t reduce deflection.'],['Make it wider','I grows linearly with width but with the cube of depth. Width is the weak lever.'],['Heat-treat it','Heat treatment changes strength and hardness, not stiffness.']],x:'Deflection goes with {{1|EI}}, and for a rectangle I = {{bh^{3}|12}}. Moving material away from the neutral axis (more depth, or an I-shape) raises I fast for the same mass.'},
+{n:'N014',d:'h',t:'Mechanics of materials',q:'A cantilever with a tip load is made twice as long. What happens to its max bending stress and its tip deflection?',a:[['Stress 2×, deflection 8×'],['Stress 4×, deflection 8×','Max moment is F × L, so stress only doubles.'],['Stress 2×, deflection 4×','Tip deflection is {{FL^{3}|3EI}}, so it goes with L^{3}.'],['Both double','Deflection grows much faster than stress: L^{3} vs L.']],x:'M_{max} = FL, so σ = {{Mc|I}} doubles. δ = {{FL^{3}|3EI}}, so deflection goes up 2^{3} = 8×. Long cantilevers usually fail the deflection check before the strength check.'},
+{n:'N015',d:'n',t:'Mechanics of materials',q:'Steel and aluminum rods, same size, carry the same tensile load. Which is true?',a:[['Same stress, aluminum stretches about 3× more'],['Aluminum has higher stress','Stress is load over area. Same load, same area, same stress.'],['Steel stretches more','Steel is about 3× stiffer (200 vs 70 GPa), so it stretches less.'],['Same stress and same stretch','Stretch depends on E, and aluminum\'s E is about a third of steel\'s.']],x:'σ = {{F|A}} doesn\'t care about the material. Strain is σ/E, and E_{steel} ≈ 200 GPa vs E_{Al} ≈ 70 GPa, so aluminum strains about 3× more.'},
+{n:'N016',d:'n',t:'Mechanics of materials',q:'A crack is growing from the edge of a plate. Why do engineers sometimes drill a small hole right at the crack tip?',a:[['It blunts the tip, lowering the stress there'],['It removes the cracked material','The hole is tiny. The crack is still there. What changes is the tip shape.'],['It relieves residual stress','That\'s what heat treatment does. The hole works on the stress concentration.'],['It lets you see if the crack grows','Inspection is a side benefit. The main point is stopping it.']],x:'A crack tip is almost infinitely sharp, so the stress concentration is huge. A drilled hole replaces it with a round edge of known radius, dropping K_{t} to about 3. That often stops the crack growing ("crack arrest").'},
+{n:'N017',d:'h',t:'Mechanics of materials',type:'spot',art:'ibeamx',q:'I-beam cross-section carrying a vertical shear force V. Click where the transverse shear stress is highest.',hit:[['r',188,98,24,24]],near:[{s:['r',110,30,180,14],m:'That\'s where BENDING stress peaks. Transverse shear is zero at the top and bottom surfaces.'},{s:['r',110,176,180,14],m:'That\'s where BENDING stress peaks. Transverse shear is zero at the top and bottom surfaces.'},{s:['r',188,58,24,14],m:'Close: shear is high in the web, but it keeps rising until the neutral axis.'}],x:'τ = {{VQ|It}}. At the neutral axis Q (the first moment of the area above it) is largest, and the thin web makes t small, so shear peaks in the web at the neutral axis. The flanges take the bending; the web takes the shear.',miss:'Shear stress is lower there. It\'s zero at the outer surfaces and highest where Q is biggest and the section is thinnest.'},
+{n:'N018',d:'n',t:'Mechanics of materials',type:'draw',art:'drawVp',grade:'vpoint',q:'Simply supported beam, point load at mid-span. Draw the shear force diagram.',ans:'flat at +P/2 to the load, a jump down to −P/2, flat to the end',x:'Each support takes P/2. Shear stays at +P/2 until the load, jumps down by P under it, then stays at −P/2 to the other support. No load in between means no slope.'},
+{n:'N019',d:'e',t:'Mechanics of materials',type:'draw',art:'drawMc',grade:'mcant',q:'Cantilever with a tip load. Draw how big the bending moment is along the beam.',ans:'a straight line, biggest at the wall, down to zero at the tip',x:'At any point, M = F × (distance to the tip). That\'s a straight line: F × L at the wall, zero at the free end. It\'s the diagram behind "a cantilever cracks at the wall".'},
+{n:'N020',d:'n',t:'Mechanics of materials',type:'draw',art:'drawMw',grade:'mcantw',q:'Same cantilever, now a uniform load along its whole length. Draw how big the bending moment is.',ans:'a curve, wL²/2 at the wall, flattening out to zero at the tip',x:'At distance s from the tip, the load beyond is ws and it acts at s/2, so M = {{ws^{2}|2}}. That\'s a parabola: {{wL^{2}|2}} at the wall, a quarter of that halfway out, and flat as it reaches the tip.'},
+/* dynamics */
+{n:'N021',d:'e',t:'Dynamics',q:'A ball is thrown straight up. At the very top of its flight, what is its acceleration?',a:[['9.81 m/s² downward'],['Zero','Its velocity is zero for an instant, but gravity is still pulling on it.'],['9.81 m/s² upward','Gravity always pulls down.'],['It depends on how hard it was thrown','Without air drag, the acceleration is g the whole flight.']],x:'Velocity is zero at the top, but acceleration is the rate velocity changes, and gravity keeps changing it. It\'s g downward the entire flight.'},
+{n:'N022',d:'n',t:'Dynamics',q:'A wheel rolls without slipping at speed v. How fast is the top of the wheel moving over the ground?',a:[['2v'],['v','That\'s the axle. The top also moves forward relative to the axle as the wheel spins.'],['Zero','That\'s the point touching the ground.'],['√2 v','That\'s a point level with the axle, at the front or back of the wheel.']],x:'Rolling without slipping means the contact point is momentarily at rest, and the wheel pivots about it. Speed is proportional to distance from the contact point: 0 at the ground, v at the axle, 2v at the top.'},
+{n:'N023',d:'n',t:'Dynamics',q:'A car takes the same curve twice as fast. How much more sideways grip does it need?',a:[['4×'],['2×','Centripetal acceleration is v²/r, so it grows with the square of speed.'],['√2×','It goes the other way: v², not √v.'],['8×','The force goes with v², not v³.']],x:'a = {{v^{2}|r}}. Double v and the grip needed (m{{v^{2}|r}}) goes up 4×. That\'s why speed through corners matters so much.'},
+{n:'N024',d:'h',t:'Dynamics',q:'A spinning skater pulls her arms in and spins twice as fast. What happens to her rotational kinetic energy?',a:[['It doubles'],['It stays the same','Angular momentum is conserved. Kinetic energy isn\'t: she does work pulling her arms in.'],['It halves','Halving I doubles ω, and KE = {{1|2}}Iω^{2} ends up doubling.'],['It quadruples','ω doubles but I halves, so KE = {{1|2}}Iω^{2} only doubles.']],x:'With no outside torque, L = Iω is fixed. Spinning 2× faster means I halved. KE = {{L^{2}|2I}}, so halving I doubles KE. The extra energy comes from her muscles pulling her arms inward.'},
+{n:'N025',d:'n',t:'Dynamics',q:'Two carts collide head-on and stick together. What is conserved?',a:[['Momentum, but not kinetic energy'],['Momentum and kinetic energy','That\'s a perfectly elastic collision. Sticking together is the most inelastic case.'],['Kinetic energy only','Without outside forces, momentum is always conserved in a collision.'],['Neither','Momentum is still conserved: the collision forces are internal.']],x:'The forces between the carts are equal and opposite, so total momentum is conserved. Some kinetic energy turns into heat, sound and crushed metal, so KE drops.'},
+{n:'N026',d:'h',t:'Dynamics',q:'A motor feeds constant power into a flywheel, with no losses. How does the flywheel\'s speed grow with time?',a:[['As √t'],['Linearly with t','That\'s constant torque. At constant power, torque falls as speed rises (P = Tω).'],['As t^{2}','Speed grows slower over time, not faster.'],['Exponentially','Nothing makes it compound: energy just adds up steadily.']],x:'Constant power means kinetic energy grows linearly: {{1|2}}Iω^{2} = Pt. So ω ∝ √t. Fast at first, then slower, because torque drops as speed climbs.'},
+{n:'N027',d:'n',t:'Dynamics',q:'A robot arm link spins at a constant rate. How does the acceleration of its tip compare with a point halfway out?',a:[['Twice as much'],['The same','Every point has the same ω, but centripetal acceleration also depends on radius.'],['Four times as much','a = ω^{2}r is linear in r. Written as v^{2}/r it looks squared, but v grows with r too, so it\'s still linear.'],['Half as much','The tip is farther out, so its acceleration is bigger.']],x:'Constant spin, so there\'s only centripetal acceleration: a = ω^{2}r. Twice the radius, twice the acceleration. That\'s why payloads at the end of an arm see the biggest loads.'},
+{n:'N028',d:'n',t:'Dynamics',q:'On dry pavement, which stops a car in a shorter distance: locked, skidding wheels or ABS braking right at the edge of lockup?',a:[['ABS, at the edge of lockup'],['Locked wheels','A skidding tire uses kinetic friction, which is lower than the peak static friction ABS keeps.'],['They\'re the same','Same tires, different friction: static grip beats sliding grip.'],['It depends only on the car\'s mass','Mass cancels out: stopping distance is v^{2}/(2μg).']],x:'A rolling tire grips with static friction; a skidding one slides with kinetic friction, which is lower. ABS holds the tire near peak grip, so it stops shorter (and you can still steer).'},
+{n:'N029',d:'n',t:'Dynamics',type:'spot',art:'rollw',q:'The wheel rolls to the right without slipping. Click the point on the wheel moving fastest.',hit:[['c',200,32,17]],near:[{s:['c',200,110,18],m:'The axle moves at the wheel\'s speed v. The top of the rim moves at 2v.'},{s:['c',200,188,17],m:'That point is touching the ground, so it\'s momentarily stopped. It\'s the slowest point, not the fastest.'}],x:'Rolling without slipping, the wheel pivots about the ground contact point. Speed is proportional to distance from that point: zero at the bottom, v at the axle, 2v at the top.',miss:'Points closer to the ground contact move slower. The fastest point is the one farthest from it.'},
+{n:'N030',d:'h',t:'Dynamics',type:'spot',art:'rollw',q:'Same wheel, rolling right without slipping. Click the point on the wheel that isn\'t moving at this instant.',hit:[['c',200,188,17]],near:[{s:['c',200,110,18],m:'The axle moves forward at v the whole time.'},{s:['c',200,32,17],m:'That\'s the fastest point: 2v.'}],x:'"Without slipping" means the rim doesn\'t slide on the ground, so the point touching the ground has zero velocity at that instant. The whole wheel is pivoting about it.',miss:'That point is moving. Only one point on a rolling wheel is momentarily at rest.'},
+{n:'N031',d:'e',t:'Dynamics',type:'draw',art:'drawFv',grade:'fallv',q:'A ball is dropped from rest. Ignoring air drag, draw its speed over time until it lands.',ans:'a straight line rising from zero',x:'Gravity adds 9.81 m/s of speed every second, so v = gt: a straight line from zero. The slope of the line is g.'},
+{n:'N032',d:'n',t:'Dynamics',type:'draw',art:'drawFh',grade:'fallh',q:'Same dropped ball. Draw its height over time until it hits the ground.',ans:'starts flat at the top, then curves down faster and faster',x:'h = h_{0} − {{1|2}}gt^{2}: a parabola. It leaves the top at zero speed, so the curve starts flat, then gets steeper as it speeds up.'},
+/* vibrations */
+{n:'N033',d:'n',t:'Vibrations',q:'A washing machine shakes hard at one spin speed, then calms down at full speed. Why?',a:[['It passes through resonance on the way up'],['The drum is only unbalanced at medium speed','The unbalance is the same at every speed. What changes is how the machine responds to it.'],['The motor is weakest at medium speed','Motor torque has nothing to do with the shaking.'],['Damping goes up at high speed','Damping doesn\'t switch on. Well above resonance, the mass simply can\'t follow the fast forcing.']],x:'The unbalanced load shakes the machine at the spin frequency. When that matches the machine\'s natural frequency on its suspension, the response peaks. Above it, the response drops again.'},
+{n:'N034',d:'h',t:'Vibrations',q:'Above what frequency do vibration isolation mounts start reducing the force sent to the floor?',a:[['√2 × the natural frequency'],['At the natural frequency','At ω_{n} the mounts make things much worse: that\'s resonance.'],['2 × the natural frequency','Isolation starts a bit lower, at √2 ω_{n}. Above 2ω_{n} it\'s just working better.'],['At any frequency','Below √2 ω_{n}, a spring mount passes on as much force as a rigid mount, or more.']],x:'Transmissibility drops below 1 only when the forcing frequency is above √2 × ω_{n}. So isolators are made soft, to put ω_{n} well below the running speed.'},
+{n:'N035',d:'n',t:'Vibrations',type:'draw',art:'drawRes',grade:'resonance',q:'A lightly damped spring-mass is shaken by a force of fixed size. Draw its amplitude as the forcing frequency sweeps up.',ans:'starts at the static deflection, peaks at ωₙ, then drops toward zero',x:'Very slow forcing just deflects it statically. Near ω_{n} it resonates, and with light damping the peak is tall. Far above ω_{n} the mass can\'t keep up, so the amplitude falls toward zero.'},
+/* fluids */
+{n:'N036',d:'e',t:'Fluids',q:'Water flows through a pipe that narrows to half its diameter. How does its speed change?',a:[['It goes up 4×'],['It doubles','The area is what matters: half the diameter is a quarter of the area.'],['It stays the same','The same flow has to fit through a smaller area, so it speeds up.'],['It halves','That\'s backwards: narrower means faster.']],x:'Continuity: Q = Av stays the same. Half the diameter is a quarter of the area, so the speed goes up 4×.'},
+{n:'N037',d:'n',t:'Fluids',q:'Where in a pumping system is cavitation most likely?',a:[['Where pressure is lowest, like the pump inlet'],['At the pump outlet','That\'s the highest pressure in the system. Bubbles collapse there, but they form where pressure is low.'],['Where the flow is slowest','Slow flow usually means higher pressure, not lower.'],['At the bottom of the tank','More water above means more pressure, which suppresses bubbles.']],x:'Cavitation happens where local pressure falls below the liquid\'s vapor pressure, so it boils into bubbles. Pump inlets, valve throats and propeller tips are the usual spots. That\'s why pumps need enough NPSH at the inlet.'},
+{n:'N038',d:'h',t:'Fluids',q:'Laminar flow in a pipe. Same flow rate, but you double the pipe diameter. What happens to the pressure drop?',a:[['It drops to 1/16'],['It halves','Pressure drop is very sensitive to diameter: Δp ∝ {{1|d^{4}}}.'],['It drops to 1/4','That\'s the change in area. Laminar pressure drop goes with d^{4}.'],['It drops to 1/8','Close, but it\'s d^{4} for laminar flow (Hagen–Poiseuille).']],x:'Hagen–Poiseuille: Δp = {{128μLQ|πd^{4}}}. Double the diameter and Δp drops 2^{4} = 16×. Upsizing a line is the most effective way to cut pumping losses.'},
+{n:'N039',d:'e',t:'Fluids',type:'spot',art:'venturi2',q:'Water flows left to right through this tube. Click where the pressure is lowest.',hit:[['r',192,94,46,32]],near:[{s:['r',28,64,80,92],m:'The wide inlet is where the water is slowest, so its pressure is higher.'},{s:['r',312,64,60,92],m:'The water slows back down after the throat, so pressure recovers here.'}],x:'Same flow through a smaller area means faster water (continuity). By Bernoulli, where the speed goes up, the pressure goes down. So the narrow throat has the lowest pressure. That\'s how a venturi meter works.',miss:'The pressure is higher there. Look for where the water moves fastest.'},
+{n:'N040',d:'n',t:'Fluids',type:'draw',art:'drawPd',grade:'pdepth',q:'An open tank of water. Draw the absolute pressure from the surface down to the bottom.',ans:'starts at atmospheric, rises in a straight line with depth',x:'p = p_{atm} + ρgh. At the surface it\'s already atmospheric, not zero, and it climbs in a straight line, about 9.8 kPa per meter of water.'},
+/* thermo */
+{n:'N041',d:'n',t:'Thermodynamics',q:'A fridge runs with its door open inside a sealed, insulated room. What happens to the room temperature?',a:[['It slowly rises'],['It drops','The fridge just moves heat from its inside to its back coils, both in the same room. Meanwhile its motor adds heat.'],['It stays the same','The compressor\'s electrical work ends up as heat in the room.'],['It drops, then rises','There\'s no cooling phase for the room as a whole: the net effect is heating from the start.']],x:'Energy balance on the room: the only thing crossing its walls is electricity, and it all ends up as heat. So the room warms up, even though air near the open door feels cold.'},
+/* machine design and mechanisms */
+{n:'N042',d:'n',t:'Machine design',q:'Two identical springs of stiffness k. What\'s the combined stiffness in series, and in parallel?',a:[['k/2 in series, 2k in parallel'],['2k in series, k/2 in parallel','That\'s backwards. In series each spring sees the full load and both stretch, so it\'s softer.'],['k for both','The arrangement changes the stiffness a lot.'],['2k for both','Only the parallel arrangement shares the load and stiffens.']],x:'In parallel both springs share the load: k_{total} = k + k = 2k. In series both carry the full load and their stretches add: {{1|k_{t}}} = {{1|k}} + {{1|k}}, so k_{t} = k/2.'},
+{n:'N043',d:'n',t:'Machine design',q:'A shaft runs on two bearings and warms up in service. Why is one bearing usually left free to slide axially?',a:[['So thermal growth doesn\'t load the bearings'],['To make assembly easier','It does help assembly, but the real reason is thermal growth.'],['To lower cost','A floating bearing isn\'t cheaper. It\'s there to avoid fighting expansion.'],['To let the shaft spin faster','Speed limits come from the bearing itself, not from axial freedom.']],x:'A warm shaft grows. If both bearings are fixed axially, that growth gets forced into the bearings as a big axial load and they fail early. One fixed bearing locates the shaft; the other floats.'},
+{n:'N044',d:'h',t:'Machine design',q:'Why do lead screws use ACME or trapezoidal threads instead of standard 60° V-threads?',a:[['Less friction from wedging, so more efficient'],['They\'re cheaper to cut','They\'re usually more expensive. They\'re chosen for performance.'],['They never back-drive','Whether a screw back-drives depends on lead angle and friction, not just the thread form.'],['They\'re finer, for precision','ACME threads are usually coarser. Precision comes from the lead accuracy.']],x:'A steep 60° flank wedges the nut sideways, raising friction. That\'s great for a fastener that shouldn\'t loosen, and bad for moving loads. ACME (29°) and trapezoidal (30°) flanks wedge less, so less torque goes into friction, and the thick root is strong.'},
+{n:'N045',d:'n',t:'Machine design',q:'What does Grashof\'s condition (s + l ≤ p + q) tell you about a four-bar linkage?',a:[['At least one link can rotate fully'],['It won\'t buckle','Grashof is about motion, not strength.'],['It moves at constant speed','A four-bar\'s output speed varies through the cycle either way.'],['It can\'t lock up','Linkages can still hit dead points, Grashof or not.']],x:'With s the shortest link and l the longest, s + l ≤ p + q means the shortest link can turn a full circle. Pinned to the ground, it\'s a crank driving a rocker; that\'s how windshield wipers work.'},
+{n:'N046',d:'h',t:'Machine design',q:'A single-start worm drives a 40-tooth wheel. Can you usually turn the wheel by hand to back-drive the worm?',a:[['Usually not: it\'s often self-locking'],['Yes, easily: any gear set can run backward','Most gear sets can, but a low-lead worm has so much sliding friction it locks.'],['Yes, at 40× the speed','The ratio is right, but friction usually stops it moving at all.'],['Only once it\'s worn in','Wear doesn\'t make it back-drivable in any reliable way.']],x:'A single-start worm has a small lead angle, so the wheel\'s push is mostly lost to friction on the worm\'s flanks. When the lead angle is below the friction angle, the set self-locks. Handy for lifts and hoists, though not something to rely on as a brake.'},
+{n:'N047',d:'n',t:'Machine design',q:'In a cam and spring-loaded follower, what makes the follower lose contact at high speed?',a:[['The return spring can\'t provide the needed deceleration'],['The cam is too small','Size doesn\'t cause it. The follower\'s acceleration at that speed does.'],['Too much friction','Friction isn\'t what pulls them apart. The follower flies off on its own inertia.'],['Too much lubricant','Oil doesn\'t push them apart. The follower flies off on its own inertia.']],x:'As the cam speeds up, the follower\'s accelerations grow with speed squared. Past the nose of the cam, the spring has to slow it down; when it can\'t, the follower leaves the cam ("float" or valve bounce in engines). The fixes are a stiffer spring or a lighter follower.'},
+{n:'N048',d:'n',t:'Gears',q:'Planetary gearset: ring held fixed, sun is the input, carrier is the output. What do you get?',a:[['A speed reduction, same direction'],['A speed increase','With the ring fixed, the carrier turns slower than the sun.'],['Reverse rotation','You get reverse when the carrier is held instead.'],['Direct drive, 1:1','1:1 is when any two members lock together.']],x:'With the ring fixed, the planets walk around inside it as the sun turns them, dragging the carrier along in the same direction, slower. The ratio is 1 + {{Z_{ring}|Z_{sun}}}, usually 3–10:1 in a compact package.'},
+{n:'N049',d:'e',t:'Machine design',q:'Why use a timing (toothed) belt instead of a flat belt?',a:[['It can\'t slip, so the shafts stay in sync'],['It runs at higher speed','Flat belts can run faster. Timing belts are about not slipping.'],['It never needs tension','It still needs some tension so the teeth stay engaged.'],['It\'s quieter than any belt','Timing belts can whine. They\'re chosen for positive drive.']],x:'Teeth mesh with the pulley grooves, so there\'s no slip or creep. That\'s why they drive camshafts, 3D-printer axes and robot joints, where position matters.'},
+{n:'N050',d:'e',t:'Gears',type:'spot',art:'geartrain',q:'The motor turns gear A, which drives the train. Click the gear that spins fastest.',hit:[['c',156,112,26]],near:[{s:['c',80,112,50],m:'A is the biggest gear, so it turns the slowest.'},{s:['c',222,112,40],m:'All gears in a simple train move at the same speed at their teeth, so the smallest gear turns fastest. C isn\'t the smallest.'},{s:['c',296,112,34],m:'All gears in a simple train move at the same speed at their teeth, so the smallest gear turns fastest. D isn\'t the smallest.'}],x:'Meshing teeth move together, so every gear in a simple train has the same pitch-line speed v = ωr. Smaller radius means higher rpm. B is smallest, so it spins fastest, no matter where it sits in the chain.',miss:'Click one of the gears.'},
+{n:'N051',d:'h',t:'Machine design',type:'spot',art:'beltdrive',q:'The motor pulley (left) turns clockwise and drives the right pulley. Click the tight side of the belt.',hit:[['r',140,150,140,32]],near:[{s:['r',140,38,140,32],m:'That\'s the slack side. The motor pushes belt out onto it. The tight side is the span being pulled into the motor pulley.'}],x:'A driving pulley hauls belt in on one side and pays it out on the other. Turning clockwise, the motor pulley\'s bottom edge moves left, so it\'s pulling the bottom span in toward itself. That span carries the high tension: the tight side.',miss:'Click one of the two straight spans of the belt.'},
+{n:'N052',d:'n',t:'Machine design',type:'spot',art:'fourbar',q:'In this four-bar linkage, one link can spin all the way around while the others only swing. Click it.',hit:[['c',120,152,17]],near:[{s:['c',190,96,22],m:'The coupler floats between the two cranks. It doesn\'t do full turns about a fixed pivot.'},{s:['c',270,113,22],m:'That\'s the rocker: it only swings back and forth.'}],x:'Grashof: the shortest link plus the longest is less than the other two added together, so the shortest link can turn a full circle. It\'s pinned to the ground, so it\'s the crank. The long link on the right just rocks.',miss:'Click one of the three moving links.'},
+{n:'N053',d:'n',t:'Machine design',type:'draw',art:'drawDc',grade:'dcmotor',q:'Draw a brushed DC motor\'s torque against its speed, at a fixed voltage.',ans:'a straight line from max torque at stall down to zero at no-load speed',x:'At stall there\'s no back-EMF, so current and torque are at their max. As speed rises, back-EMF grows and cuts the current, so torque falls in a straight line to zero at no-load speed. Peak power is at half of each.'},
+/* controls */
+{n:'N054',d:'n',t:'Controls',q:'In a PID controller, what does the integral term fix?',a:[['Steady-state error'],['Overshoot','Integral action usually adds overshoot. Derivative action damps it.'],['Sensor noise','Integration does smooth noise a little, but that isn\'t its job.'],['Slow response','Proportional gain mainly sets response speed.']],x:'A P-only controller often settles a little off target, because it needs some error to make any output. The integral keeps adding up the error until it\'s gone.'},
+{n:'N055',d:'h',t:'Controls',q:'You add derivative gain to a proportional controller. What usually happens?',a:[['Less overshoot, more damping'],['Steady-state error goes away','That\'s the integral term\'s job.'],['It responds more slowly to everything','D reacts to the rate of change, so it pushes back early. It doesn\'t make the whole response sluggish.'],['Noise matters less','Derivative action amplifies high-frequency noise, so it\'s usually filtered.']],x:'The derivative term pushes against the error\'s rate of change, like a damper. It brakes the system as it rushes toward the setpoint, cutting overshoot. The catch: it amplifies sensor noise.'},
+/* manufacturing */
+{n:'N056',d:'n',t:'Manufacturing',q:'Why should internal corners of a milled pocket have a radius instead of a sharp corner?',a:[['End mills are round, so they leave a radius'],['Sharp corners dull the tool','The real problem is that a round cutter can\'t reach a sharp inside corner at all.'],['Sharp corners are weaker','True for stress, but the main reason is that milling physically can\'t make them.'],['To save material','The radius barely changes the material removed.']],x:'A spinning end mill leaves its own radius in every internal corner. A sharp one needs EDM or broaching, which costs much more. Call out a corner radius a little bigger than the tool\'s.'}
+];
+PEND.forEach(q => { q.pend = 1; q.src = 'claude'; BANK.push(q); });
 BANK.forEach((q, i) => { q.id = i; });
 const gameEl = document.getElementById('game');
 const wrapEl = document.getElementById('arcwrap');
@@ -2695,7 +2990,7 @@ const FYREL = {mech: ['materials'], design: ['materials', 'mech'], thermo: ['hea
 const fyTopics = sel => { const t = sel.slice(); sel.forEach(k => (FYREL[k] || []).forEach(x => { if (!t.includes(x)) t.push(x); })); return t; };
 const fyBuild = () => {
   const tops = fyTopics(S.fy.sel), N = S.fy.fmt === 'mc' ? Infinity : Math.min(15, 9 + S.fy.sel.length);
-  const pools = tops.map(k => shuffle(BANK.filter(q => FYK[k][2].includes(q.t)).map(q => q.id)));
+  const pools = tops.map(k => shuffle(BANK.filter(q => qLive(q) && FYK[k][2].includes(q.t)).map(q => q.id)));
   const qs = [], tmap = {};
   for (let round = 0; qs.length < N && pools.some(p => p.length); round++) {
     tops.forEach((k, i) => { if (qs.length >= N) return; while (pools[i].length) { const id = pools[i].pop(); if (!(id in tmap)) { qs.push(id); tmap[id] = k; break; } } });
@@ -2741,6 +3036,91 @@ const stSave = () => { try { localStorage.setItem(stKey, JSON.stringify(STUDY));
 window.__ggCog = {get: () => (STUDY.cog && STUDY.cog.best) || 0, set: v => { if (v > ((STUDY.cog && STUDY.cog.best) || 0)) { STUDY.cog = {best: v}; stSave(); } }};
 const qKey = q => TMAP[q.t] ? TMAP[q.t][0] : null;
 const BYN = Object.fromEntries(BANK.map(q => [q.n, q]));
+/* ===== the approval queue =====
+   Questions waiting approval (PEND, N###) and questions players send in from the About page (U###) only go live once the
+   dev accepts them. Decisions are stored in Supabase (supabase_questions.sql) so they apply for everyone; until that SQL is
+   run, they're kept in this browser only. */
+const QOK = new Set();   // numbers of accepted questions: these are live
+const QRV = {st: {}, subs: [], db: null, err: '', ready: false};
+const qLive = q => !q.pend || QOK.has(q.n);
+const QLS = 'gg-qreview', QLSS = 'gg-qsubs';
+const qLoc = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return null; };
+const qMissing = e => /qreview|qsubmit|relation|schema cache|does not exist|gg_is_dev|permission/i.test((e && e.message) || '');
+const QTOP = [['Statics', 'Statics'], ['Mechanics of materials', 'Mechanics of materials'], ['Materials', 'Materials'], ['Machine design', 'Machine design'], ['Gears', 'Gears'], ['Dynamics', 'Dynamics'], ['Vibrations', 'Vibrations'], ['Controls', 'Controls'], ['Thermodynamics', 'Thermodynamics'], ['Fluids', 'Fluids'], ['Heat transfer', 'Heat transfer'], ['Manufacturing', 'Manufacturing'], ['GD&T', 'GD&T'], ['FEA', 'FEA']];
+const subQ = r => {
+  const wrong = (Array.isArray(r.wrong) ? r.wrong : []).slice(0, 3).map(w => [String(w), 'Not this one.']);
+  const by = r.name ? `Question sent in by ${r.name}.` : 'Question sent in by a player.';
+  return {n: 'U' + String(r.id).padStart(3, '0'), d: ['e', 'n', 'h'].includes(r.diff) ? r.diff : 'n', t: QTOP.some(t => t[0] === r.topic) ? r.topic : 'Machine design', q: String(r.prompt), a: [[String(r.answer)]].concat(wrong), x: (r.expl ? r.expl.trim() + ' ' : '') + by, pend: 1, src: 'user', by: r.name || '', sub: r.id};
+};
+const addSub = r => {
+  const n = 'U' + String(r.id).padStart(3, '0');
+  let q = BYN[n];
+  if (!q) { q = subQ(r); q.id = BANK.length; BANK.push(q); BYN[n] = q; }
+  q.sst = r.status || 'pending';
+  return q;
+};
+const qStatus = q => q.sub != null ? (q.sst || 'pending') : ((QRV.st[q.n] || {}).s || 'pending');
+const qRebuild = () => { QOK.clear(); BANK.forEach(q => { if (q.pend && qStatus(q) === 'approved') QOK.add(q.n); }); };
+const qSync = async () => {
+  const sb = window.__sb;
+  QRV.err = '';
+  if (sb) {
+    try {
+      const r1 = await sb.from('qreview').select('qid,status,note');
+      if (r1.error) throw r1.error;
+      QRV.st = {}; (r1.data || []).forEach(r => { QRV.st[r.qid] = {s: r.status, note: r.note || ''}; });
+      const r2 = await sb.from('qsubmit').select('id,created_at,name,topic,diff,prompt,answer,wrong,expl,status').order('id');
+      if (r2.error) throw r2.error;
+      QRV.subs = r2.data || []; QRV.subs.forEach(addSub);
+      QRV.db = true;
+    } catch (e) { QRV.db = false; QRV.err = qMissing(e) ? 'missing' : ((e && e.message) || 'error'); console.warn('Question queue database unavailable:', QRV.err); }
+  }
+  if (!QRV.db) {   // kept in this browser only
+    QRV.st = qLoc(QLS) || {};
+    QRV.subs = qLoc(QLSS) || []; QRV.subs.forEach(addSub);
+  }
+  qRebuild(); QRV.ready = true;
+  if (location.hash === '#dev' && isDev()) renderDev(true);
+};
+const qDecide = async (q, s) => {   // s: 'approved', 'declined', or null to put it back in the queue
+  const sb = window.__sb;
+  if (q.sub != null) {
+    if (sb && QRV.db) { const {error} = await sb.from('qsubmit').update({status: s || 'pending'}).eq('id', q.sub); if (error) return error.message; }
+    else { const L = qLoc(QLSS) || []; const r = L.find(x => x.id === q.sub); if (r) r.status = s || 'pending'; qLoc(QLSS, L); }
+    q.sst = s || 'pending'; const r = QRV.subs.find(x => x.id === q.sub); if (r) r.status = q.sst;
+  } else {
+    if (sb && QRV.db) {
+      const {error} = s ? await sb.from('qreview').upsert({qid: q.n, status: s, updated_at: new Date().toISOString()}) : await sb.from('qreview').delete().eq('qid', q.n);
+      if (error) return error.message;
+    } else { const st = qLoc(QLS) || {}; if (s) st[q.n] = {s}; else delete st[q.n]; qLoc(QLS, st); }
+    if (s) QRV.st[q.n] = {s}; else delete QRV.st[q.n];
+  }
+  qRebuild();
+  return null;
+};
+const qSubmit = async row => {
+  const sb = window.__sb;
+  if (sb) {
+    const {error} = await sb.from('qsubmit').insert(row);
+    if (!error) return null;
+    if (!qMissing(error)) return error.message || 'Something went wrong.';
+    if (!isDev()) return 'Question submissions aren\'t open quite yet. Check back soon!';   // the database tables haven't been made yet
+  }
+  const L = qLoc(QLSS) || [];   // no database yet: keep it here so it isn't lost
+  L.push(Object.assign({}, row, {id: L.reduce((m, x) => Math.max(m, x.id), 0) + 1, status: 'pending', created_at: new Date().toISOString()}));
+  qLoc(QLSS, L);
+  return null;
+};
+// a plain-text copy of a question, to paste to Claude with the changes you want
+const qText = q => {
+  const ty = q.type === 'spot' ? 'click' : q.type === 'draw' ? 'draw' : q.type === 'graph' ? 'graph' : 'multiple choice';
+  let s = `${q.n} · ${topicLabel(q.t)} · ${DN[q.d]} · ${ty}${q.src === 'user' ? ' · sent in by ' + (q.by || 'a player') : ''}\nQ: ${q.q}\n`;
+  if (q.a && !q.type) s += q.a.map((a, i) => (i ? '✗ ' : '✓ ') + a[0] + (i && a[1] ? '  (' + a[1] + ')' : '')).join('\n') + '\n';
+  if (q.type === 'draw') s += 'Answer: ' + q.ans + '\n';
+  return s + 'Why: ' + q.x;
+};
+setTimeout(qSync, 0);
+window.__ggQ = () => ({BANK, PEND, DRAW, QOK, QRV, BYN, qLive, qStatus, S, nextQ, goView});   // for testing the queue
 // mastery: right answers out of the last 20 in a topic, and it takes at least 5 answers to reach full strength
 const mastery = k => { const a = STUDY.m[k] || []; const r = a.reduce((s, x) => s + x[1], 0); return {v: r / Math.max(a.length, 5), n: a.length, r}; };
 // missed questions come back right away, then after 1 day, then 3; right each time it is due and it is cleared
@@ -2774,7 +3154,7 @@ const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >
 const dailyQs = n => {
   const R = seeded(n * 7919 + 17), used = new Set(), out = [];
   ['e', 'e', 'n', 'n', 'h'].forEach(d => {
-    const pool = BANK.filter(q => q.d === d && !out.includes(q.id)).sort((a, b) => a.n < b.n ? -1 : 1);
+    const pool = BANK.filter(q => qLive(q) && q.d === d && !out.includes(q.id)).sort((a, b) => a.n < b.n ? -1 : 1);
     const fresh = pool.filter(q => !used.has(qKey(q)));
     const p = (fresh.length ? fresh : pool)[Math.floor(R() * (fresh.length || pool.length))];
     out.push(p.id); used.add(qKey(p));
@@ -3002,8 +3382,8 @@ const pick = () => {
   if (S.mode === 'fy') { const id = S.fy.qs[S.n]; return id == null ? null : BANK[id]; }
   if (S.mode === 'rev' || S.mode === 'daily') { const id = S.rq[S.n]; return id == null ? null : BANK[id]; }
   if (S.mode === 'normal' || S.mode === 'inf') {
-    let un = BANK.filter(q => !S.seen.includes(q.id) && q.id !== S.cur);
-    if (!un.length && S.mode === 'inf') { S.seen = []; un = BANK.filter(q => q.id !== S.cur); }
+    let un = BANK.filter(q => qLive(q) && !S.seen.includes(q.id) && q.id !== S.cur);
+    if (!un.length && S.mode === 'inf') { S.seen = []; un = BANK.filter(q => qLive(q) && q.id !== S.cur); }
     if (!un.length) return null;
     const W = [{e:3, n:1, h:.3}, {e:1, n:2, h:1}, {e:.6, n:1.5, h:2.5}][Math.min(2, Math.floor(S.n / 6))];
     let r = Math.random() * un.reduce((s, q) => s + W[q.d], 0);
@@ -3161,7 +3541,7 @@ const menuHTML = () => `<div class="mhead"><h2 class="chroma">Select mode</h2>${
   <button class="cart mc mbtn" data-act="mode" data-v="normal"><span class="win"><span class="hi">Hi-score ${pad(hi)}</span><span class="hrow">${heartRow(3)}</span></span><span class="ctitle">Classic</span><span class="csub">3 lives, scored</span></button>
   <button class="cart di mbtn" data-act="mode" data-v="inf"><span class="win"><span class="hi">Best streak ${pad2(hiS)}</span><svg class="infi" data-icon="inf" aria-hidden="true"></svg></span><span class="ctitle">Endless</span><span class="csub">No lives. Chase a streak.</span></button>
 </div>
-<div class="legend"><span class="badge e">Easy +30</span><span class="badge n">Medium +50</span><span class="badge h">Hard +70</span><span class="bank">${BANK.length} questions</span></div>`;
+<div class="legend"><span class="badge e">Easy +30</span><span class="badge n">Medium +50</span><span class="badge h">Hard +70</span><span class="bank">${BANK.filter(qLive).length} questions</span></div>`;
 const playHTML = () => {
   const q = BANK[S.cur], A = S.ans, nm = S.mode === 'normal', L = lvl(S.n);
   const fy = S.mode === 'fy';
@@ -3198,7 +3578,7 @@ const playHTML = () => {
     const sub = S.mode === 'rev' || S.mode === 'daily' ? studySub(A) : fy ? (A.ok ? `Answered in ${S.fy.res[S.fy.res.length - 1].time}s` : A.timeout ? 'Time\'s up' : 'Keep going') : A.ok ? (nm ? `+${PTS[q.d]} pts` : `Streak ${S.streak}`) : (nm ? (last ? 'No lives left' : `−1 life, ${S.lives} left`) : 'Streak reset');
     fb = `<div class="fb ${A.ok ? 'ok' : 'bad'}"><p class="verdict">${A.ok ? 'Correct!' : 'Wrong!'}</p><p class="pts">${sub}</p>${A.ok ? '' : `<p><b>Answer:</b> ${ansTxt}</p><p><b>Your ${q.type === 'draw' ? 'drawing' : 'pick'}:</b> ${A.timeout ? 'Out of time.' : fmt(q.type === 'draw' ? A.note : q.type === 'spot' ? (A.note || q.miss) : q.a[A.pick][1])}</p>`}<p><b>Why:</b> ${fmt(q.x)}</p>${!A.ok && !S.devRun && S.mode !== 'rev' && S.mode !== 'daily' ? '<p class="fbsave">Saved to <b>Review mistakes</b> in Learn.</p>' : ''}<div class="fbb"><button class="nbtn" data-act="next">${last ? 'Continue' : fyLast ? 'Design round' : S.mode === 'daily' && S.n >= 5 ? 'See results' : S.mode === 'rev' && S.n >= S.rq.length ? 'Finish' : 'Next'}</button><button class="lrn" data-act="learn"><svg data-icon="book" aria-hidden="true"></svg>Review this concept</button></div></div>`;
   }
-  return `${top}${hud}${combo}<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${nm ? ' +' + PTS[q.d] : ''} · ${esc(topicLabel(q.t))}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p>${body}</div>${fb}`;
+  return `${top}${hud}${combo}${S.devRun && S.devRun.review ? rvBar(q) : ''}<div class="qc"><p class="qlab"><i class="dot ${q.d}"></i>${DN[q.d]}${nm ? ' +' + PTS[q.d] : ''} · ${esc(topicLabel(q.t))}${isDev() ? `<span class="devn">${q.n}</span>` : ''}</p><p class="qtext">${fmt(q.q)}</p>${body}</div>${fb}`;
 };
 const PAPER = `<svg viewBox="0 0 30 38" shape-rendering="crispEdges" aria-hidden="true"><rect x=".5" y=".5" width="29" height="37" fill="#f6f7ff" stroke="#14122b"/><rect x="3" y="3" width="24" height="6" fill="#4d7cff"/><text x="15" y="7.6" text-anchor="middle" style="font:5px 'VT323',monospace;fill:#ffffff">JOB APP</text><rect x="3" y="12" width="20" height="1.5" fill="#9aa3c7"/><rect x="3" y="15.5" width="24" height="1.5" fill="#9aa3c7"/><rect x="3" y="19" width="17" height="1.5" fill="#9aa3c7"/><rect x="3" y="22.5" width="22" height="1.5" fill="#9aa3c7"/><rect x="3" y="26" width="14" height="1.5" fill="#9aa3c7"/><path d="M4 33q2 -3 4 0t4 0 4 -1" fill="none" stroke="#14122b" stroke-width=".8"/><rect x="20" y="30" width="7" height="5" fill="none" stroke="#ff4d8d" stroke-width=".8"/></svg>`;
 const BALLG = ['....wwww....', '..wwgwwwgw..', '.wwgwwwwwgw.', '.wgwwwgwwwww', 'wwwwwgwwgwww', 'wgwwgwwwwwgw', 'wwwgwwwgwwww', 'wwwwwwgwwgww', '.wgwwgwwwww.', '.wwwwwwgwww.', '..wgwwwwww..', '....wwww....'];
@@ -3270,6 +3650,11 @@ gameEl.addEventListener('click', e => {
   if (act === 'mode') start(v);
   else if (act === 'opt') { const r = b.getBoundingClientRect(); answer(+v, r.left + r.width / 2, r.top + r.height / 2); }
   else if (act === 'next') { S.draw = []; nextQ(); }
+  else if (act === 'rvok' || act === 'rvno') {   // accept or decline the question under review, then move on
+    const q = BANK[S.cur]; b.disabled = true; SND.play(act === 'rvok' ? 'coin' : 'blip');
+    qDecide(q, act === 'rvok' ? 'approved' : 'declined').then(err => { if (err) { b.disabled = false; b.textContent = 'Retry'; console.warn(err); return; } S.draw = []; nextQ(); });
+  }
+  else if (act === 'rvcopy') { const t = qText(BANK[S.cur]); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => window.prompt('Copy this and send it to Claude:', t)); }
   else if (act === 'dclear') { S.draw = []; render(); }
   else if (act === 'dsubmit') { const q = BANK[S.cur], [ok, note] = DRAW[q.grade].grade(S.draw || []); const pts = S.draw || []; S.draw = []; const r2 = b.getBoundingClientRect(); answer({pts, ok, note: ok ? 'Nailed the shape.' : note}, r2.left + r2.width / 2, r2.top); }
   else if (act === 'fyt') { const i = S.fy.sel.indexOf(v); if (i < 0) S.fy.sel.push(v); else S.fy.sel.splice(i, 1); SND.play('blip'); render(); }
@@ -4726,10 +5111,10 @@ if (GG_SUPABASE.url && GG_SUPABASE.anonKey) {
   sc.onload = async () => {
     try {
       const sb = window.supabase.createClient(GG_SUPABASE.url, GG_SUPABASE.anonKey);
-      AUTH = LIVE_AUTH(sb); window.__auth = AUTH;
+      AUTH = LIVE_AUTH(sb); window.__auth = AUTH; window.__sb = sb;
       await AUTH.init();
-      sb.auth.onAuthStateChange(() => { AUTH.init().then(() => { if (AUTH.user() && !amod.hidden && abody.querySelector('[data-a=confirmed]')) { closeAuth(); SND.play('fanfare'); } authChanged(); }); });
-      authChanged();
+      sb.auth.onAuthStateChange(() => { AUTH.init().then(() => { if (AUTH.user() && !amod.hidden && abody.querySelector('[data-a=confirmed]')) { closeAuth(); SND.play('fanfare'); } authChanged(); qSync(); }); });
+      authChanged(); qSync();
     } catch (e) { console.warn('Supabase unavailable, staying in demo mode', e); }
   };
   document.head.appendChild(sc);
@@ -4747,7 +5132,7 @@ const mpEl = document.getElementById('mp');
 let MP = null;
 const mpMe = () => { const u = AUTH.user(); return u ? {id: u.id || 'u:' + String(u.username).toLowerCase(), name: u.username, pfp: myPfp()} : null; };
 const mpRid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-const mpPool = set => { const T = new Set(set.tops.flatMap(k => FYK[k][2])); return BANK.filter(q => (!q.type || ['graph', 'spot', 'draw'].includes(q.type)) && T.has(q.t) && set.diffs.includes(q.d)).map(q => q.id); };
+const mpPool = set => { const T = new Set(set.tops.flatMap(k => FYK[k][2])); return BANK.filter(q => !q.pend && (!q.type || ['graph', 'spot', 'draw'].includes(q.type)) && T.has(q.t) && set.diffs.includes(q.d)).map(q => q.id); };
 
 // transport: Supabase Realtime room (live) or a BroadcastChannel between tabs (demo accounts)
 const mpNet = (room, meta, onMsg, onPres) => {
@@ -5171,25 +5556,34 @@ mpToast.addEventListener('click', e => {
 });
 setInterval(mpPoll, 2000);
 
-// About page testimonials. Edit this list: name, roles (past roles), quote, and optional pic (an image URL) or pfp (a profile picture id).
-const TESTI = [
-  {name: 'Warren Cao', roles: ['Former Mechanical Design Intern · Tesla, California'], quote: 'The most accurate representation of real-life design interviews.'},
-  {name: 'Evelyn Chao', roles: ['Former Mechanical Design Intern · Tesla, California'], quote: 'Most accurate representation of real-life design interviews. GearGrill helped me land my internship at Tesla.'},
-  {name: '', roles: [], quote: ''}
-].filter(x => x.name && x.quote);   // empty slots stay hidden until they're filled in
+// About page: players send in their own questions; they land in the dev's approval queue
 (() => {
-  const tr = document.getElementById('ttrack'), dots = document.getElementById('tdots'), car = document.getElementById('tcar'); if (!tr) return;
-  if (!TESTI.length) { tr.closest('.tsec').hidden = true; return; }
-  tr.innerHTML = TESTI.map((x, i) => `<article class="tcard" aria-label="Testimony ${i + 1} of ${TESTI.length}"><div class="tpic">${x.pic ? `<img src="${esc(x.pic)}" alt="">` : pfpSVG(x.pfp || 'gear')}</div><div class="tmeta"><p class="tname${x.name ? '' : ' ph'}">${esc(x.name || 'Name goes here')}</p><div class="troles">${(x.roles.length ? x.roles : ['Previous role · Company', 'Previous role · Company']).map(r => `<span>${esc(r)}</span>`).join('')}</div></div><p class="tquote${x.quote ? '' : ' ph'}">${esc(x.quote || 'Testimony goes here.')}</p></article>`).join('');
-  dots.innerHTML = TESTI.map((_, i) => `<button aria-label="Go to testimony ${i + 1}" data-ti="${i}"></button>`).join('');
-  const cards = [...tr.children], off = i => cards[i].offsetLeft - cards[0].offsetLeft;
-  const idx = () => { let best = 0; cards.forEach((c, k) => { if (Math.abs(off(k) - tr.scrollLeft) < Math.abs(off(best) - tr.scrollLeft)) best = k; }); return best; };
-  const go = i => { i = Math.max(0, Math.min(TESTI.length - 1, i)); tr.scrollTo({left: off(i), behavior: 'smooth'}); };
-  const sync = () => { const i = idx(); dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i))); car.querySelector('.prev').disabled = i <= 0; car.querySelector('.next').disabled = i >= TESTI.length - 1; };
-  tr.addEventListener('scroll', () => requestAnimationFrame(sync), {passive: true});
-  car.addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; SND.play('blip'); go(idx() + +b.dataset.tc); });
-  dots.addEventListener('click', e => { const b = e.target.closest('[data-ti]'); if (!b) return; SND.play('blip'); go(+b.dataset.ti); });
-  sync();
+  const f = document.getElementById('qsub'); if (!f) return;
+  const sel = f.querySelector('#qstopic'), msg = f.querySelector('#qsmsg'), btn = f.querySelector('.qsbtn');
+  sel.innerHTML = QTOP.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  const say = (t, cls) => { msg.textContent = t; msg.className = 'qsmsg' + (cls ? ' ' + cls : ''); };
+  const fill = () => { const u = window.__auth && window.__auth.user && window.__auth.user(), nm = f.querySelector('#qsname'); if (u && u.username && !nm.value) nm.value = u.username; };
+  f.addEventListener('focusin', fill, {once: true});
+  f.addEventListener('input', e => e.target.classList.remove('bad'));
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = k => (f.elements[k].value || '').trim();
+    if (v('site')) { say('Thanks! It\'s in the queue.', 'ok'); f.reset(); return; }   // a bot filled the hidden field
+    const need = [['prompt', 10], ['answer', 1], ['w1', 1], ['w2', 1], ['w3', 1]].filter(([k, n]) => v(k).length < n);
+    need.forEach(([k]) => f.elements[k].classList.add('bad'));
+    if (need.length) { say(v('prompt').length && v('prompt').length < 10 ? 'Make the question a little longer.' : 'Fill in the question, the right answer and three wrong ones.', 'err'); return; }
+    const wrong = [v('w1'), v('w2'), v('w3')];
+    if (wrong.some(w => w.toLowerCase() === v('answer').toLowerCase()) || new Set(wrong.map(w => w.toLowerCase())).size < 3) { say('Each answer needs to be different.', 'err'); return; }
+    const last = +(qLoc('gg-qsub-at') || 0);
+    if (Date.now() - last < 45000) { say('Got your last one! Give it a minute before sending another.', 'err'); return; }
+    btn.disabled = true; say('Sending…');
+    const err = await qSubmit({name: v('name') || null, topic: v('topic'), diff: v('diff'), prompt: v('prompt'), answer: v('answer'), wrong, expl: v('expl') || null});
+    btn.disabled = false;
+    if (err) { say(err, 'err'); return; }
+    qLoc('gg-qsub-at', Date.now());
+    SND.play('coin'); f.reset(); fill(); say('Thanks! It\'s in the queue. If it\'s accepted, it goes into the game.', 'ok');
+    if (isDev()) qSync();
+  });
 })();
 
 // Classic card shines once, when the user scrolls and all four mode cards are fully on screen
@@ -5320,16 +5714,29 @@ window.__ggIsDev = () => isDev();
 const DEVF = {q: '', type: 'all', d: 'all', t: 'all'};
 const devRows = () => {
   const typ = q => q.type === 'spot' ? 'Click' : q.type === 'draw' ? 'Draw' : q.type === 'graph' ? 'Graph' : 'MC';
-  const mc = BANK.map(q => ({k: 'mc', id: q.id, n: q.n, d: q.d, ty: typ(q), top: (TMAP[q.t] || [])[0] || '', tl: topicLabel(q.t), text: q.q}));
+  const mc = BANK.filter(qLive).map(q => ({k: 'mc', id: q.id, n: q.n, d: q.d, ty: typ(q), top: (TMAP[q.t] || [])[0] || '', tl: topicLabel(q.t), text: q.q}));
   const lc = {Dynamics: 'dynamics', Beams: 'mom', 'Pressure vessels': 'mom', Torsion: 'mom', Statics: 'statics', Materials: 'materials', Fatigue: 'design', Design: 'design', Fasteners: 'design', Vibrations: 'vib', Thermal: 'thermo', Fluids: 'fluids', 'Heat transfer': 'heat'};
   const la = DIQ.map((q, i) => ({k: 'la', id: i, n: q.n, d: 'l', ty: 'Long', top: lc[q.c] || '', tl: q.c, text: q.q}));
   return mc.concat(la);
 };
-const renderDev = () => {
+const RVF = {tab: 'pending'};
+const rvBar = q => { const st = qStatus(q); return `<div class="rvbar"><span class="rvid">${q.n}${q.src === 'user' ? ' · from ' + esc(q.by || 'a player') : ' · new'}</span><span class="rvst ${st}">${st === 'approved' ? 'Accepted' : st === 'declined' ? 'Declined' : 'Pending'}</span><span class="rvbtns"><button class="rvb cp" data-act="rvcopy">Copy</button><button class="rvb no" data-act="rvno">✗ Decline</button><button class="rvb ok" data-act="rvok">✓ Accept</button></span></div>`; };
+const rvStart = ids => { if (!ids.length) return; Object.assign(S, {mode: 'inf', score: 0, prev: 0, lives: 3, lost: -1, n: 0, streak: 0, best: 0, hiStart: hiS, seen: [], cur: null, ans: null, newHi: false, cleared: false, devRun: {list: ids, pos: 0, review: true}}); nextQ(true); goView('multiple-choice'); };
+const rvRender = () => {
+  const box = document.getElementById('rvbox'); if (!box) return;
+  const all = BANK.filter(q => q.pend), cnt = k => all.filter(q => qStatus(q) === k).length, list = all.filter(q => qStatus(q) === RVF.tab);
+  const DL = {e: 'Easy', n: 'Medium', h: 'Hard'}, typ = q => q.type === 'spot' ? 'Click' : q.type === 'draw' ? 'Draw' : q.type === 'graph' ? 'Graph' : 'MC';
+  const warn = !QRV.ready ? '<p class="rvwarn">Loading the queue…</p>' : QRV.db ? '' : `<p class="rvwarn">${QRV.err === 'missing' || !window.__sb ? 'The approval database isn\'t switched on yet, so decisions only save in this browser and players won\'t see accepted questions. Run <b>supabase_questions.sql</b> once in Supabase (SQL Editor → New query → paste → Run).' : 'Can\'t reach the approval database right now, so decisions save in this browser for now.'}</p>`;
+  box.innerHTML = `<div class="rvhd"><h2>Waiting approval</h2><button class="rvgo" data-rv="go"${list.length ? '' : ' disabled'}>Review ${RVF.tab === 'pending' ? 'all pending' : RVF.tab === 'approved' ? 'accepted' : 'declined'} ▶</button></div>${warn}
+    <div class="rvtabs" role="tablist">${[['pending', 'Pending'], ['approved', 'Accepted'], ['declined', 'Declined']].map(([k, l]) => `<button role="tab" data-rvt="${k}" aria-selected="${RVF.tab === k}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>
+    ${list.length ? `<ul class="devl rvl">${list.map(q => `<li><button data-rvq="${q.id}"><span class="dn">${q.n}</span><span class="dk"><i class="${q.d}"></i>${DL[q.d]}<br>${typ(q)}</span><span class="dt">${esc(topicLabel(q.t))}${q.src === 'user' ? '<br><em>from ' + esc(q.by || 'a player') + '</em>' : ''}</span><span class="dq2">${esc(q.q.replace(/\{\{([^|]*)\|([^}]*)\}\}/g, '$1/$2').replace(/[_^]\{([^}]*)\}/g, '$1'))}</span></button></li>`).join('')}</ul>` : `<p class="rvnone">${RVF.tab === 'pending' ? 'Nothing waiting. New questions and player submissions land here.' : 'None yet.'}</p>`}
+    <p class="rvtip">Want one changed? Tell Claude its number (like N014) and what to change, or hit Copy in the review bar and paste it.</p>`;
+};
+const renderDev = force => {
   const w = document.getElementById('devw'); if (!w) return;
   if (!w.dataset.built) {
     w.dataset.built = '1';
-    w.innerHTML = `<div class="devbar"><input id="devq" type="search" placeholder="Search number or text (e.g. Q118, necks)" aria-label="Search questions">
+    w.innerHTML = `<section class="rvbox" id="rvbox" aria-label="Questions waiting approval"></section><div class="devbar"><input id="devq" type="search" placeholder="Search number or text (e.g. Q118, necks)" aria-label="Search questions">
       <select id="devty" aria-label="Type"><option value="all">All types</option><option>MC</option><option>Click</option><option>Draw</option><option>Graph</option><option>Long</option></select>
       <select id="devd" aria-label="Difficulty"><option value="all">All levels</option><option value="e">Easy</option><option value="n">Medium</option><option value="h">Hard</option><option value="l">Long answer</option></select>
       <select id="devt" aria-label="Topic"><option value="all">All topics</option>${TOPICS.filter(t => t[0] !== 'interview').map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
@@ -5337,6 +5744,9 @@ const renderDev = () => {
     const up = () => { DEVF.q = w.querySelector('#devq').value.trim().toLowerCase(); DEVF.type = w.querySelector('#devty').value; DEVF.d = w.querySelector('#devd').value; DEVF.t = w.querySelector('#devt').value; devList(); };
     w.addEventListener('input', up); w.addEventListener('change', up);
     w.addEventListener('click', e => {
+      const t = e.target.closest('[data-rvt]'); if (t) { RVF.tab = t.dataset.rvt; SND.play('blip'); rvRender(); return; }
+      const g = e.target.closest('[data-rv=go]'), one = e.target.closest('[data-rvq]');
+      if (g || one) { const ids = BANK.filter(q => q.pend && qStatus(q) === RVF.tab).map(q => q.id), at = one ? Math.max(0, ids.indexOf(+one.dataset.rvq)) : 0; SND.play('blip'); rvStart(ids.slice(at)); return; }
       const b = e.target.closest('[data-dv]'); if (!b) return;
       const rows = devFiltered(), pos = rows.findIndex(r => r.k + r.id === b.dataset.dv), r = rows[pos];
       SND.play('blip');
@@ -5350,7 +5760,7 @@ const renderDev = () => {
       }
     });
   }
-  devList();
+  rvRender(); devList();
 };
 const devFiltered = () => devRows().filter(r => (DEVF.type === 'all' || r.ty === DEVF.type) && (DEVF.d === 'all' || r.d === DEVF.d) && (DEVF.t === 'all' || r.top === DEVF.t) && (!DEVF.q || (r.n + ' ' + r.text + ' ' + r.tl).toLowerCase().includes(DEVF.q)));
 const devList = () => {

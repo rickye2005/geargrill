@@ -6168,7 +6168,7 @@ const COG = (() => {
       blink: rows => pxWhere(rows, c => c === 'W', '2'),
       fire: rows => [...pxWhere(rows, c => c === 'f', '@'), ...pxWhere(rows, c => c === 'W', '!'), ...pxWhere(rows, (c, x, y) => c === '5' && y === 14, '!')]},
     knight: {glow: '#ff4f45', em: [[18.5, 3]], fp: 4, guard: true, parry: true, ab: 'wrath',        // TORQUE FRENZY: helmet off, a skull with two red eyes; wrenches burst into dragons
-      skull: ['....................', '.......kkkkkk.......', '......kBBBBBBk......', '.....kBBWBBBBBk.....', '....kBBWBBBBBBBk....', '...kBBBBBBBBBBBBk...', '...kBBNRNBBNRNBOk...', '...kBBNENBBNENOOk...', '...kBBNNNBBNNNOOk...', '...kBBBBBNNBOOOOk...', '..k5kBOBBNBOOOOk5k..', '..k45kkNBNBNBkk46k..', '..k46kkOBOBOBkk46k..', '..k4544BOOOOO4456k..', '..k45555666665556k..', '.k4555566666655665k.', '.k4555555555556666k.', 'k455555555555666665k', '56666666666666666665', 'kkkkkkkkkkkkkkkkkkkk'], skullPal: {B: '#e8e0c8', O: '#a89f86', E: '#ff2a3d', W: '#ffffff', N: '#0a0a10', R: '#ff8a8a', f: '#ff9a3c'}, skullEyes: [[7, 7], [12, 7]],   // a free guard every stage; one red eye burns while it holds
+      skull: ['....................', '....................', '....................', '........kkkk........', '.......kBBBBk.......', '......kBWBBBBk......', '.....kBNNBBNNBk.....', '.....kBNEBBENOk.....', '.....kBBBBBBOOk.....', '...k.kBBBNNOOOk.k...', '..k5k.kBBBOOOk.k5k..', '..k45kkBBNBNOkk46k..', '..k46kkBOOOOOkk46k..', '..k45445555564456k..', '..k45555666665556k..', '.k4555566666655665k.', '.k4555555555556666k.', 'k455555555555666665k', '56666666666666666665', 'kkkkkkkkkkkkkkkkkkkk'], skullPal: {B: '#e8e0c8', O: '#a89f86', E: '#ff2a3d', W: '#ffffff', N: '#0a0a10', R: '#ff8a8a', f: '#ff9a3c'}, skullEyes: [[8, 7], [11, 7]],   // a free guard every stage; one red eye burns while it holds
       idle: [[17, 3, 'k'], [18, 3, 'k'], [19, 3, 'k'], [16, 4, 'k'], [17, 4, '1'], [18, 4, '1'], [19, 4, '1'], [16, 5, 'k'], [17, 5, '1'], [18, 5, 'k'], [19, 5, '2'], [16, 6, 'k'], [17, 6, '2'], [18, 6, '2'], [19, 6, '2'],
         ...[7, 8, 9, 10, 11, 12, 13].flatMap(y => [[17, y, 'k'], [18, y, y >= 12 ? 'r' : y === 7 ? '1' : '2'], [19, y, 'k']]), [18, 14, 'k']],   // holding a torque wrench
       eyeOn: [[11, 8, 'e'], [12, 8, 'w']], eyeHot: [[11, 8, '@'], [12, 8, '@'], [10, 8, 'e'], [13, 8, 'e']]},
@@ -6493,7 +6493,8 @@ const COG = (() => {
   };
 
   const slotXY = (c, r) => [W / 2 + (X0 + c * SX - W / 2) * G.spread + G.sway, ROWY[r] + (G.spread - 1) * (r - 2) * 14];
-  const foeSlot = e => { const p = slotXY(e.c, e.r); if (e.low) p[1] = Math.max(p[1], 140 + (e.r % 3) * 13); return p; };   // 'low' minis sit under the boss
+  const foeSlot = e => { if (e.c == null) { if (e.t !== 'mech') { e.dead = true; e.gone = true; } return [e.x || 0, e.y || 0]; }   // slotless foes (bearing minis) can't fly home: they just leave
+    const p = slotXY(e.c, e.r); if (e.low) p[1] = Math.max(p[1], 140 + (e.r % 3) * 13); return p; };   // 'low' minis sit under the boss
 
   const spawnFoe = it => {
     if (it.t === 'part') {
@@ -6719,7 +6720,7 @@ const COG = (() => {
             } else s.hit = true;
             hitFoe(e);
           } else if (s.chain) { s.hit = true; chainZap(s, e); }
-          else if (s.drag) { s.hit = true; hitFoe(e); dragonBurst(e.x, e.y); }
+          else if (s.drag) { s.hit = true; hitFoe(e); dragonBurst(e.x, e.y, e); }
           else if (s.pierce > 0) { s.pierce--; (s.skip = s.skip || []).push(e); hitFoe(e); }
           else { s.hit = true; hitFoe(e); if (SHIPV && SHIPV.rig.heat) overheat(e); const bm = SHIPV && SHIPV.rig.boom; if (bm && ++P.hitN >= bm) { P.hitN = 0; explode(e.x, e.y); } }
           break;
@@ -6761,7 +6762,7 @@ const COG = (() => {
     // safety net: if every enemy that's left is stuck off-screen, clear them after a few seconds so the stage always ends
     if (mode === 'play' && G.spawnI >= G.spawn.length && !(G.bossSt && !G.bossDone)) {
       const left = foes.filter(f => f.t !== 'duck' && !f.dead);
-      if (left.length && left.every(f => f.y > H + 16 || f.y < -30 || f.x < -30 || f.x > W + 30)) { if ((G.stuckT = (G.stuckT || 0) + 1) > 240) { left.forEach(f => { f.dead = true; }); foes = foes.filter(f => !f.dead); } } else G.stuckT = 0;
+      if (left.length && left.every(f => !(f.y <= H + 16 && f.y >= -30 && f.x >= -30 && f.x <= W + 30))) { if ((G.stuckT = (G.stuckT || 0) + 1) > 240) { left.forEach(f => { f.dead = true; }); foes = foes.filter(f => !f.dead); } } else G.stuckT = 0;
     }
     // stage clear
     if (mode === 'play' && G.spawnI >= G.spawn.length && !foes.some(f => f.t !== 'duck') && !(G.bossSt && !G.bossDone) && G.stage === 5 && !G.appDone && !G.bonus) {
@@ -7785,9 +7786,9 @@ const COG = (() => {
     if (got.length > 1) AU.fx('lick');
   };
   // Sir Torque's frenzy: a sword bursts into five fire dragons that fly off in every direction
-  const dragonBurst = (x, y) => {
+  const dragonBurst = (x, y, src) => {   // src: the enemy the wrench hit. The dragons never double back into it
     const a0 = Math.random() * TAU;
-    for (let k = 0; k < 5; k++) { const a = a0 + k * TAU / 5; drags.push({x, y, vx: Math.cos(a) * 3.1, vy: Math.sin(a) * 3.1, t: 0, ph: Math.random() * 6, tr: []}); }
+    for (let k = 0; k < 5; k++) { const a = a0 + k * TAU / 5; drags.push({x, y, vx: Math.cos(a) * 3.1, vy: Math.sin(a) * 3.1, t: 0, ph: Math.random() * 6, tr: [], skip: src}); }
     AU.fx('dragon'); burst(x, y, ['#ffffff', '#ff3d4d', '#ffd23f'], 12, 2); rings.push({x, y, r: 3, life: 10, c: '#ff3d4d'});
   };
   // abilities hit hard: anything they touch goes down, bosses included
@@ -7913,7 +7914,7 @@ const COG = (() => {
     drags.forEach(d => {
       d.t++; const w = Math.sin(d.t * .45 + d.ph) * 1.3, m = Math.hypot(d.vx, d.vy) || 1;   // fire dragons slither as they fly
       d.x += d.vx - d.vy / m * w; d.y += d.vy + d.vx / m * w; d.tr.push([d.x, d.y]); if (d.tr.length > 12) d.tr.shift();
-      if (live) for (const e of foes) if (!e.dead && e.y > -6 && Math.abs(e.x - d.x) < 8 && Math.abs(e.y - d.y) < 8) { d.gone = true; burst(e.x, e.y, ['#ff3d4d', '#ffd23f', '#ffffff'], 8, 1.8); if (e.t === 'boss' && e.hp > 1) hitFoe(e); else killFoe(e); break; }
+      if (live) for (const e of foes) if (!e.dead && e !== d.skip && e.y > -6 && Math.abs(e.x - d.x) < 8 && Math.abs(e.y - d.y) < 8) { d.gone = true; burst(e.x, e.y, ['#ff3d4d', '#ffd23f', '#ffffff'], 8, 1.8); if (e.t === 'boss' && e.hp > 1) hitFoe(e); else killFoe(e); break; }
       if (live) eshots = eshots.filter(b => Math.abs(b.x - d.x) > 5 || Math.abs(b.y - d.y) > 5);
     });
     drags = drags.filter(d => !d.gone && d.t < 75 && d.x > -12 && d.x < W + 12 && d.y > -12 && d.y < H + 12);
@@ -8004,7 +8005,8 @@ const COG = (() => {
     // everyone goes straight back to their slot and holds still until you're back in
     for (const e of foes) {
       if (e.t === 'duck') { e.dead = true; continue; }
-      if (e.t === 'part' || e.st === 'fly' || e.st === 'form') continue;
+      if (e.t === 'part' || e.t === 'mech' || e.t === 'app' || e.t === 'blk' || e.st === 'fly' || e.st === 'form') continue;
+      if (e.c == null) { e.dead = true; continue; }   // slotless ones (bearing minis, saws, pistons) just vanish
       [e.x, e.y] = foeSlot(e); e.st = 'form'; e.a = Math.PI / 2; e.lead = null; e.hv = null; e.scx = null;
     }
     foes = foes.filter(e => !e.dead);
@@ -8054,6 +8056,7 @@ const COG = (() => {
     const n = G && G.imp > 0 ? G.imp : 0, tn = IMP_TINT[(G && G.impK) || 'bw'] || '';
     let f = !n ? '' : (n > 44 ? 'grayscale(1) contrast(9) invert(1)' : n > 38 ? 'grayscale(1) contrast(9)' : n > 32 ? 'grayscale(1) contrast(9) invert(1)' : 'grayscale(1) contrast(2.4) brightness(1.08)') + tn;
     if (P && P.wr > 0 && P.alive && n <= 32) f = 'grayscale(1) contrast(7) invert(1)' + IMP_TINT.red;   // TORQUE FRENZY: stays red and black the whole time
+    if (P && P.beam > 0 && P.alive && n <= 32) f = 'grayscale(1) contrast(9)';   // AFTERBURNER OVERDRIVE: the world stays a stark black-and-white impact frame for the whole beam
     if (f !== impF) { impF = f; if (cv) { cv.style.filter = f; bl.style.filter = f ? 'blur(5px) brightness(1.35) saturate(1.2) ' + f : ''; } }
   };
   // DBZ-style aura: flickering flame tongues rising up around the ship, two layers, plus streaks flying upward
@@ -8119,7 +8122,7 @@ const COG = (() => {
     eshots.forEach(b => { const im = b.k === 'shard' ? SPR.shard[b.c || 0][ef] : (SPR[b.k] || SPR.eshot)[ef]; spr(im, b.x, b.y); });
     // TORQUE FRENZY turns the world black-on-red; Sir Torque and everything he fires stay in full colour on a layer above it
     let mainCtx = null;
-    if (P && P.wr > 0 && P.alive && tctx) { mainCtx = ctx; const tf = ctx.getTransform(); ctx = tctx; ctx.setTransform(tf); ctx.imageSmoothingEnabled = false; }
+    if (P && (P.wr > 0 || P.beam > 0) && P.alive && tctx) { mainCtx = ctx; const tf = ctx.getTransform(); ctx = tctx; ctx.setTransform(tf); ctx.imageSmoothingEnabled = false; }
     // player shots
     const sk = P && P.fz > 0 ? 'neonX' : P && P.wr > 0 ? 'torqueR' : (P && P.skin) || 'beam', fr = SPR.sk[sk], bmN = SHIPV && SHIPV.rig.boom, armed = bmN && P.hitN === bmN - 1;
     shots.forEach(s => {
@@ -8213,7 +8216,7 @@ const COG = (() => {
         const rc = P.mf > 1 ? 1 : 0, sf = shipFrame(), shipImg = sf.img, rig = (SHIPV && SHIPV.rig) || {};
         const bob = P.fp > 0 ? 0 : (((frameN + 6) >> 4) & 1 ? -1 : 0), jx = rig.shake && P.fp > 0 ? ((frameN & 2) ? 1 : -1) : 0;
         const sx = Math.round(P.x) + jx - (shipImg.width >> 1), sy = Math.round(P.y) + rc + bob - (shipImg.height >> 1);
-        if (P.wr > 0) animeAura(P.x, P.y, shipImg.width, shipImg.height, '#ffd0d0', '#ffffff', 1.1);   // Sir Torque (shows black against the red frenzy screen)
+        // (Sir Torque's frenzy has no flame aura: just the bare skull)
         if (P.chg > 0 || P.beam > 0) animeAura(P.x, P.y, shipImg.width, shipImg.height, '#38d6ff', '#ffffff', P.chg > 0 ? .6 + .6 * (1 - P.chg / ABIL.beam.charge) : 1.15);   // Afterburner: builds as it charges
         if (P.infA > 0 && shipId === 'logo') animeAura(P.x, P.y, shipImg.width, shipImg.height, '#ff6a1a', '#ffd23f', .7 + .5 * Math.min(1, P.infA / 40));   // GearGrill: fire
         if (P.tc > 0) {   // TESLA COIL charge-up: a halo that swells toward each zap, with arcs crackling off the bulb
@@ -8317,7 +8320,7 @@ const COG = (() => {
     if (G && G.scare > 0) drawScare();
     // centre messages
     const c = W / 2;
-    if (paused) { ctx.fillStyle = 'rgba(5,2,10,.7)'; ctx.fillRect(0, 0, W, H); txt('PAUSED', c, 136, '#ffd23f', 'center'); txt(isTouch() ? 'TAP TO RESUME' : 'P TO RESUME', c, 154, '#b295c6', 'center'); if (!isTouch()) txt('ESC TO QUIT', c, 168, '#7a6f9a', 'center', 6); return; }
+    if (paused) { ctx.fillStyle = 'rgba(5,2,10,.7)'; ctx.fillRect(0, 0, W, H); txt('PAUSED', c, 136, '#ffd23f', 'center'); txt(isTouch() ? 'TAP TO RESUME' : 'P TO RESUME', c, 154, '#b295c6', 'center'); if (!isTouch()) txt('ESC TO QUIT', c, 168, '#7a6f9a', 'center', 6); mbtn('MENU', c - 40, 184, 80, 16, () => { paused = false; AU.pause(false); toMenu(); }, {sz: 6, col: '#38d6ff'}); return; }
     if (mode === 'intro') {
       if (G.bonus) { txt('STRESS TEST', c, 132, '#ff4d8d', 'center'); if (mt > 40) txt('HIT EVERY PART!', c, 150, '#ffd23f', 'center'); }
       else if (G.stage === 1) txt('READY!', c, 144, '#ffd23f', 'center');
@@ -8755,7 +8758,7 @@ const COG = (() => {
     // touch / pointer: drag to steer (relative), hold to auto-fire, tap to start
     scr.addEventListener('pointerdown', e => {
       e.preventDefault(); scr.setPointerCapture && scr.setPointerCapture(e.pointerId);
-      if (paused) { paused = false; AU.pause(false); return; }
+      if (paused) { const bb = scr.getBoundingClientRect(); if (menuClick((e.clientX - bb.left) / bb.width * W, (e.clientY - bb.top) / bb.height * H)) return; paused = false; AU.pause(false); return; }
       if (mode === 'menu' || mode === 'over') { AU.init(); const b = scr.getBoundingClientRect(); if (menuClick((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H)) return; if (mode === 'over') press(); return; }
       touch = {id: e.pointerId, sx: e.clientX, px: P ? P.x : W / 2, fire: true};
       if (P) P.tx = P.x;
@@ -8790,7 +8793,7 @@ const COG = (() => {
     if (!opened) return;
     const down = e.type === 'keydown', k = e.key;
     if (mode === 'menu' && MENU && !(k === 'Escape' && MENU.scr === 'title') && k !== 'm' && k !== 'M') { e.preventDefault(); e.stopPropagation(); if (down) { AU.init(); menuKey(k); } return; }
-    if (mode === 'over' && down && (k === 'q' || k === 'Q')) { e.preventDefault(); e.stopPropagation(); toMenu(); return; }
+    if ((mode === 'over' || paused) && down && (k === 'q' || k === 'Q')) { e.preventDefault(); e.stopPropagation(); if (paused) { paused = false; AU.pause(false); } toMenu(); return; }
     const map = {ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ' ': 'F', Spacebar: 'F', z: 'F', Z: 'F', ArrowUp: 'F', w: 'F', W: 'F'};
     if (map[k]) {
       e.preventDefault(); e.stopPropagation();

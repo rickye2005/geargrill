@@ -6997,7 +6997,7 @@ const COG = (() => {
   const punchExt = pu => { const t = pu.t, w = pu.W; return t < w ? 0 : t < w + 7 ? Math.sqrt((t - w) / 7) : t < w + 19 ? 1 : Math.max(0, 1 - (t - w - 19) / 20); };
   // REST WINDOW (Strandbeast, Gearbox): it backs off and sits idle, and that's the only time it can be hurt
   const restWin = (B, act) => {
-    B.lift += ((B.vuln > 0 ? (B.kind === 'gear' ? -14 : -9) : 0) - B.lift) * .08;   // negative lift = it slumps down
+    const tgtL = B.vuln > 0 ? (B.kind === 'gear' ? -14 : -20) : 0; B.lift += (tgtL - B.lift) * (tgtL < B.lift ? .2 : .06);   // negative lift = it slumps: a fast collapse, a slow, creaky stand-up
     if (B.vuln > 0) {
       B.vuln--;
       if (!(B.vuln % 3) && parts.length < 250) parts.push({x: B.x + rnd(-38, 38), y: B.y - B.lift + rnd(-14, 18), vx: rnd(-.25, .25), vy: rnd(-1, -.45), life: 30, max: 30, c: pick(['#3a3a4a', '#4a5170', '#6b6f85', '#2a2a36']), s: 3});   // overheating: thick smoke
@@ -7007,6 +7007,7 @@ const COG = (() => {
     }
     if (act && !B.dying && --B.armT <= 0 && !B.lunge && !B.grounded) {
       B.vuln = B.vulnMax; if (B.pun) B.pun = []; B.gust = 0; B.wind = 0; B.clutch = 0; B.clutchOn = false; B.restN = (B.restN || 0) + 1;
+      if (B.kind === 'beest') { B.thudT = 8; B.dv += 3; }   // it's about to crash down onto its knees
       for (const p of foes) if (p.t === 'mech' && !p.dead && !p.armored) burst(p.x, p.y, ['#8a93b8', '#e8ecff', '#5a7bd0', '#14122b'], 10, 1.6);   // the shield plates pop off
       AU.fx('expose'); G.shake = Math.max(G.shake, 5);
       return true;
@@ -7023,7 +7024,16 @@ const COG = (() => {
       if (!B.stun) B.punchT = Math.max(B.punchT, 70);
       return;
     }
-    if (restWin(B, act)) { B.wind = 0; B.dv += -.22 * B.dy - .14 * B.dv; B.dy = clamp(B.dy + B.dv, -3, 3); B.blink = 2; return; }   // eyes shut, slumped
+    if (restWin(B, act)) {   // eyes shut, collapsed on folded legs, antenna drooping, smoking
+      B.wind = 0; B.dv += -.22 * B.dy - .14 * B.dv; B.dy = clamp(B.dy + B.dv, -3, 3); B.blink = 2;
+      B.av += (.78 - B.an) * .06 - B.av * .12; B.an = clamp(B.an + B.av, -.8, .9);
+      if (B.thudT > 0 && --B.thudT === 0) {   // THUD: it hits the deck
+        G.shake = Math.max(G.shake, 16); G.hs = Math.max(G.hs, 4); AU.fx('thud'); AU.fx('stomp');
+        for (const u of [-1, 1]) burst(B.x + u * BX, B.y + BCY + 14, ['#9aa3c7', '#5b6390', '#ffffff', '#4a5170'], 16, 2.2);
+        rings.push({x: B.x, y: B.y + BCY + 10, r: 6, life: 18, c: '#9aa3c7'});
+      }
+      return;
+    }
     const hay = B.open, busy = B.pun.length > 0, lame = hay ? 0 : !bp('L') ? -1 : !bp('R') ? 1 : 0;
     if (lame && B.thF == null) B.thF = B.th;
     let v = 0;
@@ -7082,7 +7092,7 @@ const COG = (() => {
   };
   const drawBeest = (B, x, y) => {
     const hay = B.open, dy = Math.round(B.dy), brk = u => !hay && !bp(u < 0 ? 'L' : 'R'), lame = hay ? 0 : !bp('L') ? -1 : !bp('R') ? 1 : 0;
-    const sq = 1 - clamp(-(B.lift || 0) / 9, 0, 1) * .45;   // resting: the legs fold as the body sinks, so the feet stay put
+    const sq = 1 - clamp(-(B.lift || 0) / 20, 0, 1) * .62;   // resting: the legs fold right up under it as it sinks
     const pt = (p, u, sd, sag) => [x + u * BX + sd * p[0] * JS, y + BCY - p[1] * JS * sq + sag];
     const leg = (u, sd, far) => {
       const J = jansen(legAng(u, sd, far, u === lame && B.thF != null ? B.thF : B.th)), sag = brk(u) ? 4 + ((frameN >> 2) & 1) : 0, q = k => pt(J[k], u, sd, sag);

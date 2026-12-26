@@ -8157,7 +8157,9 @@ const COG = (() => {
     AU.fx('dragon'); burst(x, y, ['#ffffff', '#ff3d4d', '#ffd23f'], 12, 2); rings.push({x, y, r: 3, life: 10, c: '#ff3d4d'});
   };
   // abilities hit hard: anything they touch goes down, bosses included
-  const killFoe = (e, pierce) => { if (e.dead) return; if (e.t === 'app' && e.hp > 3) { e.hp -= 3; e.flash = 8; AU.fx('clank'); return; } if (e.t === 'mech') { if (e.abCd > 0) return; e.abCd = 10; mechHit(e, pierce ? 6 : 3, pierce); return; } if (e.hp > 1) e.hp = 1; hitFoe(e); };
+  // tick: how many frames a boss part is safe after an ability hits it. Lasting effects (Afterburner's beam, GearGrill's
+  // fireballs and the fire they leave) use a long tick, so they chip at bosses instead of melting them. Minis still die instantly.
+  const killFoe = (e, pierce, tick) => { if (e.dead) return; if (e.t === 'app' && e.hp > 3) { e.hp -= 3; e.flash = 8; AU.fx('clank'); return; } if (e.t === 'mech') { if (e.abCd > 0) return; e.abCd = tick || 10; mechHit(e, pierce ? 6 : 3, pierce); return; } if (e.hp > 1) e.hp = 1; hitFoe(e); };
   const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
   const rake = () => {
     const cand = foes.filter(e => !e.dead && e.y > 12 && e.y < 236 && e.t !== 'duck');
@@ -8206,7 +8208,7 @@ const COG = (() => {
       if (!P.alive || !live) P.beam = 0;
       else {
         P.beam--; G.shake = Math.max(G.shake, 2); const bx = P.x;
-        for (const e of foes) if (!e.dead && e.y > -6 && e.y < P.y - 8 && Math.abs(e.x - bx) < 8) { if (e.t === 'boss' && e.hp > 1) { if (!(P.beam % 5)) hitFoe(e); } else killFoe(e); }
+        for (const e of foes) if (!e.dead && e.y > -6 && e.y < P.y - 8 && Math.abs(e.x - bx) < 8) { if (e.t === 'boss' && e.hp > 1) { if (!(P.beam % 5)) hitFoe(e); } else killFoe(e, false, 24); }
         eshots = eshots.filter(b => !(Math.abs(b.x - bx) < 7 && b.y < P.y));
         if (parts.length < 240) parts.push({x: bx + rnd(-5, 5), y: rnd(10, P.y - 14), vx: rnd(-.8, .8), vy: rnd(-.5, .5), life: 10, max: 12, c: pick(['#ffffff', '#38d6ff', '#9fe8ff']), s: 1});
       }
@@ -8235,7 +8237,7 @@ const COG = (() => {
     // GearGrill inferno: three huge fireballs that burn through everything and leave fire behind
     infs.forEach(f => {
       f.x += f.vx; f.y += f.vy;
-      if (live) for (const e of foes) if (!e.dead && e.y > -6 && Math.hypot(e.x - f.x, e.y - f.y) < 11) killFoe(e);
+      if (live) for (const e of foes) if (!e.dead && e.y > -6 && Math.hypot(e.x - f.x, e.y - f.y) < 11) killFoe(e, false, 24);
       eshots = eshots.filter(b => Math.hypot(b.x - f.x, b.y - f.y) > 9);
       if (Math.hypot(f.x - f.lx, f.y - f.ly) >= 5) { fires.push({x: f.x, y: f.y, life: 200, ph: (Math.random() * 12) | 0}); f.lx = f.x; f.ly = f.y; }
       if (parts.length < 260) parts.push({x: f.x + rnd(-4, 4), y: f.y + rnd(0, 6), vx: rnd(-.5, .5), vy: rnd(.2, 1.2), life: (rnd(10, 20)) | 0, max: 20, c: pick(['#ffd23f', '#ff9a3c', '#ff4f45', '#fff3b0']), s: 1 + (Math.random() < .4)});
@@ -8243,7 +8245,7 @@ const COG = (() => {
     infs = infs.filter(f => f.y > -14 && f.x > -14 && f.x < W + 14);
     fires.forEach(f => {
       f.life--;
-      if (live && !(f.life & 1)) for (const e of foes) if (!e.dead && e.y > -6 && Math.abs(e.x - f.x) < 8 && Math.abs(e.y - f.y) < 8) { killFoe(e); burst(e.x, e.y, ['#ffd23f', '#ff4f45'], 6, 1.6); }
+      if (live && !(f.life & 1)) for (const e of foes) if (!e.dead && e.y > -6 && Math.abs(e.x - f.x) < 8 && Math.abs(e.y - f.y) < 8) { killFoe(e, false, 24); burst(e.x, e.y, ['#ffd23f', '#ff4f45'], 6, 1.6); }
       if (!(f.life & 3)) eshots = eshots.filter(b => !(Math.abs(b.x - f.x) < 6 && Math.abs(b.y - f.y) < 6));
       if (!(f.life % 9) && Math.random() < .5 && parts.length < 260) parts.push({x: f.x + rnd(-3, 3), y: f.y - 3, vx: rnd(-.2, .2), vy: rnd(-.9, -.4), life: 14, max: 14, c: pick(['#ffd23f', '#ff9a3c']), s: 1});
     });

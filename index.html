@@ -5601,7 +5601,7 @@ const COG = (() => {
       fling: () => { const t = ac.currentTime; osc(sfx, 'triangle', 330, t, .4, .2, 82); osc(sfx, 'p25', 660, t, .3, .05, 160); noise(sfx, t, .2, .1, 'bandpass', 700, 2500); },
       thud: () => { const t = ac.currentTime; osc(sfx, 'triangle', 80, t, .25, .3, 38); noise(sfx, t, .18, .2, 'lowpass', 800, 100); },
       bang: () => { const t = ac.currentTime; noise(sfx, t, .1, .14, 'lowpass', 1600, 200); osc(sfx, 'p50', 150, t, .07, .07, 60); },
-      arc: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 60, t, .6, .05, 120); noise(sfx, t, .6, .06, 'highpass', 6000); for (let i = 0; i < 5; i++) noise(sfx, t + Math.random() * .55, .015, .07, 'highpass', 4000); },
+      arc: () => { const t = ac.currentTime; osc(sfx, 'sawtooth', 70, t, .66, .05, 140); osc(sfx, 'sine', 320, t, .66, .07, 1280); osc(sfx, 'square', 640, t + .5, .16, .03, 1600); },   // same rising whine every time: 40 frames to the strike
       shift: () => { const t = ac.currentTime; osc(sfx, 'triangle', 110, t, .12, .3, 55); noise(sfx, t, .12, .25, 'bandpass', 900, 300); osc(sfx, 'sawtooth', 90, t + .12, .5, .07, 200); },
       clutch: () => { const t = ac.currentTime; osc(sfx, 'sine', 880, t, .5, .06, 1320); osc(sfx, 'p12', 1760, t, .3, .03, 2200); noise(sfx, t, .2, .08, 'highpass', 5000); },
       gust: () => { const t = ac.currentTime; noise(sfx, t, 1.4, .16, 'bandpass', 400, 1400); noise(sfx, t + .3, 1.1, .1, 'bandpass', 900, 500); },
@@ -5768,71 +5768,73 @@ const COG = (() => {
       : [{w: 'triangle', v: .22, n: bassBars(chords, bass)}, {w: 'sawtooth', v: .022, st: true, n: bassBars(chords, bass)}]),
     ...extra],
     drums: Array.from({length: chords.length}, (_, b) => drumBars[b % 4 === 3 ? 1 : 0]).join(' ')});
-  // STRANDBEAST: a bouncy, offbeat beach-walk in G major...
-  const SB1 = ['G', 'D', 'Em', 'C', 'G', 'D', 'C', 'D'];
-  SONGS.b_beest1 = bossSong(150, SB1, `
-    G5 . B5 . D6 . B5 . G5 . A5 B5 D6 - - .       F#5 . A5 . D6 . A5 . F#5 . G5 A5 F#5 - - .
-    E5 . G5 . B5 . G5 . E5 . F#5 G5 B5 - - .      C6 - B5 - A5 - G5 - E5 - G5 - A5 - - .
-    B5 . D6 . G6 . D6 . B5 . D6 . G6 - F#6 -      A5 . D6 . F#6 . D6 . A5 . D6 . F#6 - E6 -
-    E6 . C6 . G5 . E5 . G5 . C6 . E6 - D6 -       D6 - - . A5 - - . F#5 . A5 . D6 - - -`, 'p25', '.x.x.x.x.x.x.x.x', 'pump',
-    ['K . h . S . h . K . h K S . h .', 'K . h . S . h K K . S . S S S S']);
-  // ...and HAYWIRE: G minor, chromatic, twitchy
-  const SB2 = ['Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Ab', 'D'];
-  SONGS.b_beest2 = bossSong(176, SB2, `
-    G5 - Bb5 - D6 - C#6 - D6 - Bb5 - G5 - F#5 -   G5 - Bb5 - Eb6 - D6 - C6 - Bb5 - G5 - Eb5 -
-    C6 - Eb6 - G6 - F#6 - G6 - Eb6 - C6 - B5 -    A5 - D6 - F#6 - - - Eb6 - D6 - C6 - A5 -
-    G6 . G6 . F#6 . G6 . Bb6 - - - A6 - G6 -      G6 . G6 . F6 . Eb6 . Bb5 - - - C6 - D6 -
-    C6 . Eb6 . Ab6 - G6 - F6 - Eb6 - D6 - C6 -    D6 - - - F#6 - - - A6 - - - C7 - - -`, 'p25', 'x.xx.x.xx.x.x.xx', 'drive',
-    ['K h K h S h K h K K S h S h S S', 'K h K h S h K K K K S S S S S S']);
-  // MAX MOMENT: a slow, heavy, stomping groove...
-  const MM1 = ['Am', 'F', 'C', 'G', 'Am', 'F', 'E', 'E'];
-  SONGS.b_beam1 = bossSong(132, MM1, `
-    A4 - - - C5 - - - E5 - - - D5 - C5 -          F5 - - - E5 - D5 - C5 - - - A4 - - -
-    G5 - - - E5 - - - C5 - D5 - E5 - G5 -         B5 - - - A5 - G5 - D5 - - - - - - -
-    A5 - - - E5 - A5 - C6 - - - B5 - A5 -         A5 - - - F5 - A5 - C6 - - - D6 - C6 -
-    B5 - - - G#5 - - - E5 - G#5 - B5 - D6 -       E6 - - - - - - - B5 - G#5 - E5 - - -`, 'p50', 'x...x...x...x...', 'long',
-    ['K . . . S . . . K . K . S . . .', 'K . . . S . . . K . K . S . S S']);
-  // ...and FRACTURE: the same weight, now cracking
-  const MM2 = ['Am', 'Bb', 'Am', 'E', 'Dm', 'Bb', 'E', 'E'];
-  SONGS.b_beam2 = bossSong(160, MM2, `
-    A5 - C6 - E6 - - - Eb6 - - - D6 - C6 -        Bb5 - D6 - F6 - - - E6 - - - D6 - Bb5 -
-    C6 - A5 - E5 - A5 - C6 - E6 - A6 - G#6 -      G#6 - - - E6 - B5 - G#5 - - - F5 - E5 -
-    D6 . D6 . F6 - D6 - A5 . A5 . D6 - F6 -       F6 . F6 . D6 - Bb5 - F5 . F5 . Bb5 - D6 -
-    E6 - F6 - E6 - D6 - C6 - B5 - G#5 - B5 -      E6 - - - - - - - E5 - G#5 - B5 - E6 -`, 'p50', 'x.x.x.x.x.x.x.x.', 'drive',
-    ['K h S h K K S h K h S h K K S S', 'K h S h K K S h K K S S S S S S']);
-  // BIG BANG: a heavy, half-time engine stomp. Gritty saw lead, a blues riff in D, chugging low end. Nothing like the stage music.
+  // BOSS THEMES: big, dramatic chiptune fights. Square leads, octave-pumping bass, a racing arpeggio underneath, and a darker, faster second phase for each.
+  // (keep chug(): other code may use it)
   const chug = (chords, pat) => chords.map(c => [...pat].map(ch => ch === 'x' ? bassRoot[c] + '2' : '.').join(' ')).join(' ');
-  const BB1 = ['D', 'D', 'G', 'G', 'A', 'C', 'Bb', 'A'];
-  SONGS.b_engine1 = bossSong(112, BB1, `
-    D4 - - . D4 . F4 . F#4 - A4 - . C5 - .        D5 - C5 - A4 . F4 . D4 - - - . . . .
-    G4 - - . G4 . Bb4 . B4 - D5 - . F5 - .        G5 - F5 - D5 . Bb4 . G4 - - - . . . .
-    A4 - - . A4 . C5 . C#5 - E5 - . G5 - .        G5 - E5 . C5 . G4 . C5 - E5 - G5 - - -
-    F5 - D5 - Bb4 - F4 - Bb4 - D5 - F5 - Ab5 -    A5 - - - G5 - - - E5 - - - C#5 - A4 -`, 'sawtooth', 'x.......x.......', 'long',
-    ['K . . K . . h . S . . . K . h .', 'K . . K . . h . S . . K S . S S'], [{w: 'square', v: .03, st: true, n: chug(BB1, 'x.xx.x..x.xx..x.')}]);
-  // ...and REDLINE: the same riff gone minor and flat out, with tritones grinding in it
-  const BB2 = ['Dm', 'Dm', 'Gm', 'Gm', 'A', 'Bb', 'Ab', 'A'];
-  SONGS.b_engine2 = bossSong(150, BB2, `
-    D5 . D5 F5 . D5 Ab5 - A5 - . C6 - A5 - .      D6 - C6 - A5 . Ab5 . F5 - D5 - . . D5 .
-    G5 . G5 Bb5 . G5 Db6 - D6 - . F6 - D6 - .     G6 - F6 - D6 . Db6 . Bb5 - G5 - . . G5 .
-    A5 . A5 C6 . A5 Eb6 - E6 - . G6 - E6 - .      F6 - D6 - Bb5 . F5 . D6 - F6 - Bb6 - - -
-    Eb6 - C6 - Ab5 - Eb5 - Ab5 - C6 - Eb6 - Gb6 - A6 - - - G6 - - - E6 - - - C#6 - A5 -`, 'sawtooth', 'x..x..x.x..x..x.', 'drive',
-    ['K . h K S . h K K . h K S . h .', 'K . h K S . h K K K S K S S S S'], [{w: 'square', v: .028, st: true, n: chug(BB2, 'xx.xx.x.xx.xx.x.')}]);
-  // GEARBOX: the final boss, epic and grand...
-  const GB1 = ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G'];
-  SONGS.b_gear1 = bossSong(168, GB1, `
-    C5 - - - G5 - - - C6 - - - Bb5 - Ab5 -        Ab5 - - - Eb5 - - - C5 - Eb5 - Ab5 - C6 -
-    Bb5 - - - G5 - - - Eb5 - G5 - Bb5 - Eb6 -     D6 - - - F6 - - - D6 - C6 - Bb5 - - -
-    G6 - - - Eb6 - C6 - G5 - C6 - Eb6 - G6 -      Ab6 - - - Eb6 - C6 - Ab5 - C6 - Eb6 - Ab6 -
-    F6 - - - Ab6 - - - C7 - - - Ab6 - F6 -        G6 - - - - - - - B5 - D6 - F6 - G6 -`, 'p50', 'x..x..x.x..x..x.', 'pump',
-    ['K . h K S . h . K . h K S . S S', 'K . h K S . h K K . S . S S S S'], [{w: 'p12', v: .02, n: arpBars(GB1, 4, 2)}]);
-  // ...and OVERDRIVE: diminished, chromatic, relentless
-  const GB2 = ['Cm', 'Db', 'Cm', 'G', 'Ab', 'Db', 'G', 'G'];
-  SONGS.b_gear2 = bossSong(190, GB2, `
-    C6 - Eb6 - G6 - Gb6 - G6 - Eb6 - C6 - B5 -    Db6 - F6 - Ab6 - G6 - F6 - Db6 - Ab5 - F5 -
-    C6 . C6 . Eb6 . C6 . G6 - - - Gb6 - F6 -      B5 - D6 - F6 - Ab6 - G6 - - - - - - -
-    C7 - Ab6 - Eb6 - C6 - Ab5 - C6 - Eb6 - Ab6 -  Db7 - Ab6 - F6 - Db6 - Ab5 - Db6 - F6 - Ab6 -
-    G6 - F6 - Eb6 - D6 - B5 - D6 - F6 - Ab6 -     G6 - - - B6 - - - D7 - - - F7 - - -`, 'p50', 'x.xx.x.xx.xx.x.x', 'drive',
-    ['K h K h S h K h K K S h S S S S', 'K h K h S h K K K K S S S S S S']);
+  // STRANDBEAST
+  const CH_b_beest1 = ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Gm', 'A'];
+  SONGS.b_beest1 = bossSong(160, CH_b_beest1, `
+    D5 . D5 . A5 . D5 . F5 - E5 - D5 - C5 -      D5 - - - A4 - D5 - F5 - G5 - A5 - - -
+    Bb5 - A5 - F5 - D5 - F5 - A5 - Bb5 - D6 -    C6 - - - Bb5 - A5 - G5 - E5 - C5 - E5 -
+    D5 . D5 . A5 . D5 . F6 - E6 - D6 - C6 -      D6 - - - A5 - F5 - D5 - F5 - A5 - D6 -
+    G5 - Bb5 - D6 - G6 - F6 - E6 - D6 - Bb5 -    A5 - - - C#6 - - - E6 - - - A6 - - -`, 'p25', 'x..x..x.x..x..x.', 'pump',
+    ['K . h K S . h . K . h K S . h .', 'K . h K S . h K K . S K S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_beest1, 4, 1)}]);
+  // STRANDBEAST, haywire
+  const CH_b_beest2 = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Eb', 'A'];
+  SONGS.b_beest2 = bossSong(182, CH_b_beest2, `
+    D6 . D6 C6 . D6 . A5 . F5 . A5 D6 - C6 -     Bb5 . Bb5 A5 . Bb5 . F5 . D5 . F5 Bb5 - A5 -
+    G5 . G5 A5 . Bb5 . D6 . G6 . F6 E6 - D6 -    C#6 - E6 - A6 - G6 - F6 - E6 - D6 - C#6 -
+    D6 . D6 C6 . D6 . A5 . F5 . A5 D6 - F6 -     F6 - E6 - D6 - Bb5 - D6 - F6 - Bb6 - A6 -
+    G6 - Eb6 - Bb5 - G5 - Bb5 - Eb6 - G6 - Bb6 - A6 - - - G6 - F6 - E6 - D6 - C#6 - A5 -`, 'p25', 'x.xx.x.xx.x.x.xx', 'drive',
+    ['K h K h S h K h K K S h S h S S', 'K h K h S h K K K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_beest2, 4, 1)}]);
+  // MAX MOMENT
+  const CH_b_beam1 = ['Em', 'C', 'D', 'B', 'Em', 'C', 'Am', 'B'];
+  SONGS.b_beam1 = bossSong(150, CH_b_beam1, `
+    E5 - - B4 E5 - G5 - F#5 - E5 - D5 - B4 -     C5 - E5 - G5 - C6 - B5 - G5 - E5 - G5 -
+    D5 - F#5 - A5 - D6 - C6 - A5 - F#5 - A5 -    B5 - - - D#6 - - - F#6 - - - B5 - - -
+    E6 - - B5 E6 - G6 - F#6 - E6 - D6 - B5 -     C6 - E6 - G6 - E6 - C6 - G5 - E5 - G5 -
+    A5 - C6 - E6 - A6 - G6 - E6 - C6 - A5 -      B5 - - - A5 - G5 - F#5 - - - D#5 - - -`, 'p50', 'x...x...x.x.x...', 'pump',
+    ['K . h . S . h K K . h . S . h .', 'K . h . S . h K K . S . S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_beam1, 4, 1)}]);
+  // MAX MOMENT, cracked
+  const CH_b_beam2 = ['Em', 'C', 'Am', 'B', 'Em', 'C', 'Am', 'B'];
+  SONGS.b_beam2 = bossSong(176, CH_b_beam2, `
+    E6 . E6 . B5 . E6 . G6 . F#6 . E6 . D#6 .    E6 - C6 - G5 - E5 - G5 - C6 - E6 - G6 -
+    A6 . A6 . E6 . A6 . C7 . B6 . A6 . G6 .      F#6 - D#6 - B5 - F#5 - B5 - D#6 - F#6 - A6 -
+    G6 - F#6 - E6 - D#6 - E6 - B5 - G5 - E5 -    C6 - E6 - G6 - C7 - B6 - G6 - E6 - C6 -
+    A5 - C6 - E6 - A6 - C7 - A6 - E6 - C6 -      B6 - - - A6 - - - G6 - - - F#6 - D#6 -`, 'p50', 'x.x.x.x.x.x.x.x.', 'drive',
+    ['K h S h K K S h K h S h K K S S', 'K h S h K K S h K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_beam2, 4, 1)}]);
+  // BIG BANG
+  const CH_b_engine1 = ['Cm', 'Cm', 'Ab', 'Bb', 'Cm', 'Cm', 'Fm', 'G'];
+  SONGS.b_engine1 = bossSong(168, CH_b_engine1, `
+    C5 . C5 . C6 . C5 . Bb5 . C5 . G5 . Eb5 .    C5 . C5 . C6 . C5 . D6 - Eb6 - D6 - Bb5 -
+    Ab5 . Ab5 . Ab6 . Ab5 . G6 . Ab5 . Eb6 . C6 . Bb5 . Bb5 . Bb6 . Bb5 . F6 - G6 - F6 - D6 -
+    C5 . C5 . C6 . C5 . Bb5 . C5 . G5 . F5 .     Eb5 - F5 - G5 - Bb5 - C6 - D6 - Eb6 - G6 -
+    F6 - Ab6 - C7 - Ab6 - F6 - C6 - Ab5 - C6 -   G6 - - - B6 - - - D7 - - - G6 - F6 -`, 'p25', 'x..x..x...x..x..', 'pump',
+    ['K . h K S . h K K . h K S . h .', 'K . h K S . h K K K S K S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_engine1, 4, 1)}]);
+  // BIG BANG, redline
+  const CH_b_engine2 = ['Cm', 'Db', 'Cm', 'G', 'Ab', 'Db', 'G', 'G'];
+  SONGS.b_engine2 = bossSong(190, CH_b_engine2, `
+    C6 . G5 . C6 . Eb6 . D6 . C6 . G5 . Ab5 .    Db6 . Ab5 . Db6 . F6 . Eb6 . Db6 . Ab5 . F5 .
+    C6 . G5 . C6 . Eb6 . G6 - F6 - Eb6 - D6 -    B5 - D6 - F6 - G6 - Ab6 - G6 - F6 - D6 -
+    Ab5 . Eb6 . Ab6 . C7 . Bb6 . Ab6 . G6 . Eb6 . Db6 . F6 . Ab6 . Db7 . C7 . Ab6 . F6 . Db6 .
+    B5 - D6 - G6 - B6 - D7 - B6 - G6 - D6 -      G6 - - - F6 - - - Eb6 - - - D6 - B5 -`, 'p25', 'xx.xx.x.xx.xx.x.', 'drive',
+    ['K h K h S h K h K K S h S h S S', 'K h K h S h K K K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_engine2, 4, 1)}]);
+  // GEARBOX, the final boss
+  const CH_b_gear1 = ['Am', 'F', 'G', 'E', 'Am', 'F', 'Dm', 'E'];
+  SONGS.b_gear1 = bossSong(156, CH_b_gear1, `
+    A4 - - - E5 - A5 - C6 - B5 - A5 - E5 -       F5 - - - C6 - F6 - E6 - D6 - C6 - A5 -
+    G5 - - - D6 - G6 - F6 - E6 - D6 - B5 -       G#5 - B5 - E6 - G#6 - B6 - - - G#6 - E6 -
+    A5 - C6 - E6 - A6 - G6 - E6 - C6 - E6 -      F6 - E6 - D6 - C6 - D6 - E6 - F6 - A6 -
+    D6 - F6 - A6 - D7 - C7 - A6 - F6 - D6 -      E6 - - - G#6 - - - B6 - - - E7 - - -`, 'p50', 'x..x..x.x..x..x.', 'pump',
+    ['K . h K S . h . K . h K S . S S', 'K . h K S . h K K . S . S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_gear1, 4, 1)}]);
+  // GEARBOX, overdrive
+  const CH_b_gear2 = ['Am', 'Bb', 'Am', 'E', 'F', 'Bb', 'E', 'E'];
+  SONGS.b_gear2 = bossSong(188, CH_b_gear2, `
+    A5 . A5 . E6 . A5 . C6 . B5 . A5 . G#5 .     Bb5 . Bb5 . F6 . Bb5 . D6 . C6 . Bb5 . A5 .
+    A5 . C6 . E6 . A6 . G#6 . E6 . C6 . B5 .     G#5 - B5 - D6 - E6 - F6 - E6 - D6 - B5 -
+    F6 . F6 . C6 . F6 . A6 . G6 . F6 . E6 .      D6 . F6 . Bb6 . D7 . C7 . Bb6 . A6 . F6 .
+    E6 - G#6 - B6 - E7 - D7 - B6 - G#6 - E6 -    E7 - - - D7 - - - C7 - - - B6 - G#6 -`, 'p50', 'x.xx.x.xx.xx.x.x', 'drive',
+    ['K h K h S h K h K K S h S S S S', 'K h K h S h K K K K S S S S S S'], [{w: 'p12', v: .022, n: arpBars(CH_b_gear2, 4, 1)}]);
   const POOL = ['game', 'overclock', 'torque', 'redline'];
   let songI = 0;
   const song = () => G && G.bossSt && !G.bossDone ? SONGS['b_' + bossKindOf(G.stage) + (BOSS && BOSS.open ? 2 : 1)] : SONGS[POOL[songI % POOL.length]];
@@ -7348,11 +7350,11 @@ const COG = (() => {
     if (--B.arcT <= 0) {   // ignition arcs: a plug charges up, then a lightning bolt strikes where you were
       const live = []; for (let i = 0; i < 9; i++) if (bp('c' + i)) live.push(i);
       const low = live.filter(i => -Math.cos(B.rot + i * TAU / 9) > -.2), src = low.length ? low : live.length ? live : [-1];
-      for (let k = 0; k < (red ? 2 : 1); k++) B.arcs.push({i: pick(src), tx: k ? clamp(P.x + (Math.random() < .5 ? -1 : 1) * rnd(40, 60), 12, W - 12) : P.x, ty: P.y, t: 0});
+      for (let k = 0; k < (red ? 2 : 1); k++) B.arcs.push({i: pick(src), tx: k ? clamp(P.x + (Math.random() < .5 ? -1 : 1) * rnd(40, 60), 12, W - 12) : P.x, ty: P.y, t: 0, quiet: k > 0});
       AU.fx('arc'); B.arcT = (red ? 140 : 210 - B.lv * 6) * B.agg;
     }
     B.arcs.forEach(a => {
-      a.t++; if (a.t < 40) telePing(a, a.t, 40);
+      a.t++; if (a.t < 40 && !a.quiet) telePing(a, a.t, 40);
       if (a.i >= 0 && !bp('c' + a.i) && a.t < 40) { a.t = 99; return; }
       if (a.t === 40) { const [sx, sy] = arcSrc(B, a.i), dx = a.tx - sx, dy = Math.max(30, a.ty - sy), d = Math.hypot(dx, dy), L = (282 - sy) / (dy / d); a.sx = sx; a.sy = sy; a.ex = sx + dx / d * L; a.ey = sy + dy / d * L; AU.fx('arcstrike'); G.shake = Math.max(G.shake, 6); burst(a.tx, 272, ['#ffffff', '#38d6ff', '#bff4ff'], 10, 1.8); }
       if (a.t >= 40 && a.t < 48 && canHurt() && segD(P.x, P.y, a.sx, a.sy, a.ex, a.ey) < 6) hurtPlayer();

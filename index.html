@@ -6398,6 +6398,7 @@ const COG = (() => {
   const SUBS = {nut: [['ball', 1], ['pump', 2]], gear: [['valve', 1], ['gauge', 5]], boss: [['plug', 2]], boing: [['fan', 2], ['magnet', 5]], screw: [['drill', 2], ['saw', 5]]};
 
   /* ---------------- state ---------------- */
+  let tv = null, tctx = null;   // a clean layer over the screen that the impact / frenzy filters don't touch
   let root, scr, cv, ctx, bl, bctx, K = 3, scale = 3, running = false, raf = 0, last = 0, acc = 0, opened = false, paused = false;
   const keys = {L: false, R: false, F: false};
   let fireTapQ = false, touch = null;
@@ -6947,7 +6948,7 @@ const COG = (() => {
       Object.assign(BOSS, {y: -70, ty: 60, th: 0, dir: 1, punchT: 110, pun: [], dy: 0, dv: 0, an: 0, av: 0, feet: {}, zapT: 90, blink: 0, gustT: 380, gust: 0, gdir: 1, wind: 0, sail: 0, stun: 0, armT: 420, vuln: 0, vulnMax: 240, lift: 0});
       foes.push(mkPart('L', -BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('R', BX, BCY, H_(10 + lv * 4), 9, 9), mkPart('C', 0, -1, H_(15 + lv * 5), 17, 11, true));   // head: softer, the fight was running long
     } else if (kind === 'beam') {
-      Object.assign(BOSS, {ty: 72, stack: [0], drops: [], waves: [], flN: 0, waveT: 300, dropT: 40, flingT: 130, wind: 0, d: 0, dv: 0, sagL: 0, sagR: 0, flap: 0, face: 0});
+      Object.assign(BOSS, {ty: 72, stack: [0], drops: [], waves: [], flN: 0, waveT: 300, dropT: 40, flingT: 90, wind: 0, d: 0, dv: 0, sagL: 0, sagR: 0, flap: 0, face: 0});
       foes.push(mkPart('L', -68, 14, H_(11 + lv * 4), 11, 10), mkPart('R', 68, 14, H_(11 + lv * 4), 11, 10), mkPart('C', 0, 2, H_(26 + lv * 7), 14, 7, true));
     } else {
       Object.assign(BOSS, {y: -60, ty: 82, rot: 0, rs: .01, fireT: 40, fi: 0, arcT: 140, arcs: [], gas: Array(9).fill(-99), revT: 420, rev: 0, stall: 0});
@@ -6971,7 +6972,7 @@ const COG = (() => {
   };
   const ringShot = (x, y, n, a0, sp, k) => { for (let q = 0; q < n; q++) { const a = a0 + q * TAU / n; eshots.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k}); } };
   const aimed3 = (x, y, k) => { const dx = P.x - x, dy = Math.max(20, P.y - y), sp = Math.min(2.2 + BOSS.lv * .2, 3); [-.16, 0, .16].forEach(o => { const a = Math.atan2(dy, dx) + o; eshots.push({x, y: y + 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k}); }); };
-  const callIn = (t, n, low) => { for (let k = 0; k < n; k++) G.spawn.push({t, path: k & 1 ? 'AL' : 'AR', at: G.t + 4 + k * 9, low}); };
+  const callIn = (t, n) => { for (let k = 0; k < n; k++) G.spawn.push({t, path: k & 1 ? 'AL' : 'AR', at: G.t + 4 + k * 9, low: true}); };   // minis a boss calls in always hover below it, never behind it
   // shots that hit the machine's body (not a weak point) just clink off
   const bossHull = (sx, sy) => {
     const B = BOSS; if (!B || B.dying) return false;
@@ -7204,7 +7205,7 @@ const COG = (() => {
       if (sh) { sh.hit = true; dw.hp = (dw.hp || 2) - 1; dw.fl = 4; AU.fx('clank'); if (dw.hp <= 0) { dw.done = true; burst(B.x, dw.y - 4, ['#ffffff', ['#ffd23f', '#4ee08a', '#5c94fc', '#ff4f45'][dw.c]], 14, 1.7); addScore(500 * mult()); popup(B.x, dw.y - 12, String(500 * mult()), '#ffd23f', 40); AU.fx('crack'); B.dropT = Math.max(B.dropT, 50); return; } }
       dw.vy += .2; dw.y += dw.vy; const top = beamY(B, B.x) - 8 * B.stack.length - 4; if (dw.y >= top) { dw.done = true; B.stack.push(dw.c); B.dv += 1.8; AU.fx('thud'); burst(B.x, top + 6, ['#ffffff', '#c5cee6'], 6, 1.2); G.shake = Math.max(G.shake, 3); } });
     B.drops = B.drops.filter(dw => !dw.done);
-    if (!cr && B.wind === 0 && --B.dropT <= 0 && B.stack.length + B.drops.length < 4) { B.nc = ((B.nc || 0) + 1) % 4; B.drops.push({c: B.nc, y: -14, vy: 0}); B.dropT = 64 * B.agg; }
+    if (!cr && B.wind === 0 && --B.dropT <= 0 && B.stack.length + B.drops.length < 4) { B.nc = ((B.nc || 0) + 1) % 4; B.drops.push({c: B.nc, y: -14, vy: 0}); B.dropT = 44 * B.agg; }
     if (cr) B.flap += .06 + B.lv * .004;
     B.waves.forEach(w => { w.y += w.v; w.t++; if (canHurt() && Math.abs(P.y - w.y) < 4 && Math.abs(P.x - w.gx) > w.w / 2 - 4) hurtPlayer(); });
     B.waves = B.waves.filter(w => w.y < H + 6);
@@ -7217,11 +7218,11 @@ const COG = (() => {
         if (++B.wind > 34) { B.wTel = null;   // let go: the beam whips up and the top weight flies at you
           B.wind = 0; const two = !bp('L') || !bp('R');
           if (++B.flN % 3 === 0) {   // every third time it lets the bending moment itself go: a wall drops down the screen with one gap
-            momentWave(B, beamY(B, B.x) + 12); B.dv = 6; B.face = 24; B.flingT = (175 - B.lv * 8) * B.agg * (two ? .75 : 1); return;
+            momentWave(B, beamY(B, B.x) + 12); B.dv = 6; B.face = 24; B.flingT = (110 - B.lv * 5) * B.agg * (two ? .8 : 1); return;
           }
           const c = B.stack.pop(), top = beamY(B, B.x) - 8 * B.stack.length - 8;
           flingBlock(B, B.x, top, c, P.x); B.dv = -5.5; B.face = 24;
-          B.flingT = (175 - B.lv * 8) * B.agg * (two ? .75 : 1); B.dropT = Math.min(B.dropT, 20);
+          B.flingT = (110 - B.lv * 5) * B.agg * (two ? .8 : 1); B.dropT = Math.min(B.dropT, 16);   // throws blocks a lot more often in phase 1
         }
       } else if (--B.flingT <= 0 && B.stack.length) { B.wind = 1; AU.fx('creak'); }
     } else {
@@ -8053,7 +8054,7 @@ const COG = (() => {
     const n = G && G.imp > 0 ? G.imp : 0, tn = IMP_TINT[(G && G.impK) || 'bw'] || '';
     let f = !n ? '' : (n > 44 ? 'grayscale(1) contrast(9) invert(1)' : n > 38 ? 'grayscale(1) contrast(9)' : n > 32 ? 'grayscale(1) contrast(9) invert(1)' : 'grayscale(1) contrast(2.4) brightness(1.08)') + tn;
     if (P && P.wr > 0 && P.alive && n <= 32) f = 'grayscale(1) contrast(7) invert(1)' + IMP_TINT.red;   // TORQUE FRENZY: stays red and black the whole time
-    if (f !== impF) { impF = f; if (scr) scr.style.filter = f; }
+    if (f !== impF) { impF = f; if (cv) { cv.style.filter = f; bl.style.filter = f ? 'blur(5px) brightness(1.35) saturate(1.2) ' + f : ''; } }
   };
   // DBZ-style aura: flickering flame tongues rising up around the ship, two layers, plus streaks flying upward
   const animeAura = (cx, cy, w, h, c1, c2, pw = 1) => {
@@ -8072,6 +8073,7 @@ const COG = (() => {
   const draw = () => {
     mbtns = [];
     impact();
+    if (tctx) { tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, tv.width, tv.height); }
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#05020a'; ctx.fillRect(0, 0, W, H);
@@ -8115,6 +8117,9 @@ const COG = (() => {
     eshots.forEach(b => disc(Math.round(b.x), Math.round(b.y), 5));
     ctx.globalAlpha = 1;
     eshots.forEach(b => { const im = b.k === 'shard' ? SPR.shard[b.c || 0][ef] : (SPR[b.k] || SPR.eshot)[ef]; spr(im, b.x, b.y); });
+    // TORQUE FRENZY turns the world black-on-red; Sir Torque and everything he fires stay in full colour on a layer above it
+    let mainCtx = null;
+    if (P && P.wr > 0 && P.alive && tctx) { mainCtx = ctx; const tf = ctx.getTransform(); ctx = tctx; ctx.setTransform(tf); ctx.imageSmoothingEnabled = false; }
     // player shots
     const sk = P && P.fz > 0 ? 'neonX' : P && P.wr > 0 ? 'torqueR' : (P && P.skin) || 'beam', fr = SPR.sk[sk], bmN = SHIPV && SHIPV.rig.boom, armed = bmN && P.hitN === bmN - 1;
     shots.forEach(s => {
@@ -8143,6 +8148,7 @@ const COG = (() => {
     // Sir Torque's frenzy gears: chrome, red-hot hub, spinning fast, a trail of sparks (nothing like the orange enemy gears)
     drags.forEach(d => {
       // a fire dragon: bright enough to read in colour and as a black silhouette on the red frenzy screen
+      if (P && P.wr > 0) { ctx.fillStyle = '#14122b'; d.tr.forEach(([x, y], i) => disc(Math.round(x), Math.round(y), (i < 3 ? 1 : i < 9 ? 2 : 3) + 1)); disc(Math.round(d.x), Math.round(d.y), 4); }   // a dark outline so they pop off the red screen
       d.tr.forEach(([x, y], i) => { ctx.fillStyle = i < 4 ? '#ff9a3c' : i < 8 ? '#ffd23f' : '#fff3b0'; disc(Math.round(x), Math.round(y), i < 3 ? 1 : i < 9 ? 2 : 3); if (!(i % 3) && i > 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x), Math.round(y) - 2, 1, 1); } });
       const hx = Math.round(d.x), hy = Math.round(d.y), a = Math.atan2(d.vy, d.vx);
       ctx.fillStyle = '#ffd23f'; disc(hx, hy, 3); ctx.fillStyle = '#ff9a3c'; disc(hx + Math.round(Math.cos(a) * 2), hy + Math.round(Math.sin(a) * 2), 2); ctx.fillStyle = '#14122b'; ctx.fillRect(hx + Math.round(Math.cos(a - .6) * 2), hy + Math.round(Math.sin(a - .6) * 2), 1, 1); ctx.fillRect(hx + Math.round(Math.cos(a + .6) * 2), hy + Math.round(Math.sin(a + .6) * 2), 1, 1);
@@ -8285,6 +8291,7 @@ const COG = (() => {
         ctx.globalAlpha = 1;
       });
     });
+    if (mainCtx) ctx = mainCtx;
     // particles
     bits.forEach(b => {
       if (b.pop) { ctx.drawImage(b.pop, Math.round(b.x - b.pop.width / 2), Math.round(b.y - b.pop.height / 2)); return; }
@@ -8587,7 +8594,7 @@ const COG = (() => {
     const cs = cast(); let cur = 'gear'; try { cur = (window.__ggPfp && window.__ggPfp().id) || 'gear'; } catch (e) {}
     MENU = {scr: 'title', ci: Math.max(0, cs.findIndex(c => c.id === cur)), foc: 0, tab: 'ships', sel: 0, t: 0};
     mode = 'menu'; mt = 0; paused = false; G = null; BOSS = null; foes = []; eshots = []; shots = []; parts = []; pops = [];
-    if (scr) scr.style.filter = ''; impF = '';
+    if (cv) { cv.style.filter = ''; bl.style.filter = ''; } impF = '';
     AU.play(SONGS.game);
   };
   const menuShip = d => {
@@ -8725,10 +8732,11 @@ const COG = (() => {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     root = document.createElement('div'); root.className = 'cog'; root.hidden = true;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Cog Storm arcade game');
-    root.innerHTML = `<div class="cog-row"><canvas class="cog-side cog-sl" aria-hidden="true"></canvas><div class="cog-scr"><canvas class="cog-main" aria-label="Game screen"></canvas><canvas class="cog-bloom" aria-hidden="true"></canvas><i class="cog-crt"></i></div><canvas class="cog-side cog-sr" aria-label="Special: tap to use"></canvas></div>
+    root.innerHTML = `<div class="cog-row"><canvas class="cog-side cog-sl" aria-hidden="true"></canvas><div class="cog-scr"><canvas class="cog-main" aria-label="Game screen"></canvas><canvas class="cog-bloom" aria-hidden="true"></canvas><canvas class="cog-top" aria-hidden="true"></canvas><i class="cog-crt"></i></div><canvas class="cog-side cog-sr" aria-label="Special: tap to use"></canvas></div>
       <div class="cog-bar"><span class="cog-dev" hidden>dev: stage <button class="cog-dm" type="button" aria-label="Previous stage">&#9664;</button><b class="cog-dn">1</b><button class="cog-dp" type="button" aria-label="Next stage">&#9654;</button><button class="cog-dg" type="button">play it</button></span><span class="kb">esc to pause</span><button class="cog-mute" type="button"></button><button class="cog-x" type="button" aria-label="Close the game">close ✕</button></div>`;
     document.body.appendChild(root);
     scr = root.querySelector('.cog-scr'); cv = root.querySelector('.cog-main'); bl = root.querySelector('.cog-bloom');
+    tv = root.querySelector('.cog-top'); tctx = tv.getContext('2d');
     ctx = cv.getContext('2d'); bctx = bl.getContext('2d'); bl.width = 112; bl.height = 144;
     const sl = root.querySelector('.cog-sl'), sr = root.querySelector('.cog-sr'); slc = sl.getContext('2d'); src = sr.getContext('2d');
     sr.addEventListener('pointerdown', e => { e.preventDefault(); if (paused) { paused = false; AU.pause(false); return; } if (P && P.ab && mode === 'play') abQ = true; });   // tap the right panel to fire your special
@@ -8772,7 +8780,7 @@ const COG = (() => {
     OY = ovl ? 26 : 0; root.querySelector('.cog-row').classList.toggle('ovl', ovl);
     scale = s >= 2 ? Math.floor(s * 4) / 4 : s;
     K = Math.min(4, Math.max(2, Math.ceil(scale)));
-    cv.width = W * K; cv.height = H * K;
+    cv.width = W * K; cv.height = H * K; tv.width = W * K; tv.height = H * K;
     scr.style.width = Math.round(W * scale) + 'px'; scr.style.height = Math.round(H * scale) + 'px';
     scr.style.setProperty('--px', scale + 'px');
     root.querySelectorAll('.cog-side').forEach(c => { c.width = SW * K; c.height = H * K; c.style.width = Math.round(SW * scale) + 'px'; c.style.height = Math.round(H * scale) + 'px'; });
@@ -8826,7 +8834,7 @@ const COG = (() => {
   const close = () => {
     if (!opened) return;
     saveBest();
-    opened = false; running = false; cancelAnimationFrame(raf); root.hidden = true; paused = false; touch = null; if (G) G.imp = 0; impF = ''; scr.style.filter = '';
+    opened = false; running = false; cancelAnimationFrame(raf); root.hidden = true; paused = false; touch = null; if (G) G.imp = 0; impF = ''; cv.style.filter = ''; bl.style.filter = '';
     keys.L = keys.R = keys.F = false;
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true);
     document.body.style.overflow = prevOverflow; AU.suspend();

@@ -7861,61 +7861,26 @@ const COG = (() => {
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha); ctx.scale(HS, HS);
       const look = clamp((P_.x - (x + hx)) / 50, -1.2, 1.2), lookY = clamp((P_.y - (y + hy)) / 120, -.3, 1);
       const jy = 7 + J, faceLit = lit('face'), eyeOn = faceLit && !rest && !dead;
+      // the jaw is one piece with the face: the cheeks stretch, the lower jaw comes unhinged, slews to one side and tilts
+      const dis = clamp((J - 6) / 30, 0, 1), jsk = dis * (2.4 + Math.sin(t * .045) * .9), jt = dis * .1 * (1 + Math.sin(t * .07) * .4);
+      const lL = [-7.6 + jsk, jy + 1.2 + jt * 10], lR = [7.6 + jsk, jy - jt * 8], lQ = [jsk, jy + 2.6 + jt * 2], chin = [jsk * 1.15, Math.max(lL[1], lR[1]) + 8.4 + dis * 2.4];
+      const onLow = u => [(1 - u) * (1 - u) * lL[0] + 2 * u * (1 - u) * lQ[0] + u * u * lR[0], (1 - u) * (1 - u) * lL[1] + 2 * u * (1 - u) * lQ[1] + u * u * lR[1]];   // a point along the lower lip
+      const onUp = u => { const a = -8.8 + 17.6 * u; return [a, 7 + 1.8 * 2 * u * (1 - u) * 2 * .5]; };   // and along the upper lip
+      const fp = new Path2D(); fp.moveTo(0, -19); fp.bezierCurveTo(8, -19, 13.5, -13, 13.5, -6); fp.bezierCurveTo(13.5, -1, 13, 2, 11.6, 4.5);
+      fp.bezierCurveTo(11.4 + dis * .8, 8, lR[0] + 3.6, lR[1] - 4 - J * .15, lR[0] + 2.4, lR[1] + 2.6);
+      fp.bezierCurveTo(lR[0] + 1.6, lR[1] + 6.4, chin[0] + 4.6, chin[1], chin[0], chin[1]);
+      fp.bezierCurveTo(chin[0] - 4.6, chin[1], lL[0] - 1.6, lL[1] + 6.4, lL[0] - 2.4, lL[1] + 2.6);
+      fp.bezierCurveTo(lL[0] - 3.6, lL[1] - 4 - J * .15, -11.4 - dis * .8, 8, -11.6, 4.5);
+      fp.bezierCurveTo(-13, 2, -13.5, -1, -13.5, -6); fp.bezierCurveTo(-13.5, -13, -8, -19, 0, -19); fp.closePath();
+      const mp = new Path2D(); mp.moveTo(-8.8, 7); mp.quadraticCurveTo(0, 8.8, 8.8, 7);
+      mp.bezierCurveTo(9.8 + dis * 1.4, 7 + J * .3, lR[0] + 2, lR[1] - J * .3, lR[0], lR[1]); mp.quadraticCurveTo(lQ[0], lQ[1], lL[0], lL[1]); mp.bezierCurveTo(lL[0] - 2, lL[1] - J * .3, -9.8 - dis * 1.4, 7 + J * .3, -8.8, 7); mp.closePath();
       [[7, -14.5, 3.5, -28]].forEach(([a, b, c, e]) => gbTube([[a, b], [(a + c) / 2 + (a > 0 ? 3 : -3), (b + e) / 2], [c, e]], 1.4, ...HOSE));   // cables into the back of the skull
-      [-1, 1].forEach(s => {   // hydraulic rams that work the jaw
-        const hx0 = s * 11.8, hy0 = -1.5, jx = s * 9.6, jyy = jy + 2.5, dx = jx - hx0, dy = jyy - hy0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+      [-1, 1].forEach(s => {   // hydraulic rams that work the jaw, pinned into the bone behind the cheeks
+        const cn = s > 0 ? lR : lL, hx0 = s * 11.8, hy0 = -1.5, jx = cn[0] + s * 2.2, jyy = cn[1] + 2.4, dx = jx - hx0, dy = jyy - hy0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
         gbRod(hx0, hy0, hx0 + ux * 6.5, hy0 + uy * 6.5, 3, ...MET2); gbRod(hx0 + ux * 6, hy0 + uy * 6, jx, jyy, 1.4, ...MET); gbBall(hx0, hy0, 1.9, ...MET);
       });
-      if (J > 3) [-1, 1].forEach(s => {   // the cheeks, stretched down to the jaw until they tear
-        ctx.beginPath(); ctx.moveTo(s * 11.6, 2.5); ctx.quadraticCurveTo(s * (12.8 + J * .05), (2.5 + jy) / 2, s * 9.8, jy + 1.5); ctx.lineTo(s * 7.5, jy + .5); ctx.quadraticCurveTo(s * (9.2 + J * .02), (7 + jy) / 2, s * 8.6, 7); ctx.closePath();
-        const fg2 = ctx.createLinearGradient(s * 13, 0, s * 7.5, 0); fg2.addColorStop(0, '#3a332c'); fg2.addColorStop(.5, '#a39986'); fg2.addColorStop(1, '#5a3a34'); ctx.fillStyle = fg2; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .6; ctx.stroke();
-        ctx.strokeStyle = 'rgba(40,20,20,.55)'; ctx.lineWidth = .35; for (let k = 1; k < 4; k++) { const f = k / 4; ctx.beginPath(); ctx.moveTo(s * (11.6 - f * 3), 2.5 + f * 4.5); ctx.lineTo(s * (9.8 - f * 2.3), jy + 1.5 - f); ctx.stroke(); }
-        if (J > 18) { ctx.fillStyle = '#0a0204'; ctx.beginPath(); ctx.ellipse(s * 10.4, (7 + jy) / 2 + 2, .9, J * .12, 0, 0, TAU); ctx.fill(); }
-      });
-      if (J > .8) {   // inside the mouth: dark and wet, with a red lens deep in the throat
-        ctx.beginPath(); ctx.moveTo(-8.8, 7); ctx.quadraticCurveTo(0, 8.6, 8.8, 7); ctx.lineTo(7.8, jy + .5); ctx.lineTo(-7.8, jy + .5); ctx.closePath();
-        const mg = ctx.createRadialGradient(0, 7 + J * .55, 0, 0, 7 + J * .55, Math.max(5, J * .75)); mg.addColorStop(0, `rgb(${90 + 120 * glow * (.6 + .4 * pul) | 0},8,18)`); mg.addColorStop(.35, '#22030a'); mg.addColorStop(.8, '#070103'); mg.addColorStop(1, '#000');
-        ctx.fillStyle = mg; ctx.fill();
-        if (J > 6) { const ly = 7 + J * .58; gbSoft(0, ly, 7, '255,30,40', .35 * glow + .15); gbBall(0, ly, 1.9, '#ffe2e2', '#ff2638', '#4a0008'); }
-        ctx.fillStyle = '#3a1016'; ctx.beginPath(); ctx.moveTo(-8.8, 6.6); ctx.quadraticCurveTo(0, 8.2, 8.8, 6.6); ctx.lineTo(8.6, 7.8); ctx.quadraticCurveTo(0, 9.4, -8.6, 7.8); ctx.fill();   // gums
-        ctx.fillRect(-7.8, jy - .9, 15.6, 1.3);
-        for (let k = 0; k < 12; k++) {   // its own teeth up top, yellowed, a few gone, one replaced with steel
-          if (k === 3 || k === 10) continue;
-          const tx = -8 + k * 1.45, len = (k === 2 || k === 9) ? 3.7 : 2.3 + ((k * 7) % 3) * .35, ty = 7.6 + (1 - Math.abs(tx) / 8.8) * .6, mt = k === 7;
-          ctx.beginPath(); ctx.moveTo(tx - .62, ty); ctx.lineTo(tx + .62, ty); ctx.lineTo(tx + .42, ty + len - .5); ctx.quadraticCurveTo(tx, ty + len + .2, tx - .42, ty + len - .5); ctx.closePath();
-          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]);
-          ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .28; ctx.stroke();
-        }
-        for (let k = 0; k < 11; k++) {   // its own lower teeth, crooked; two of them steel
-          const tx = -7.2 + k * 1.44, len = 2.5 + (k % 2) * .7, mt = k === 3 || k === 8;
-          ctx.beginPath(); ctx.moveTo(tx - .62, jy + .2); ctx.lineTo(tx + .62, jy + .2); ctx.lineTo(tx, jy - len); ctx.closePath();
-          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .25; ctx.stroke();
-        }
-        if (J > 3.5) [-6, -2.4, 1.6, 5.4].forEach((sx, k) => {   // drool, stretched between the teeth
-          const cyc = (t + k * 37) % 150, y0 = 9.4, y1 = jy - 1.8;
-          ctx.lineWidth = .55;
-          if (cyc < 118) {
-            const bow = J * .13 + Math.sin(t * .05 + k) * .5, mx2 = sx * 1.1 + (k % 2 ? bow : -bow) * .4, my = (y0 + y1) / 2 + J * .12;
-            ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.quadraticCurveTo(mx2, my, sx + Math.sin(k * 2.1) * 1.2, y1); ctx.stroke();
-            ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = .18; ctx.beginPath(); ctx.moveTo(sx - .2, y0); ctx.quadraticCurveTo(mx2 - .2, my, sx + Math.sin(k * 2.1) * 1.2 - .2, y1); ctx.stroke();
-            const bu = (cyc / 118), bx = sx + (mx2 - sx) * 2 * bu * (1 - bu) + (Math.sin(k * 2.1) * 1.2) * bu * bu, by = y0 + (my - y0) * 2 * bu * (1 - bu) + (y1 - y0) * bu * bu;   // a bead sliding down it
-            ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.ellipse(bx, by, .5, .7, 0, 0, TAU); ctx.fill();
-          } else { const dl = (cyc - 118) / 32 * (J * .5); ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + dl); ctx.stroke(); ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.arc(sx, y0 + dl, .55, 0, TAU); ctx.fill(); }   // snapped, and sagging
-        });
-      }
-      // the lower jaw: skin over bone, steel bolted in at the hinges, a sewn-up chin
-      ctx.beginPath(); ctx.moveTo(-9.8, jy - .2); ctx.lineTo(9.8, jy - .2); ctx.lineTo(8.8, jy + 4.2); ctx.quadraticCurveTo(5, jy + 9.6, 0, jy + 10); ctx.quadraticCurveTo(-5, jy + 9.6, -8.8, jy + 4.2); ctx.closePath();
-      const jg = ctx.createRadialGradient(-3, jy + 1, .5, 0, jy + 3, 13); jg.addColorStop(0, '#f2e0d4'); jg.addColorStop(.45, '#a87c72'); jg.addColorStop(1, '#2a1414'); ctx.fillStyle = jg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .8; ctx.stroke();
-      gbSoft(0, jy + 13, 10, '200,16,26', .25 * glow);
-      const sk = ctx.createRadialGradient(-2.6, jy + 5.4, .2, -1.5, jy + 6.5, 4.6); sk.addColorStop(0, '#e2dccd'); sk.addColorStop(.6, '#a39b8c'); sk.addColorStop(1, '#4a443c');
-      ctx.fillStyle = sk; ctx.beginPath(); ctx.ellipse(-1.5, jy + 6.4, 4.2, 2.5, -.1, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2a1a16'; ctx.lineWidth = .4; ctx.stroke();
-      gbStitch([[-5.6, jy + 5.6], [-1.5, jy + 3.8], [2.6, jy + 5.6]]);
-      [[-8.6, jy + 1.4], [8.6, jy + 1.4]].forEach(([a, b]) => { gbSoft(a, b, 2, '120,20,28', .5); gbBall(a, b, 1.2, ...MET); });
-      ctx.strokeStyle = '#3a1416'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(-7.8, jy + .4); ctx.quadraticCurveTo(0, jy + 1.6, 7.8, jy + .4); ctx.stroke();   // a cracked lower lip
-      gbSoft(3.6, jy + 5, 2.6, '90,30,70', .35);
       // the face: skin on the left, iron on the right
-      const fp = new Path2D(); fp.moveTo(0, -19); fp.bezierCurveTo(8, -19, 13.5, -13, 13.5, -6); fp.bezierCurveTo(13.5, -1, 13, 2, 11.6, 4.5); fp.quadraticCurveTo(10.6, 6.5, 8.8, 7.1); fp.quadraticCurveTo(0, 8.6, -8.8, 7.1); fp.quadraticCurveTo(-10.6, 6.5, -11.6, 4.5); fp.bezierCurveTo(-13, 2, -13.5, -1, -13.5, -6); fp.bezierCurveTo(-13.5, -13, -8, -19, 0, -19); fp.closePath();
-      const fg = ctx.createRadialGradient(-5, -9, 1, -2, -3, 22); fg.addColorStop(0, '#f6e8de'); fg.addColorStop(.3, '#d2b4a8'); fg.addColorStop(.68, '#8e6a62'); fg.addColorStop(1, '#3a201e');
+      const fg = ctx.createRadialGradient(-5, -9, 1, -2, -3 + J * .3, 22 + J * .5); fg.addColorStop(0, '#f6e8de'); fg.addColorStop(.3, '#d2b4a8'); fg.addColorStop(.68, '#8e6a62'); fg.addColorStop(1, '#3a201e');
       ctx.fillStyle = fg; ctx.fill(fp);
       ctx.save(); ctx.clip(fp);
       const pp = new Path2D(); pp.moveTo(4.4, -13); pp.lineTo(10, -15.5); pp.lineTo(15, -12); pp.lineTo(15, 1.5); pp.lineTo(9.6, 3); pp.lineTo(4.4, 1.6); pp.lineTo(2.6, -3.6); pp.closePath();
@@ -7926,7 +7891,7 @@ const COG = (() => {
       [[5.2, -11.6], [12.8, -12], [12.4, -.4], [5, .4]].forEach(([a, b]) => gbBall(a, b, .75, '#e6e0e4', '#6a636a', '#111'));
       gbStitch([[4.4, -13], [2.6, -3.6], [4.4, 1.6], [9.6, 3]]); gbStitch([[4.4, -13], [10, -15.5]]);
       ctx.strokeStyle = 'rgba(12,8,6,.55)'; ctx.lineWidth = 4.5; ctx.stroke(fp);   // shadow round the edge: the head is round, not flat
-      gbSoft(0, 11, 17, '200,16,26', .18 + .3 * glow * (.5 + .5 * pul));   // red light coming up out of the mouth
+      gbSoft(jsk * .5, 9 + J * .45, 17 + J * .4, '200,16,26', .18 + .3 * glow * (.5 + .5 * pul));   // red light coming up out of the mouth
       gbSoft(-6, -8.6, 6, '10,6,4', .55);   // brow shadow over the empty socket
       gbSoft(-6, -2.4, 6.4, '90,24,60', .45); gbSoft(6.6, 2.6, 4.4, '90,24,60', .4);   // bruised all round the eyes
       ctx.strokeStyle = 'rgba(70,36,110,.5)'; ctx.lineWidth = .32;   // veins spreading out from under the steel
@@ -7938,8 +7903,59 @@ const COG = (() => {
       ctx.strokeStyle = 'rgba(70,50,90,.35)'; ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(-12.6, -9); ctx.quadraticCurveTo(-11, -11, -11.6, -13); ctx.moveTo(-11.5, -10.4); ctx.lineTo(-9.6, -11.2); ctx.stroke();   // a vein at the temple
       const cracks = [[[-11.8, -4], [-9.6, -2.6], [-10.2, .6], [-8.2, 2.2]], [[-3, -18.5], [-4, -15.8], [-2.8, -13.4]], [[-12.4, 2.6], [-10.6, 3.8]], [[-2.4, 4.8], [-4.2, 6.2]]];
       cracks.slice(0, 1 + n).forEach(cr => { ctx.strokeStyle = 'rgba(25,15,12,.75)'; ctx.lineWidth = .4; gbLine(cr); ctx.stroke(); ctx.save(); ctx.translate(.3, .3); ctx.strokeStyle = 'rgba(255,250,240,.35)'; ctx.lineWidth = .25; gbLine(cr); ctx.stroke(); ctx.restore(); });
+      if (J > 5) [-1, 1].forEach(s => {   // the cheeks pulled thin: stretch marks, and the red showing through where it's thinnest
+        const cn = s > 0 ? lR : lL;
+        gbSoft(s * 10.6 + (cn[0] - s * 7.6) * .5, (7 + cn[1]) / 2, 3 + J * .12, '150,20,30', .2 + dis * .35);
+        for (let k = 0; k < 5; k++) { const f = .15 + k * .17, x0 = s * (11.6 - k * .35), y0 = 5 + k * .4, x1 = cn[0] + s * (2.6 - k * .3), y1 = cn[1] - 1 + k * .5;
+          ctx.strokeStyle = k % 2 ? 'rgba(255,235,225,.28)' : 'rgba(70,20,24,.4)'; ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + s * (f * 1.6), (y0 + y1) / 2, x1, y1); ctx.stroke(); }
+      });
+      gbSoft(chin[0], chin[1] - 2, 5, '40,14,20', .35);   // shadow under the jaw
       ctx.restore();
       ctx.strokeStyle = '#050304'; ctx.lineWidth = .9; ctx.stroke(fp);
+      if (J > .8) {   // the mouth: one wet, gaping hole, teeth all round its edge and a red lens deep in the throat
+        const mc = [jsk * .5, 7 + J * .55];
+        const mg = ctx.createRadialGradient(mc[0], mc[1], 0, mc[0], mc[1], Math.max(5, J * .75)); mg.addColorStop(0, `rgb(${90 + 120 * glow * (.6 + .4 * pul) | 0},8,18)`); mg.addColorStop(.35, '#22030a'); mg.addColorStop(.8, '#070103'); mg.addColorStop(1, '#000');
+        ctx.fillStyle = mg; ctx.fill(mp);
+        ctx.save(); ctx.clip(mp);
+        if (J > 6) { const ly = 7 + J * .58; gbSoft(mc[0], ly, 7, '255,30,40', .35 * glow + .15); gbBall(mc[0], ly, 1.9, '#ffe2e2', '#ff2638', '#4a0008'); }
+        ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.stroke(mp);   // the inside edge falls away into shadow
+        ctx.fillStyle = '#4a1218'; ctx.beginPath(); ctx.moveTo(-9, 6.4); ctx.quadraticCurveTo(0, 8.2, 9, 6.4); ctx.lineTo(9, 8); ctx.quadraticCurveTo(0, 9.8, -9, 8); ctx.fill();   // gums
+        ctx.beginPath(); ctx.moveTo(lL[0], lL[1] - 1.1); ctx.quadraticCurveTo(lQ[0], lQ[1] - 1.1, lR[0], lR[1] - 1.1); ctx.lineTo(lR[0], lR[1] + 1); ctx.quadraticCurveTo(lQ[0], lQ[1] + 1, lL[0], lL[1] + 1); ctx.fill();
+        for (let k = 0; k < 12; k++) {   // its own teeth up top, yellowed, a few gone, one replaced with steel
+          if (k === 3 || k === 10) continue;
+          const tx = -8 + k * 1.45, len = (k === 2 || k === 9) ? 3.9 : 2.3 + ((k * 7) % 3) * .4, ty = 7.6 + (1 - Math.abs(tx) / 8.8) * .7, mt = k === 7, ln = Math.sin(k * 2.7) * .35;
+          ctx.beginPath(); ctx.moveTo(tx - .62, ty); ctx.lineTo(tx + .62, ty); ctx.lineTo(tx + .42 + ln, ty + len - .5); ctx.quadraticCurveTo(tx + ln, ty + len + .2, tx - .42 + ln, ty + len - .5); ctx.closePath();
+          const tg = ctx.createLinearGradient(tx - .6, 0, tx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]);
+          ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#0a0606'; ctx.lineWidth = .28; ctx.stroke();
+        }
+        for (let k = 0; k < 11; k++) {   // the lower teeth follow the dislocated jaw: long, crooked, two of them steel
+          const [bx, by] = onLow((k + .5) / 11), len = 2.6 + (k % 3) * .9 + dis * 1.4, mt = k === 3 || k === 8, ln = Math.sin(k * 2.3) * (.5 + dis * .6);
+          ctx.beginPath(); ctx.moveTo(bx - .62, by + .3); ctx.lineTo(bx + .62, by + .3); ctx.lineTo(bx + ln, by - len); ctx.closePath();
+          const tg = ctx.createLinearGradient(bx - .6, 0, bx + .6, 0), tc = mt ? MET : ['#f2ead2', '#c6ba94', '#6a5e44']; tg.addColorStop(0, tc[0]); tg.addColorStop(.5, tc[1]); tg.addColorStop(1, tc[2]); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#050304'; ctx.lineWidth = .25; ctx.stroke();
+        }
+        if (J > 3.5) [.16, .38, .6, .82].forEach((u, k) => {   // drool, stretched from the top teeth to the bottom
+          const sx = -8.8 + 17.6 * u, cyc = (t + k * 37) % 150, y0 = 9.6, [ex1, ey1] = onLow(u), y1 = ey1 - 2;
+          ctx.lineWidth = .55;
+          if (cyc < 118) {
+            const bow = J * .13 + Math.sin(t * .05 + k) * .5, mx2 = (sx + ex1) / 2 + (k % 2 ? bow : -bow) * .4, my = (y0 + y1) / 2 + J * .12;
+            ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.quadraticCurveTo(mx2, my, ex1, y1); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = .18; ctx.beginPath(); ctx.moveTo(sx - .2, y0); ctx.quadraticCurveTo(mx2 - .2, my, ex1 - .2, y1); ctx.stroke();
+            const bu = cyc / 118, bx = sx * (1 - bu) * (1 - bu) + mx2 * 2 * bu * (1 - bu) + ex1 * bu * bu, by = y0 * (1 - bu) * (1 - bu) + my * 2 * bu * (1 - bu) + y1 * bu * bu;   // a bead sliding down it
+            ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.ellipse(bx, by, .5, .7, 0, 0, TAU); ctx.fill();
+          } else { const dl = (cyc - 118) / 32 * (J * .5); ctx.strokeStyle = 'rgba(206,222,210,.55)'; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + dl); ctx.stroke(); ctx.fillStyle = 'rgba(215,230,218,.6)'; ctx.beginPath(); ctx.arc(sx, y0 + dl, .55, 0, TAU); ctx.fill(); }
+        });
+        if (J > 9) [-1, 1].forEach(s => {   // skin at the corners that hasn't torn yet, strung across the gap
+          const cn = s > 0 ? lR : lL;
+          for (let k = 0; k < 3; k++) {
+            const ax = s * (8.6 - k * 1.1), ay = 7.6 + k * .3, bx = cn[0] - s * (k * 1.3 + .4), by = cn[1] - k * .5, bow = -s * (1.4 + k * .6) * dis;
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + bx) / 2 + bow, (ay + by) / 2, bx, by);
+            ctx.strokeStyle = '#2a0c0e'; ctx.lineWidth = 1.1 - k * .2; ctx.stroke(); ctx.strokeStyle = '#c89a90'; ctx.lineWidth = .7 - k * .15; ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,230,.45)'; ctx.lineWidth = .18; ctx.stroke();
+          }
+        });
+        ctx.restore();
+        ctx.strokeStyle = '#3a1214'; ctx.lineWidth = 1.2; ctx.stroke(mp); ctx.strokeStyle = '#8a2a2c'; ctx.lineWidth = .45; ctx.stroke(mp);   // raw, cracked lips
+        ctx.strokeStyle = 'rgba(255,240,236,.45)'; ctx.lineWidth = .25; ctx.beginPath(); ctx.moveTo(lL[0] + 1.5, lL[1] + 1.1); ctx.quadraticCurveTo(lQ[0], lQ[1] + 1.2, lR[0] - 1.5, lR[1] + 1.1); ctx.stroke();
+      }
       // the human side: a deep empty socket with one point of light at the bottom of it
       const sk2 = ctx.createRadialGradient(-5.8, -4, 0, -5.8, -4, 6.6); sk2.addColorStop(0, '#000'); sk2.addColorStop(.48, '#000'); sk2.addColorStop(.72, 'rgba(28,20,16,.8)'); sk2.addColorStop(1, 'rgba(40,30,24,0)');
       ctx.fillStyle = sk2; ctx.beginPath(); ctx.arc(-5.8, -4, 6.6, 0, TAU); ctx.fill();
@@ -7983,7 +7999,7 @@ const COG = (() => {
       ctx.restore();
       // long strings of drool hanging off the chin, swinging, letting go
       [-1.8, 1.4].forEach((o, k) => {
-        const [cx0, cy0] = rot(o, jy + 9.6), cyc = (t + k * 71) % 160, maxL = 8 + J * .7, len = Math.min(cyc, 120) / 120 * maxL, wob = Math.sin(t * .05 + k * 2) * 2.2;
+        const [cx0, cy0] = rot(chin[0] + o, chin[1] - .6), cyc = (t + k * 71) % 160, maxL = 8 + J * .7, len = Math.min(cyc, 120) / 120 * maxL, wob = Math.sin(t * .05 + k * 2) * 2.2;
         ctx.strokeStyle = 'rgba(206,222,210,.5)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.quadraticCurveTo(cx0 + wob * .3, cy0 + len * .6, cx0 + wob, cy0 + len); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = .22; ctx.beginPath(); ctx.moveTo(cx0 - .25, cy0); ctx.quadraticCurveTo(cx0 + wob * .3 - .25, cy0 + len * .6, cx0 + wob - .25, cy0 + len); ctx.stroke();
         ctx.fillStyle = 'rgba(214,228,216,.62)'; ctx.beginPath(); ctx.ellipse(cx0 + wob, cy0 + len, 1, 1.4, 0, 0, TAU); ctx.fill();

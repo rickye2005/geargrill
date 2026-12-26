@@ -6255,7 +6255,7 @@ const COG = (() => {
     SPR.bolt = [mkC(outline(boltG())), mkC(outline(boltG()), {...PAL, y: PAL.o, Y: PAL.O})];
     SPR.wrench = [mkC(outline(wrenchG())), mkC(outline(wrenchG()))];
     SPR.bearing = [0, TAU / 12].map(r => mkC(outline(bearingG(r))));
-    SPR.boing = [0, 1].map(f => mkC(outline(boingG(f))));
+    SPR.boing = [0, 1].map(f => mkC(outline(boingG(f)), {...PAL, y: '#6bff8f', Y: '#1f9a55', p: '#38d6ff', P: '#1f86b8'}));   // lime and cyan, so it never looks like Sproing
     SPR.screw = [0, 1].map(f => mkC(outline(screwG(f))));
     SPR.duck = [0, 1].map(f => mkC(outline(duckG(f))));
     SPR.valve = [0, Math.PI / 4].map(r => mkC(outline(valveG(r))));
@@ -8296,9 +8296,11 @@ const COG = (() => {
   // Left: your lives as ships in slots, and the chain gauge. Right: the special (a big badge and a tall segmented
   // gauge that charges, glows when ready and drains while it's live) with your buffs stacked under it.
   const SW = 30;
-  let slc = null, src = null;
+  let slc = null, src = null, OY = 0;   // OY > 0: small screens, where the panels lie over the playfield edges (below the score line) instead of beside it
   const onSide = (c, fn) => { const m = ctx; ctx = c; ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false; try { fn(); } finally { ctx = m; } };
   const panel = () => {
+    ctx.clearRect(0, 0, SW, H);
+    if (OY) { ctx.fillStyle = 'rgba(11,7,24,.62)'; ctx.fillRect(0, OY, SW, H - OY); return; }
     ctx.fillStyle = '#0b0718'; ctx.fillRect(0, 0, SW, H);
     ctx.fillStyle = '#1a1233'; ctx.fillRect(0, 0, SW, 1); ctx.fillRect(0, 0, 1, H);
     ctx.fillStyle = '#05020a'; ctx.fillRect(SW - 1, 0, 1, H); ctx.fillRect(0, H - 1, SW, 1);
@@ -8322,19 +8324,19 @@ const COG = (() => {
   const drawSideL = () => {
     panel();
     if (!G || mode === 'menu') return;
-    label('LIVES', 5, '#ff4d8d');
+    label('LIVES', 5 + OY, '#ff4d8d');
     const slots = clamp(Math.max(3, G.lives), 3, 6), img = SPR.ship;
     for (let i = 0; i < slots; i++) {
-      const y = 14 + i * 24, full = i < G.lives;
+      const y = 14 + OY + i * 24, full = i < G.lives;
       ctx.fillStyle = '#14122b'; ctx.fillRect(3, y, SW - 6, 22); ctx.fillStyle = full ? '#1d1636' : '#0e0a1e'; ctx.fillRect(4, y + 1, SW - 8, 20);
       if (full && img) { const bob = i === G.lives - 1 && mode === 'play' ? Math.round(Math.sin(frameN / 14)) : 0; ctx.drawImage(img, Math.round(SW / 2 - img.width / 2), y + 1 + bob, Math.min(img.width, 20), Math.min(img.height, 20)); }
       else { ctx.fillStyle = '#2b2152'; ctx.fillRect(SW / 2 - 1, y + 10, 3, 1); }
     }
     // chain gauge: fills as kills keep coming, its colour is your multiplier
-    const m = mult(), cc = ['#38d6ff', '#4ee08a', '#ffd23f', '#ff9a3c', '#ff4d8d'][m - 1], y0 = 170;
+    const m = mult(), cc = ['#38d6ff', '#4ee08a', '#ffd23f', '#ff9a3c', '#ff4d8d'][m - 1], y0 = 170 + OY;
     label('CHAIN', y0, G.chain >= 2 ? cc : '#4a4470');
-    gauge(SW / 2 - 5, y0 + 10, 10, 84, 12, G.chain >= 2 ? clamp(G.chainT / 90, 0, 1) : 0, cc, {tip: true});
-    txt(G.chain >= 2 ? 'x' + m : '--', SW / 2 + 1, y0 + 100, G.chain >= 2 ? cc : '#4a4470', 'center', 6);
+    gauge(SW / 2 - 5, y0 + 10, 10, 84 - OY, 12, G.chain >= 2 ? clamp(G.chainT / 90, 0, 1) : 0, cc, {tip: true});
+    txt(G.chain >= 2 ? 'x' + m : '--', SW / 2 + 1, y0 + 100 - OY, G.chain >= 2 ? cc : '#4a4470', 'center', 6);
   };
   const buffChip = (y, tag, c, f) => {
     ctx.fillStyle = '#14122b'; ctx.fillRect(2, y, SW - 4, 15); ctx.fillStyle = '#1d1636'; ctx.fillRect(3, y + 1, SW - 6, 13);
@@ -8345,25 +8347,25 @@ const COG = (() => {
   const drawSideR = () => {
     panel();
     if (!G || mode === 'menu' || !P) return;
-    const bmH = SHIPV && SHIPV.rig.boom;
+    const bmH = SHIPV && SHIPV.rig.boom, gy = 46 + OY, gh = 162 - OY; AB.y = 24 + OY;
     if (P.ab) {
       const A = ABIL[P.ab], on = busy(), ready = P.abT === 0 && !on, live = Math.max(P.fz || 0, P.wr || 0, P.tc || 0, P.beam || 0, P.chg || 0);
       drawAbBtn();
       const f = on ? clamp(live / (A.dur || 60), 0, 1) : ready ? 1 : 1 - P.abT / A.cd;
       if (ready || on) {   // a glow that breathes up and down the whole gauge
-        ctx.globalAlpha = .18 + .1 * Math.sin(frameN / 6); ctx.fillStyle = A.col; ctx.fillRect(SW / 2 - 8, 44, 16, 166); ctx.globalAlpha = 1;
+        ctx.globalAlpha = .18 + .1 * Math.sin(frameN / 6); ctx.fillStyle = A.col; ctx.fillRect(SW / 2 - 8, gy - 2, 16, gh + 4); ctx.globalAlpha = 1;
       }
-      gauge(SW / 2 - 5, 46, 10, 162, 20, f, ready || on ? A.col : '#6b5a9a', {shine: ready, hot: on, tip: !ready && !on});
+      gauge(SW / 2 - 5, gy, 10, gh, 20, f, ready || on ? A.col : '#6b5a9a', {shine: ready, hot: on, tip: !ready && !on});
       if (ready && !isTouch()) txt('X', SW / 2 + 1, 213, (frameN >> 4) & 1 ? '#ffffff' : A.col, 'center', 6);
       else if (!ready && !on) txt(String(Math.ceil(P.abT / 60)), SW / 2 + 1, 213, '#7a6f9a', 'center', 6);
     } else if (bmH) {   // Big Block's fuse: a column of lights, the last hit before the blast blinks
       drawFuse(bmH);
       const armed = P.hitN === bmH - 1;
-      if (armed) { ctx.globalAlpha = .2 + .12 * Math.sin(frameN / 3); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(SW / 2 - 8, 44, 16, 166); ctx.globalAlpha = 1; }
-      gauge(SW / 2 - 5, 46, 10, 162, bmH, P.hitN / bmH, armed ? '#ff7a1a' : '#ffd23f', {tip: true, hot: armed});
+      if (armed) { ctx.globalAlpha = .2 + .12 * Math.sin(frameN / 3); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(SW / 2 - 8, gy - 2, 16, gh + 4); ctx.globalAlpha = 1; }
+      gauge(SW / 2 - 5, gy, 10, gh, bmH, P.hitN / bmH, armed ? '#ff7a1a' : '#ffd23f', {tip: true, hot: armed});
     } else {
-      label('POWER', 8, '#4a4470');
-      gauge(SW / 2 - 5, 46, 10, 162, 20, 0, '#4a4470');
+      label('POWER', 8 + OY, '#4a4470');
+      gauge(SW / 2 - 5, gy, 10, gh, 20, 0, '#4a4470');
     }
     // buffs, stacked
     let y = 222;
@@ -8620,7 +8622,10 @@ const COG = (() => {
   const css = `
   .cog{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(8,3,14,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
   .cog[hidden]{display:none}
-  .cog-row{display:flex;align-items:center}
+  .cog-row{display:flex;align-items:center;position:relative}
+  .cog-row.ovl .cog-side{position:absolute;top:0;z-index:3;background:none;box-shadow:none}
+  .cog-row.ovl .cog-sl{left:0;pointer-events:none}
+  .cog-row.ovl .cog-sr{right:0}
   .cog-side{display:block;background:#0b0718;box-shadow:0 0 0 3px #3a2152,0 16px 50px rgba(0,0,0,.6);touch-action:none}
   .cog-scr{position:relative;background:#05020a;box-shadow:0 0 0 3px #3a2152,0 16px 50px rgba(0,0,0,.6)}
   .cog-scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -8683,14 +8688,16 @@ const COG = (() => {
   };
   const fit = () => {
     const help = 52;
-    const s = Math.max(1, Math.min((innerWidth - 24) / (W + 2 * SW + 8), (innerHeight - help) / H));
+    const sFull = Math.max(1, Math.min((innerWidth - 24) / W, (innerHeight - help) / H)), sSide = Math.max(1, Math.min((innerWidth - 24) / (W + 2 * SW + 8), (innerHeight - help) / H));
+    const ovl = sSide < sFull * .9, s = ovl ? sFull : sSide;
+    OY = ovl ? 26 : 0; root.querySelector('.cog-row').classList.toggle('ovl', ovl);
     scale = s >= 2 ? Math.floor(s * 4) / 4 : s;
     K = Math.min(4, Math.max(2, Math.ceil(scale)));
     cv.width = W * K; cv.height = H * K;
     scr.style.width = Math.round(W * scale) + 'px'; scr.style.height = Math.round(H * scale) + 'px';
     scr.style.setProperty('--px', scale + 'px');
     root.querySelectorAll('.cog-side').forEach(c => { c.width = SW * K; c.height = H * K; c.style.width = Math.round(SW * scale) + 'px'; c.style.height = Math.round(H * scale) + 'px'; });
-    root.querySelector('.cog-row').style.gap = Math.round(4 * scale) + 'px';
+    root.querySelector('.cog-row').style.gap = ovl ? '0' : Math.round(4 * scale) + 'px';
   };
   const onKey = e => {
     if (!opened) return;
